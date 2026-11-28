@@ -1,0 +1,1006 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import InfoBubble from '../../../components/InfoBubble.astro';
+
+// 7 UPT pemohon Litmas (SE PAS-1736/2026: Rutan/Lapas/LPKA yang
+// mengajukan permohonan Litmas ke Bapas). HARUS sama persis dengan
+// BINTORWASDAL_PEMOHON di Worker — pemohon di luar daftar ini
+// ditolak server.
+const PEMOHON = [
+  'Lapas Kelas IIA Bengkulu',
+  'Lapas Kelas IIA Curup',
+  'Lapas Kelas IIB Arga Makmur',
+  'LPKA Kelas II Bengkulu',
+  'Lapas Perempuan Kelas IIB Bengkulu',
+  'Rutan Kelas IIB Bengkulu',
+  'Rutan Kelas IIB Manna',
+];
+
+// 6 keperluan Litmas (SE 5.b): 2 non-integrasi + 4 integrasi.
+const KEPERLUAN = [
+  'Pelayanan Tahanan/Anak',
+  'Pembinaan',
+  'Asimilasi',
+  'CMB',
+  'PB',
+  'CB',
+];
+
+const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
+---
+
+<BaseLayout
+  title="BINTORWASDAL Litmas"
+  description="Dashboard Kanwil untuk pembinaan, monitoring, pengawasan, dan pengendalian tata kelola Penelitian Kemasyarakatan (Litmas) di Bapas — untuk Administrator dan akun yang ditunjuk."
+>
+  <div class="mx-auto max-w-[1200px] px-4 py-6">
+    <div class="border-b-2 border-[#0A2540] pb-4 dark:border-white">
+      <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">BINTORWASDAL Litmas</h1>
+      <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Dashboard Kanwil untuk memantau tata kelola Penelitian Kemasyarakatan (Litmas) di Bapas — berdasarkan SE Dirjenpas PAS-1736.PK.07.01 Tahun 2026. Halaman ini hanya untuk Administrator dan akun yang ditunjuk Administrator.
+      </p>
+    </div>
+
+    <!-- Status -->
+    <div id="status" class="mt-4 hidden rounded-lg px-4 py-3 text-sm font-medium" role="status"></div>
+
+    <!-- Sesi berakhir / bukan admin -->
+    <div id="sesi-error" class="mt-4 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+      Sesi Anda sudah berakhir atau akun ini bukan Administrator dan belum ditunjuk mengakses Aplikasi Pendukung.
+      <a href="/masuk/" class="font-bold underline">Masuk lagi lewat /masuk/</a>
+    </div>
+
+    <!-- Login -->
+    <section id="login-box" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+      <img src="/images/logo-zonapas.png" alt="Logo ZonaPas" class="mx-auto h-16 w-16 rounded-full object-cover" width="64" height="64" />
+      <h2 class="mt-3 text-lg font-bold">Masuk untuk membuka BINTORWASDAL Litmas</h2>
+      <p class="mx-auto mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
+        Masuk dengan GitHub (khusus Administrator) atau dengan akun Google Administrator — atau akun Google Penulis/Penyunting yang sudah ditunjuk Administrator.
+      </p>
+      <button
+        id="btn-login"
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]"
+      >
+        <svg viewBox="0 0 16 16" class="h-4 w-4 fill-current" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+        Masuk dengan GitHub
+      </button>
+      <a
+        href="/redaksi/auth/google"
+        class="mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+      >
+        Masuk dengan Google
+      </a>
+      <!-- Fallback bila popup diblokir: tautan ini membuka alur OAuth di tab
+           baru. Sengaja TANPA rel="noopener" supaya window.opener tetap ada
+           dan Worker OAuth bisa mengirim token kembali ke halaman ini. -->
+      <p id="login-fallback" class="mt-3 hidden text-xs text-slate-500 dark:text-slate-400">
+        Popup diblokir?
+        <a href="https://oauth.zonapas.web.id/auth" target="_blank" class="font-bold text-[#0A2540] underline dark:text-white">Buka login GitHub di tab baru</a>
+        — setelah otorisasi, kembali ke tab ini.
+      </p>
+    </section>
+
+    <!-- Akses ditolak (bukan Administrator / belum ditunjuk) -->
+    <section id="akses-ditolak" class="mt-6 hidden rounded-2xl border border-red-300 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-900/20">
+      <h2 class="text-lg font-bold text-red-900 dark:text-red-100">Halaman ini hanya untuk Administrator dan akun yang ditunjuk</h2>
+      <p id="akses-ditolak-pesan" class="mx-auto mt-1 max-w-md text-sm text-red-800 dark:text-red-200">BINTORWASDAL Litmas hanya bisa dibuka oleh Administrator dan akun yang ditunjuk Administrator. Hubungi Administrator bila Anda merasa seharusnya punya akses.</p>
+      <button id="btn-akses-keluar" type="button" class="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar &amp; Coba Akun Lain</button>
+    </section>
+
+    <!-- Aplikasi (setelah login sebagai Administrator / akun yang ditunjuk) -->
+    <div id="app" class="hidden">
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span id="user-chip" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold dark:bg-slate-800">
+          <img id="user-avatar" alt="" class="h-6 w-6 rounded-full" width="24" height="24" />
+          <span id="user-name"></span>
+        </span>
+        <span class="flex-1"></span>
+        <a href="/portal/aplikasi-pendukung/" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">← Kembali ke Aplikasi Pendukung</a>
+        <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
+      </div>
+
+      <!-- Ringkasan -->
+      <section class="mt-6" aria-label="Ringkasan">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Ringkasan Kanwil</h2>
+          <InfoBubble label="Ringkasan Kanwil">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Angka-angka ini dihitung dari semua permohonan Litmas di Bapas Kelas I Bengkulu. Tenggat dihitung server berdasarkan SE PAS-1736/2026: Bapas menyelesaikan dan menyerahkan Litmas paling lama 7 hari kerja (klien dewasa) atau 3 hari kerja (klien anak) sejak permohonan lengkap diterima. "Tepat waktu" di sini menilai penyelesaian: Litmas selesai dinilai dari tanggal penyelesaiannya terhadap batas itu; Litmas yang masih berjalan dinilai dari hari ini terhadap batas itu. "Mendekati tenggat" berarti batasnya tinggal 2 hari lagi atau kurang.</p>
+          </InfoBubble>
+          <span class="flex-1"></span>
+          <button id="btn-muat-ulang" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Muat Ulang</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Permohonan</p><p id="ring-total" class="mt-1 text-3xl font-black">–</p></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Selesai</p><p id="ring-selesai" class="mt-1 text-3xl font-black text-emerald-700 dark:text-emerald-300">–</p></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Terutang</p><p id="ring-terutang" class="mt-1 text-3xl font-black text-amber-600 dark:text-amber-300">–</p></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">% Tepat Waktu</p><p id="ring-tepat-waktu" class="mt-1 text-3xl font-black">–</p></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Rata-rata Skor IPM</p><p id="ring-ipm" class="mt-1 text-3xl font-black">–</p></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Melewati Tenggat</p><p id="ring-terlambat" class="mt-1 text-3xl font-black text-red-600 dark:text-red-300">–</p></div>
+        </div>
+        <p id="ringkasan-keterangan" class="mt-3 text-sm text-slate-600 dark:text-slate-400">Memuat…</p>
+      </section>
+
+      <!-- Saringan -->
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Saringan">
+        <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Saring Daftar Litmas</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Saringan ini hanya berlaku untuk tabel "Semua Litmas" di bawah — tabel Litmas Terutang dan rekap selalu memakai seluruh data.</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label>
+            <span class="block text-sm font-bold">Cari (nama, No. Reg, atau PK)</span>
+            <input id="flt-cari" type="text" placeholder="Contoh: Klien A" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+          </label>
+          <label>
+            <span class="block text-sm font-bold">Instansi Pemohon</span>
+            <select id="flt-pemohon" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select>
+          </label>
+          <label>
+            <span class="block text-sm font-bold">Keperluan</span>
+            <select id="flt-keperluan" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select>
+          </label>
+          <label>
+            <span class="block text-sm font-bold">Status</span>
+            <select id="flt-status" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select>
+          </label>
+          <label>
+            <span class="block text-sm font-bold">PK yang Menangani</span>
+            <select id="flt-pk" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select>
+          </label>
+          <div>
+            <span class="block text-sm font-bold">Periode permohonan</span>
+            <span class="mt-1 flex items-center gap-1">
+              <input id="flt-dari" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+              <button type="button" data-buka-kalender="flt-dari" aria-label="Buka kalender tanggal awal" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+              <span class="shrink-0 text-sm text-slate-500">s.d.</span>
+              <input id="flt-sampai" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+              <button type="button" data-buka-kalender="flt-sampai" aria-label="Buka kalender tanggal akhir" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+            </span>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button id="btn-reset-filter" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Reset Saringan</button>
+        </div>
+      </section>
+
+      <!-- Litmas Terutang (Lampiran I SE) -->
+      <section class="mt-8" aria-label="Litmas Terutang">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Litmas Terutang</h2>
+          <InfoBubble label="Litmas Terutang">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Inventaris Litmas yang belum selesai, mengikuti 12 kolom Lampiran I SE PAS-1736/2026: No., No. Reg/Nama Klien, Instansi Pemohon, Keperluan, Tanggal Permohonan, PK yang Menangani, Tanggal Pentahapan Integrasi, Bapas tujuan (bila data berasal dari Bapas lain), Status Proses, Kendala, Tanggal Penyelesaian Realisasi, dan kesesuaian target waktu. "Kesesuaian target waktu" di sini memakai lencana status tenggat dari server: tepat waktu, mendekati tenggat, atau terlambat. Tabel ini selalu menampilkan seluruh Litmas terutang (tidak terpengaruh saringan di atas).</p>
+          </InfoBubble>
+          <span class="flex-1"></span>
+          <button id="btn-csv-terutang" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Unduh CSV Terutang</button>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table class="w-full min-w-[1100px] border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800">
+                <th class="border px-2 py-2 text-left">No.</th>
+                <th class="border px-2 py-2 text-left">No. Reg / Nama Klien</th>
+                <th class="border px-2 py-2 text-left">Instansi Pemohon</th>
+                <th class="border px-2 py-2 text-left">Keperluan</th>
+                <th class="border px-2 py-2 text-left">Tanggal Permohonan</th>
+                <th class="border px-2 py-2 text-left">PK yang Menangani</th>
+                <th class="border px-2 py-2 text-left">Tanggal Pentahapan Integrasi</th>
+                <th class="border px-2 py-2 text-left">Bapas Tujuan</th>
+                <th class="border px-2 py-2 text-left">Status Proses</th>
+                <th class="border px-2 py-2 text-left">Kendala</th>
+                <th class="border px-2 py-2 text-left">Tanggal Penyelesaian Realisasi</th>
+                <th class="border px-2 py-2 text-left">Kesesuaian Target Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-terutang"><tr><td colspan="12" class="border px-2 py-3 text-slate-500">Memuat…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Semua Litmas -->
+      <section class="mt-8" aria-label="Semua Litmas">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Semua Litmas</h2>
+          <span id="semua-count" class="text-sm font-bold text-slate-600 dark:text-slate-400"></span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table class="w-full min-w-[1000px] border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800">
+                <th class="border px-2 py-2 text-left">No. Reg</th>
+                <th class="border px-2 py-2 text-left">Nama Klien</th>
+                <th class="border px-2 py-2 text-left">Jenis</th>
+                <th class="border px-2 py-2 text-left">Pemohon</th>
+                <th class="border px-2 py-2 text-left">Keperluan</th>
+                <th class="border px-2 py-2 text-left">Tgl Permohonan</th>
+                <th class="border px-2 py-2 text-left">Batas Selesai</th>
+                <th class="border px-2 py-2 text-left">Status Tenggat</th>
+                <th class="border px-2 py-2 text-left">Status</th>
+                <th class="border px-2 py-2 text-left">PK</th>
+                <th class="border px-2 py-2 text-left">Skor IPM</th>
+                <th class="border px-2 py-2 text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-semua"><tr><td colspan="12" class="border px-2 py-3 text-slate-500">Memuat…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Rekap per PK dan per Pemohon -->
+      <section class="mt-8 grid gap-6 lg:grid-cols-2" aria-label="Rekap">
+        <div>
+          <div class="mb-3 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+            <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Rekap per PK</h2>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <table class="w-full min-w-[420px] border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800">
+                  <th class="border px-2 py-2 text-left">PK</th>
+                  <th class="border px-2 py-2 text-center">Total</th>
+                  <th class="border px-2 py-2 text-center">Selesai</th>
+                  <th class="border px-2 py-2 text-center">Terutang</th>
+                  <th class="border px-2 py-2 text-center">Tepat Waktu</th>
+                  <th class="border px-2 py-2 text-center">Rata IPM</th>
+                  <th class="border px-2 py-2 text-center">Terlambat</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-pk"><tr><td colspan="7" class="border px-2 py-3 text-slate-500">Memuat…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="mb-3 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+            <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Rekap per Pemohon</h2>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <table class="w-full min-w-[420px] border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800">
+                  <th class="border px-2 py-2 text-left">Pemohon</th>
+                  <th class="border px-2 py-2 text-center">Total</th>
+                  <th class="border px-2 py-2 text-center">Selesai</th>
+                  <th class="border px-2 py-2 text-center">Terutang</th>
+                  <th class="border px-2 py-2 text-center">Tepat Waktu</th>
+                  <th class="border px-2 py-2 text-center">Terlambat</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-pemohon"><tr><td colspan="6" class="border px-2 py-3 text-slate-500">Memuat…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Tambah/Ubah -->
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Form Litmas">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 id="form-judul" class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Tambah Litmas</h2>
+          <InfoBubble label="Form Litmas">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Isi kolom bertanda * — wajib. Tanggal diketik DD/MM/YYYY (atau pakai tombol kalender 📅). Tanggal Pentahapan Integrasi wajib diisi untuk keperluan Asimilasi, CMB, PB, dan CB, karena dipakai server untuk menilai apakah permohonan diajukan tepat waktu (Asimilasi: paling singkat 9 bulan sebelum 1/2 masa pidana untuk Narapidana / 1 bulan 15 hari sebelum 1/3 untuk Anak Binaan; CMB &amp; PB: 9 bulan sebelum 2/3 / 3 bulan 15 hari sebelum 1/2; CB: 3 bulan sebelum 2/3 / 3 bulan 15 hari sebelum 1/2 — SE 5.b). Skor IPM (Instrumen Penilaian Mutu, Kepdirjen PAS-531.OT.01.01/2025) diisi 0–100 setelah Litmas selesai dinilai; kosongkan bila belum dinilai. Tanggal Pemutakhiran Terakhir mencatat kapan data Litmas ini terakhir dimutakhirkan (dokumen bertumbuh, SE 5.e).</p>
+          </InfoBubble>
+        </div>
+        <div id="form-hasil" class="mb-3 hidden rounded-lg px-4 py-3 text-sm font-medium" role="status"></div>
+        <form id="form-litmas">
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label>
+              <span class="block text-sm font-bold">No. Reg *</span>
+              <input id="f-no-reg" type="text" placeholder="Contoh: REG/2026/001" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Nama Klien *</span>
+              <input id="f-nama" type="text" placeholder="Nama klien" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Jenis Klien *</span>
+              <select id="f-jenis" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                <option value="dewasa">Dewasa</option>
+                <option value="anak">Anak</option>
+              </select>
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Instansi Pemohon *</span>
+              <select id="f-pemohon" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                {PEMOHON.map((p) => <option value={p}>{p}</option>)}
+              </select>
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Keperluan *</span>
+              <select id="f-keperluan" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                {KEPERLUAN.map((k) => <option value={k}>{k}</option>)}
+              </select>
+            </label>
+            <div>
+              <span class="block text-sm font-bold">Tanggal Permohonan *</span>
+              <span class="mt-1 flex items-center gap-1">
+                <input id="f-tgl-mohon" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+                <button type="button" data-buka-kalender="f-tgl-mohon" aria-label="Buka kalender tanggal permohonan" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+              </span>
+            </div>
+            <label>
+              <span class="block text-sm font-bold">PK yang Menangani *</span>
+              <input id="f-pk" type="text" placeholder="Contoh: PK Sari" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <div>
+              <span class="block text-sm font-bold">Tanggal Pentahapan Integrasi</span>
+              <span class="mt-1 flex items-center gap-1">
+                <input id="f-tgl-tahap" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+                <button type="button" data-buka-kalender="f-tgl-tahap" aria-label="Buka kalender tanggal pentahapan integrasi" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Wajib untuk Asimilasi, CMB, PB, CB.</span>
+            </div>
+            <label>
+              <span class="block text-sm font-bold">Status *</span>
+              <select id="f-status" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                {STATUS.map((s) => <option value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Bapas</span>
+              <input id="f-bapas" type="text" value="Bapas Kelas I Bengkulu" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Bapas Tujuan (bila data dari Bapas lain)</span>
+              <input id="f-bapas-tujuan" type="text" placeholder="Kosongkan bila Bapas Bengkulu" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <div>
+              <span class="block text-sm font-bold">Tanggal Penyelesaian</span>
+              <span class="mt-1 flex items-center gap-1">
+                <input id="f-tgl-selesai" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+                <button type="button" data-buka-kalender="f-tgl-selesai" aria-label="Buka kalender tanggal penyelesaian" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+              </span>
+            </div>
+            <label>
+              <span class="block text-sm font-bold">Skor IPM (0–100)</span>
+              <input id="f-skor" type="number" min="0" max="100" placeholder="Kosong bila belum dinilai" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <div>
+              <span class="block text-sm font-bold">Tanggal Pemutakhiran Terakhir</span>
+              <span class="mt-1 flex items-center gap-1">
+                <input id="f-tgl-mutakhir" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+                <button type="button" data-buka-kalender="f-tgl-mutakhir" aria-label="Buka kalender tanggal pemutakhiran terakhir" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+              </span>
+            </div>
+          </div>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <label>
+              <span class="block text-sm font-bold">Kendala</span>
+              <textarea id="f-kendala" rows="2" placeholder="Kendala yang menghambat penyelesaian (bila ada)" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></textarea>
+            </label>
+            <label>
+              <span class="block text-sm font-bold">Catatan</span>
+              <textarea id="f-catatan" rows="2" placeholder="Catatan lain" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></textarea>
+            </label>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button id="btn-simpan" type="submit" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Simpan Litmas</button>
+            <button id="btn-batal-ubah" type="button" class="hidden rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Batal Ubah</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Data Contoh -->
+      <section class="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-900/20 sm:p-5" aria-label="Data Contoh">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Data Contoh</h2>
+          <InfoBubble label="Data Contoh">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Tombol "Muat Data Contoh" mengisi 8 permohonan fiktif (nama samaran "Klien A" sampai "Klien H" — bukan orang sungguhan) supaya tampilan dashboard bisa dilihat sebelum data asli dimasukkan. Setiap baris contoh bertanda lencana "CONTOH" di tabel. Data contoh bisa dihapus kapan saja lewat tombol "Hapus Data Contoh" — data asli tidak ikut terhapus.</p>
+          </InfoBubble>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400">Muat 8 permohonan contoh (fiktif, bertanda CONTOH) untuk melihat tampilan dashboard. Hapus lagi bila sudah tidak diperlukan.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="btn-contoh-muat" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Muat Data Contoh</button>
+          <button id="btn-contoh-hapus" type="button" class="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-900/30">Hapus Data Contoh</button>
+        </div>
+      </section>
+
+      <!-- Ringkasan Kanwil untuk laporan ke Dirjenpas -->
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Ringkasan Kanwil">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Ringkasan Kanwil (Laporan ke Dirjenpas)</h2>
+          <InfoBubble label="Ringkasan Kanwil">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Teks ringkasan ini disusun untuk laporan Kepala Kanwil ke Dirjenpas (SE 5.h: Kanwil melaporkan pelaksanaan pembinaan, monitoring, pengawasan, dan pengendalian Litmas ke Dirjenpas). Isinya: total permohonan, selesai tepat waktu, terutang, rata-rata skor IPM, dan rincian per Bapas. Tekan "Salin Ringkasan Kanwil" untuk menyalinnya, lalu tempel ke surat laporan.</p>
+          </InfoBubble>
+          <span class="flex-1"></span>
+          <button id="btn-salin-ringkas" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Salin Ringkasan Kanwil</button>
+        </div>
+        <pre id="ringkas-pratinjau" class="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-sm leading-relaxed dark:bg-slate-800">Memuat…</pre>
+      </section>
+
+      <!-- Pemilih tanggal tersembunyi: satu <input type="date"> dipakai
+           semua tombol 📅 — lihat bintorBukaKalender di bawah. -->
+      <input id="bintor-pemilih-tanggal" type="date" class="sr-only" aria-hidden="true" tabindex="-1" />
+    </div>
+  </div>
+
+  <script is:inline src="/kelola-umum.js?v=22"></script>
+  <script type="module">
+    // BINTORWASDAL Litmas — logika halaman.
+    // Helper & API berasal dari kelola-umum.js (script klasik di atas):
+    // $, on, esc, showStatus, workerGet, workerPost, todayISO,
+    // tanggalDmyKeIso, tanggalIsoKeDmy, tanggalFormatKetikDmy, peran.
+    let litmasDaftar = [];
+    let litmasEditId = null;
+    let litmasGenerasi = 0;
+    let bintorTargetKalender = null;
+
+    const BINTOR_TENGGAT_LABEL = {
+      'tepat waktu': 'Tepat Waktu',
+      'mendekati tenggat': 'Mendekati Tenggat',
+      terlambat: 'Terlambat',
+      ditolak: 'Ditolak',
+      selesai: 'Selesai',
+      'belum dapat dihitung': 'Belum Dapat Dihitung',
+    };
+
+    function formatTanggalId(iso) {
+      if (!iso) return '–';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return '–';
+      return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    }
+
+    function formatTanggalSingkat(iso) {
+      if (!iso) return '–';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return '–';
+      return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d);
+    }
+
+    function lencanaTenggat(t) {
+      const s = (t && t.statusTenggat) || 'belum dapat dihitung';
+      const label = BINTOR_TENGGAT_LABEL[s] || s;
+      let cls = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200';
+      if (s === 'tepat waktu' || s === 'selesai') cls = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200';
+      else if (s === 'mendekati tenggat') cls = 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
+      else if (s === 'terlambat') cls = 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200';
+      let h = '<span class="inline-block rounded-full px-2 py-0.5 text-xs font-bold ' + cls + '">' + esc(label) + '</span>';
+      if (t && t.sisaHari !== null && t.sisaHari !== undefined && s !== 'selesai' && s !== 'ditolak') {
+        const n = t.sisaHari;
+        h += '<span class="block text-xs text-slate-500 dark:text-slate-400">' + (n < 0 ? 'lewat ' + Math.abs(n) + ' hari' : n === 0 ? 'batas hari ini' : 'sisa ' + n + ' hari') + '</span>';
+      }
+      if (t && t.batasPengajuan) {
+        h += '<span class="block text-xs text-slate-500 dark:text-slate-400">Pengajuan: ' + (t.pengajuanTepatWaktu ? 'tepat waktu' : 'terlambat') + '</span>';
+      }
+      return h;
+    }
+
+    function lencanaContoh(rec) {
+      return rec.contoh ? ' <span class="ml-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">CONTOH</span>' : '';
+    }
+
+    function bintorGalat(err, konteks) {
+      const pesan = (err && err.message) || String(err || 'Galat tidak dikenal.');
+      showStatus(konteks + ': ' + pesan, false);
+    }
+
+    async function muatSemua() {
+      const gen = ++litmasGenerasi;
+      try {
+        const res = await workerGet('/redaksi/api/bintorwasdal/litmas/daftar');
+        if (gen !== litmasGenerasi) return;
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memuat data Litmas.');
+        litmasDaftar = res.daftar || [];
+        renderSemua();
+      } catch (err) {
+        if (gen !== litmasGenerasi) return;
+        bintorGalat(err, 'Gagal memuat data Litmas');
+      }
+    }
+
+    function renderSemua() {
+      isiSelectFilter();
+      renderRingkasan();
+      renderTerutang();
+      renderSemuaTabel();
+      renderRekap();
+      renderRingkasanKanwil();
+    }
+
+    function renderRingkasan() {
+      const total = litmasDaftar.length;
+      const selesai = litmasDaftar.filter((r) => r.status === 'Selesai');
+      const terutang = litmasDaftar.filter((r) => r.status !== 'Selesai' && r.status !== 'Ditolak');
+      const dinilai = selesai.filter((r) => r.tenggat && (r.tenggat.statusTenggat === 'tepat waktu' || r.tenggat.statusTenggat === 'terlambat'));
+      const tepat = dinilai.filter((r) => r.tenggat.statusTenggat === 'tepat waktu').length;
+      const persen = dinilai.length ? Math.round((tepat / dinilai.length) * 100) : null;
+      const skor = selesai.map((r) => r.skor_ipm).filter((n) => typeof n === 'number' && !isNaN(n));
+      const rataIpm = skor.length ? (skor.reduce((a, b) => a + b, 0) / skor.length) : null;
+      const terlambat = litmasDaftar.filter((r) => r.tenggat && r.tenggat.statusTenggat === 'terlambat').length;
+      $('ring-total').textContent = String(total);
+      $('ring-selesai').textContent = String(selesai.length);
+      $('ring-terutang').textContent = String(terutang.length);
+      $('ring-tepat-waktu').textContent = persen === null ? '–' : persen + '%';
+      $('ring-ipm').textContent = rataIpm === null ? '–' : rataIpm.toFixed(1);
+      $('ring-terlambat').textContent = String(terlambat);
+      $('ringkasan-keterangan').textContent = total
+        ? 'Dari ' + total + ' permohonan: ' + selesai.length + ' selesai (' + tepat + ' tepat waktu dari ' + dinilai.length + ' yang tercatat tanggal penyelesaiannya), ' + terutang.length + ' terutang, ' + terlambat + ' melewati tenggat.'
+        : 'Belum ada permohonan Litmas. Tambah lewat form di bawah, atau muat data contoh untuk melihat tampilan dashboard.';
+    }
+
+    function renderTerutang() {
+      const tbody = $('tabel-terutang');
+      const terutang = litmasDaftar
+        .filter((r) => r.status !== 'Selesai' && r.status !== 'Ditolak')
+        .sort((a, b) => String(a.tanggal_permohonan || '').localeCompare(String(b.tanggal_permohonan || '')));
+      if (!terutang.length) {
+        tbody.innerHTML = '<tr><td colspan="12" class="border px-2 py-3 text-slate-500">Tidak ada Litmas terutang. Semua permohonan sudah selesai atau ditolak.</td></tr>';
+        return;
+      }
+      let h = '';
+      terutang.forEach((rec, i) => {
+        h += '<tr class="align-top">';
+        h += '<td class="border px-2 py-2">' + (i + 1) + '</td>';
+        h += '<td class="border px-2 py-2"><span class="block font-bold">' + esc(rec.no_reg || '–') + '</span><span class="block">' + esc(rec.nama_klien || '–') + '</span>' + lencanaContoh(rec) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.pemohon || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.keperluan || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(formatTanggalSingkat(rec.tanggal_permohonan)) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.pk || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(formatTanggalSingkat(rec.tanggal_pentahapan)) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.bapas_tujuan || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.status || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.kendala || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(formatTanggalSingkat(rec.tanggal_penyelesaian)) + '</td>';
+        h += '<td class="border px-2 py-2">' + lencanaTenggat(rec.tenggat) + (rec.tenggat && rec.tenggat.batasSelesai ? '<span class="block text-xs text-slate-500 dark:text-slate-400">batas ' + esc(formatTanggalSingkat(rec.tenggat.batasSelesai)) + '</span>' : '') + '</td>';
+        h += '</tr>';
+      });
+      tbody.innerHTML = h;
+    }
+
+    function daftarTersaring() {
+      const cari = ($('flt-cari').value || '').trim().toLowerCase();
+      const pemohon = $('flt-pemohon').value || '';
+      const keperluan = $('flt-keperluan').value || '';
+      const status = $('flt-status').value || '';
+      const pk = $('flt-pk').value || '';
+      const dari = tanggalDmyKeIso(($('flt-dari').value || '').trim());
+      const sampai = tanggalDmyKeIso(($('flt-sampai').value || '').trim());
+      return litmasDaftar.filter((rec) => {
+        if (cari && (rec.nama_klien || '').toLowerCase().indexOf(cari) === -1 && (rec.no_reg || '').toLowerCase().indexOf(cari) === -1 && (rec.pk || '').toLowerCase().indexOf(cari) === -1) return false;
+        if (pemohon && rec.pemohon !== pemohon) return false;
+        if (keperluan && rec.keperluan !== keperluan) return false;
+        if (status && rec.status !== status) return false;
+        if (pk && rec.pk !== pk) return false;
+        if (dari && (!rec.tanggal_permohonan || rec.tanggal_permohonan < dari)) return false;
+        if (sampai && (!rec.tanggal_permohonan || rec.tanggal_permohonan > sampai)) return false;
+        return true;
+      });
+    }
+
+    function renderSemuaTabel() {
+      const tbody = $('tabel-semua');
+      const daftar = daftarTersaring().slice().sort((a, b) => String(b.tanggal_permohonan || '').localeCompare(String(a.tanggal_permohonan || '')));
+      $('semua-count').textContent = daftar.length + ' dari ' + litmasDaftar.length + ' permohonan';
+      if (!daftar.length) {
+        tbody.innerHTML = '<tr><td colspan="12" class="border px-2 py-3 text-slate-500">Tidak ada Litmas yang cocok dengan saringan.</td></tr>';
+        return;
+      }
+      let h = '';
+      daftar.forEach((rec) => {
+        h += '<tr class="align-top">';
+        h += '<td class="border px-2 py-2 font-bold">' + esc(rec.no_reg || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.nama_klien || '–') + lencanaContoh(rec) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.jenis_klien || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.pemohon || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.keperluan || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(formatTanggalSingkat(rec.tanggal_permohonan)) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.tenggat && rec.tenggat.batasSelesai ? formatTanggalSingkat(rec.tenggat.batasSelesai) : '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + lencanaTenggat(rec.tenggat) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.status || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.pk || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + (typeof rec.skor_ipm === 'number' ? String(rec.skor_ipm) : '–') + '</td>';
+        h += '<td class="border px-2 py-2 whitespace-nowrap"><button type="button" data-ubah-litmas="' + esc(rec.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Ubah</button> <button type="button" data-hapus-litmas="' + esc(rec.id) + '" data-nama-litmas="' + esc(rec.nama_klien || rec.no_reg || '') + '" class="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white hover:bg-red-700">Hapus</button></td>';
+        h += '</tr>';
+      });
+      tbody.innerHTML = h;
+    }
+
+    function hitungRekap(kunci) {
+      const peta = {};
+      litmasDaftar.forEach((rec) => {
+        const k = rec[kunci] || '(tidak diisi)';
+        if (!peta[k]) peta[k] = { nama: k, total: 0, selesai: 0, terutang: 0, tepat: 0, dinilai: 0, terlambat: 0, skor: [] };
+        const g = peta[k];
+        g.total++;
+        if (rec.status === 'Selesai') {
+          g.selesai++;
+          if (typeof rec.skor_ipm === 'number') g.skor.push(rec.skor_ipm);
+          if (rec.tenggat && rec.tenggat.statusTenggat === 'tepat waktu') { g.tepat++; g.dinilai++; }
+          else if (rec.tenggat && rec.tenggat.statusTenggat === 'terlambat') g.dinilai++;
+        } else if (rec.status !== 'Ditolak') g.terutang++;
+        if (rec.tenggat && rec.tenggat.statusTenggat === 'terlambat') g.terlambat++;
+      });
+      return Object.values(peta).sort((a, b) => b.total - a.total);
+    }
+
+    function renderRekap() {
+      const perPk = hitungRekap('pk');
+      const perPemohon = hitungRekap('pemohon');
+      let hPk = '';
+      perPk.forEach((g) => {
+        hPk += '<tr><td class="border px-2 py-2 font-bold">' + esc(g.nama) + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + g.total + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + g.selesai + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + g.terutang + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + (g.dinilai ? Math.round((g.tepat / g.dinilai) * 100) + '%' : '–') + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + (g.skor.length ? (g.skor.reduce((a, b) => a + b, 0) / g.skor.length).toFixed(1) : '–') + '</td>';
+        hPk += '<td class="border px-2 py-2 text-center">' + g.terlambat + '</td></tr>';
+      });
+      $('rekap-pk').innerHTML = hPk || '<tr><td colspan="7" class="border px-2 py-3 text-slate-500">Belum ada data.</td></tr>';
+      let hPm = '';
+      perPemohon.forEach((g) => {
+        hPm += '<tr><td class="border px-2 py-2 font-bold">' + esc(g.nama) + '</td>';
+        hPm += '<td class="border px-2 py-2 text-center">' + g.total + '</td>';
+        hPm += '<td class="border px-2 py-2 text-center">' + g.selesai + '</td>';
+        hPm += '<td class="border px-2 py-2 text-center">' + g.terutang + '</td>';
+        hPm += '<td class="border px-2 py-2 text-center">' + (g.dinilai ? Math.round((g.tepat / g.dinilai) * 100) + '%' : '–') + '</td>';
+        hPm += '<td class="border px-2 py-2 text-center">' + g.terlambat + '</td></tr>';
+      });
+      $('rekap-pemohon').innerHTML = hPm || '<tr><td colspan="6" class="border px-2 py-3 text-slate-500">Belum ada data.</td></tr>';
+    }
+
+    function bangunRingkasanKanwil() {
+      const total = litmasDaftar.length;
+      const selesai = litmasDaftar.filter((r) => r.status === 'Selesai');
+      const terutang = litmasDaftar.filter((r) => r.status !== 'Selesai' && r.status !== 'Ditolak');
+      const dinilai = selesai.filter((r) => r.tenggat && (r.tenggat.statusTenggat === 'tepat waktu' || r.tenggat.statusTenggat === 'terlambat'));
+      const tepat = dinilai.filter((r) => r.tenggat.statusTenggat === 'tepat waktu').length;
+      const skor = selesai.map((r) => r.skor_ipm).filter((n) => typeof n === 'number' && !isNaN(n));
+      const rataIpm = skor.length ? (skor.reduce((a, b) => a + b, 0) / skor.length).toFixed(1) : 'belum ada yang dinilai';
+      const terlambat = litmasDaftar.filter((r) => r.tenggat && r.tenggat.statusTenggat === 'terlambat');
+      const perBapas = {};
+      litmasDaftar.forEach((rec) => {
+        const b = rec.bapas || 'Bapas Kelas I Bengkulu';
+        if (!perBapas[b]) perBapas[b] = { total: 0, selesai: 0, terutang: 0 };
+        perBapas[b].total++;
+        if (rec.status === 'Selesai') perBapas[b].selesai++;
+        else if (rec.status !== 'Ditolak') perBapas[b].terutang++;
+      });
+      const baris = [];
+      baris.push('RINGKASAN BINTORWASDAL LITMAS — KANWIL DITJENPAS BENGKULU');
+      baris.push('Per ' + formatTanggalId(todayISO()) + ' (SE Dirjenpas PAS-1736.PK.07.01 Tahun 2026)');
+      baris.push('');
+      baris.push('Total permohonan Litmas: ' + total);
+      baris.push('Selesai: ' + selesai.length + ' (tepat waktu ' + tepat + ' dari ' + dinilai.length + ' yang tercatat tanggal penyelesaiannya)');
+      baris.push('Terutang: ' + terutang.length);
+      baris.push('Melewati tenggat: ' + terlambat.length);
+      baris.push('Rata-rata skor IPM: ' + rataIpm);
+      baris.push('');
+      baris.push('Per Bapas:');
+      Object.keys(perBapas).sort().forEach((b) => {
+        baris.push('- ' + b + ': ' + perBapas[b].total + ' permohonan, ' + perBapas[b].selesai + ' selesai, ' + perBapas[b].terutang + ' terutang.');
+      });
+      if (terutang.length) {
+        baris.push('');
+        baris.push('Litmas terutang:');
+        terutang.slice().sort((a, b) => String(a.tanggal_permohonan || '').localeCompare(String(b.tanggal_permohonan || ''))).forEach((rec, i) => {
+          baris.push((i + 1) + '. ' + (rec.nama_klien || '-') + ' (' + (rec.no_reg || '-') + ') — ' + (rec.keperluan || '-') + ', pemohon ' + (rec.pemohon || '-') + ', PK ' + (rec.pk || '-') + ', batas selesai ' + (rec.tenggat && rec.tenggat.batasSelesai ? formatTanggalId(rec.tenggat.batasSelesai) : '-') + ' (' + ((rec.tenggat && rec.tenggat.statusTenggat) || '-') + ').');
+        });
+      }
+      return baris.join('\n');
+    }
+
+    function renderRingkasanKanwil() {
+      $('ringkas-pratinjau').textContent = litmasDaftar.length ? bangunRingkasanKanwil() : 'Belum ada permohonan Litmas — ringkasan akan tampil setelah data dimasukkan.';
+    }
+
+    async function salinRingkasanKanwil() {
+      const teks = bangunRingkasanKanwil();
+      try {
+        await navigator.clipboard.writeText(teks);
+        showStatus('Ringkasan Kanwil disalin ke papan klip.', true);
+      } catch (err) {
+        const area = document.createElement('textarea');
+        area.value = teks;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); showStatus('Ringkasan Kanwil disalin ke papan klip.', true); }
+        catch (e2) { showStatus('Gagal menyalin otomatis — blok teks ringkasan, lalu salin manual.', false); }
+        document.body.removeChild(area);
+      }
+    }
+
+    function csvEscape(v) {
+      const s = String(v === null || v === undefined ? '' : v);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function unduhCsvTerutang() {
+      const terutang = litmasDaftar
+        .filter((r) => r.status !== 'Selesai' && r.status !== 'Ditolak')
+        .sort((a, b) => String(a.tanggal_permohonan || '').localeCompare(String(b.tanggal_permohonan || '')));
+      const header = ['No.', 'No. Reg', 'Nama Klien', 'Instansi Pemohon', 'Keperluan', 'Tanggal Permohonan', 'PK yang Menangani', 'Tanggal Pentahapan Integrasi', 'Bapas Tujuan', 'Status Proses', 'Kendala', 'Tanggal Penyelesaian Realisasi', 'Kesesuaian Target Waktu'];
+      const baris = [header.map(csvEscape).join(';')];
+      terutang.forEach((rec, i) => {
+        baris.push([
+          i + 1, rec.no_reg || '', rec.nama_klien || '', rec.pemohon || '', rec.keperluan || '',
+          formatTanggalId(rec.tanggal_permohonan), rec.pk || '', formatTanggalId(rec.tanggal_pentahapan),
+          rec.bapas_tujuan || '', rec.status || '', rec.kendala || '', formatTanggalId(rec.tanggal_penyelesaian),
+          ((rec.tenggat && rec.tenggat.statusTenggat) || '') + (rec.tenggat && rec.tenggat.batasSelesai ? ' (batas ' + formatTanggalId(rec.tenggat.batasSelesai) + ')' : ''),
+        ].map(csvEscape).join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Inventaris_Litmas_Terutang_' + todayISO() + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showStatus('CSV inventaris Litmas terutang diunduh (' + terutang.length + ' baris).', true);
+    }
+
+    function isiSelectFilter() {
+      // Nilai terpilih dipertahankan: membangun ulang opsi tanpa
+      // menghapus saringan yang sedang dipakai pengguna.
+      const isi = (id, daftar) => {
+        const el = $(id);
+        if (!el) return;
+        const terpilih = el.value || '';
+        el.innerHTML = '<option value="">Semua</option>' + daftar.map((v) => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+        el.value = daftar.indexOf(terpilih) !== -1 ? terpilih : '';
+      };
+      const pemohon = Array.from(new Set(litmasDaftar.map((r) => r.pemohon).filter(Boolean))).sort();
+      const keperluan = Array.from(new Set(litmasDaftar.map((r) => r.keperluan).filter(Boolean))).sort();
+      const status = Array.from(new Set(litmasDaftar.map((r) => r.status).filter(Boolean))).sort();
+      const pk = Array.from(new Set(litmasDaftar.map((r) => r.pk).filter(Boolean))).sort();
+      isi('flt-pemohon', pemohon);
+      isi('flt-keperluan', keperluan);
+      isi('flt-status', status);
+      isi('flt-pk', pk);
+    }
+
+    function bacaForm() {
+      const hasil = $('form-hasil');
+      const gagal = (pesan) => {
+        hasil.classList.remove('hidden');
+        hasil.className = 'mb-3 rounded-lg px-4 py-3 text-sm font-medium border border-red-300 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-900/20 dark:text-red-100';
+        hasil.textContent = pesan;
+        return null;
+      };
+      const noReg = ($('f-no-reg').value || '').trim();
+      const nama = ($('f-nama').value || '').trim();
+      const jenis = $('f-jenis').value || '';
+      const pemohon = $('f-pemohon').value || '';
+      const keperluan = $('f-keperluan').value || '';
+      const tglMohon = tanggalDmyKeIso(($('f-tgl-mohon').value || '').trim());
+      const pk = ($('f-pk').value || '').trim();
+      const tglTahap = tanggalDmyKeIso(($('f-tgl-tahap').value || '').trim());
+      const status = $('f-status').value || '';
+      const bapas = ($('f-bapas').value || '').trim() || 'Bapas Kelas I Bengkulu';
+      const bapasTujuan = ($('f-bapas-tujuan').value || '').trim();
+      const tglSelesai = tanggalDmyKeIso(($('f-tgl-selesai').value || '').trim());
+      const skorTxt = ($('f-skor').value || '').trim();
+      const tglMutakhir = tanggalDmyKeIso(($('f-tgl-mutakhir').value || '').trim());
+      const kendala = ($('f-kendala').value || '').trim();
+      const catatan = ($('f-catatan').value || '').trim();
+      if (!noReg) return gagal('No. Reg wajib diisi.');
+      if (!nama) return gagal('Nama Klien wajib diisi.');
+      if (!tglMohon) return gagal('Tanggal Permohonan wajib diisi dengan format DD/MM/YYYY yang valid.');
+      if (!pk) return gagal('PK yang Menangani wajib diisi.');
+      if (['Asimilasi', 'CMB', 'PB', 'CB'].indexOf(keperluan) !== -1 && !tglTahap) return gagal('Tanggal Pentahapan Integrasi wajib diisi untuk keperluan ' + keperluan + ' (dipakai menilai ketepatan waktu pengajuan).');
+      let skor = null;
+      if (skorTxt !== '') {
+        skor = Number(skorTxt);
+        if (!Number.isFinite(skor) || skor < 0 || skor > 100) return gagal('Skor IPM harus angka 0–100.');
+      }
+      const rec = {
+        id: litmasEditId || '',
+        bapas: bapas, no_reg: noReg, nama_klien: nama, jenis_klien: jenis,
+        pemohon: pemohon, keperluan: keperluan, tanggal_permohonan: tglMohon, pk: pk,
+        tanggal_pentahapan: tglTahap || '', bapas_tujuan: bapasTujuan, status: status,
+        kendala: kendala, tanggal_penyelesaian: tglSelesai || '', skor_ipm: skor,
+        tanggal_pemutakhiran: tglMutakhir || '', catatan: catatan,
+      };
+      return rec;
+    }
+
+    function isiForm(rec) {
+      litmasEditId = rec.id || null;
+      $('form-judul').innerHTML = '<span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Ubah Litmas — ' + esc(rec.nama_klien || rec.no_reg || '');
+      $('f-no-reg').value = rec.no_reg || '';
+      $('f-nama').value = rec.nama_klien || '';
+      $('f-jenis').value = rec.jenis_klien || 'dewasa';
+      $('f-pemohon').value = rec.pemohon || '';
+      $('f-keperluan').value = rec.keperluan || '';
+      $('f-tgl-mohon').value = tanggalIsoKeDmy(rec.tanggal_permohonan || '');
+      $('f-pk').value = rec.pk || '';
+      $('f-tgl-tahap').value = tanggalIsoKeDmy(rec.tanggal_pentahapan || '');
+      $('f-status').value = rec.status || 'Diajukan';
+      $('f-bapas').value = rec.bapas || 'Bapas Kelas I Bengkulu';
+      $('f-bapas-tujuan').value = rec.bapas_tujuan || '';
+      $('f-tgl-selesai').value = tanggalIsoKeDmy(rec.tanggal_penyelesaian || '');
+      $('f-skor').value = typeof rec.skor_ipm === 'number' ? String(rec.skor_ipm) : '';
+      $('f-tgl-mutakhir').value = tanggalIsoKeDmy(rec.tanggal_pemutakhiran || '');
+      $('f-kendala').value = rec.kendala || '';
+      $('f-catatan').value = rec.catatan || '';
+      $('btn-batal-ubah').classList.remove('hidden');
+      $('form-litmas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetForm() {
+      litmasEditId = null;
+      $('form-judul').innerHTML = '<span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Tambah Litmas';
+      $('form-litmas').reset();
+      $('f-bapas').value = 'Bapas Kelas I Bengkulu';
+      $('btn-batal-ubah').classList.add('hidden');
+      const hasil = $('form-hasil');
+      hasil.classList.add('hidden');
+      hasil.textContent = '';
+    }
+
+    async function simpanForm(e) {
+      if (e) e.preventDefault();
+      const rec = bacaForm();
+      if (!rec) return;
+      const btn = $('btn-simpan');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan…';
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/litmas', { record: rec });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan data Litmas.');
+        showStatus('Litmas ' + rec.no_reg + ' tersimpan.', true);
+        resetForm();
+        await muatSemua();
+      } catch (err) {
+        bintorGalat(err, 'Gagal menyimpan Litmas');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Litmas';
+      }
+    }
+
+    async function hapusRecord(id, nama) {
+      if (!id) return;
+      if (!window.confirm('Hapus Litmas ' + (nama || id) + ' dari dashboard? Tindakan ini tidak bisa dibatalkan.')) return;
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/litmas/hapus', { id: id });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus data Litmas.');
+        showStatus('Litmas dihapus.', true);
+        if (litmasEditId === id) resetForm();
+        await muatSemua();
+      } catch (err) {
+        bintorGalat(err, 'Gagal menghapus Litmas');
+      }
+    }
+
+    // Data contoh: 8 permohonan FIKTIF (nama samaran "Klien A" dst. —
+    // bukan orang sungguhan), tanggalnya dipilih supaya menampilkan
+    // ketiga lencana tenggat (tepat waktu, mendekati tenggat, terlambat)
+    // dan contoh selesai tepat waktu maupun terlambat.
+    const DATA_CONTOH = [
+      { no_reg: 'REG/2026/001', nama_klien: 'Klien A', jenis_klien: 'dewasa', pemohon: 'Lapas Kelas IIA Bengkulu', keperluan: 'PB', tanggal_permohonan: '2026-06-15', pk: 'PK Sari', tanggal_pentahapan: '2027-04-01', status: 'Selesai', tanggal_penyelesaian: '2026-06-22', skor_ipm: 88, tanggal_pemutakhiran: '2026-11-20', catatan: 'Litmas integrasi selesai dan diserahkan.' },
+      { no_reg: 'REG/2026/002', nama_klien: 'Klien B', jenis_klien: 'anak', pemohon: 'LPKA Kelas II Bengkulu', keperluan: 'Pelayanan Tahanan/Anak', tanggal_permohonan: '2026-11-20', pk: 'PK Budi', tanggal_pentahapan: '', status: 'Selesai', tanggal_penyelesaian: '2026-11-24', skor_ipm: 92, tanggal_pemutakhiran: '', catatan: '' },
+      { no_reg: 'REG/2026/003', nama_klien: 'Klien C', jenis_klien: 'dewasa', pemohon: 'Rutan Kelas IIB Bengkulu', keperluan: 'Asimilasi', tanggal_permohonan: '2026-10-05', pk: 'PK Sari', tanggal_pentahapan: '2027-05-01', status: 'Dikerjakan', kendala: 'Menunggu hasil asesmen dari PK.', tanggal_penyelesaian: '', skor_ipm: null, tanggal_pemutakhiran: '', catatan: '' },
+      { no_reg: 'REG/2026/004', nama_klien: 'Klien D', jenis_klien: 'dewasa', pemohon: 'Lapas Kelas IIA Curup', keperluan: 'CMB', tanggal_permohonan: '2026-11-26', pk: 'PK Dewi', tanggal_pentahapan: '2027-06-10', status: 'Dikerjakan', tanggal_penyelesaian: '', skor_ipm: null, tanggal_pemutakhiran: '', catatan: '' },
+      { no_reg: 'REG/2026/005', nama_klien: 'Klien E', jenis_klien: 'dewasa', pemohon: 'Lapas Kelas IIB Arga Makmur', keperluan: 'CB', tanggal_permohonan: '2026-11-24', pk: 'PK Budi', tanggal_pentahapan: '2027-03-15', status: 'Diajukan', tanggal_penyelesaian: '', skor_ipm: null, tanggal_pemutakhiran: '', catatan: '' },
+      { no_reg: 'REG/2026/006', nama_klien: 'Klien F', jenis_klien: 'anak', pemohon: 'Lapas Perempuan Kelas IIB Bengkulu', keperluan: 'Pembinaan', tanggal_permohonan: '2026-11-27', pk: 'PK Dewi', tanggal_pentahapan: '', status: 'Diajukan', tanggal_penyelesaian: '', skor_ipm: null, tanggal_pemutakhiran: '', catatan: '' },
+      { no_reg: 'REG/2026/007', nama_klien: 'Klien G', jenis_klien: 'dewasa', pemohon: 'Rutan Kelas IIB Manna', keperluan: 'PB', tanggal_permohonan: '2026-06-15', pk: 'PK Sari', tanggal_pentahapan: '2027-04-01', status: 'Selesai', tanggal_penyelesaian: '2026-06-30', skor_ipm: 81, tanggal_pemutakhiran: '', catatan: 'Selesai melewati batas 7 hari kerja.' },
+      { no_reg: 'REG/2026/008', nama_klien: 'Klien H', jenis_klien: 'dewasa', pemohon: 'Lapas Kelas IIA Bengkulu', keperluan: 'Pelayanan Tahanan/Anak', tanggal_permohonan: '2026-11-27', pk: 'PK Budi', tanggal_pentahapan: '', status: 'Diajukan', kendala: 'Menunggu data keluarga dari Pos Bapas.', tanggal_penyelesaian: '', skor_ipm: null, tanggal_pemutakhiran: '', catatan: '' },
+    ];
+
+    async function muatDataContoh() {
+      const btn = $('btn-contoh-muat');
+      btn.disabled = true;
+      btn.textContent = 'Memuat contoh…';
+      try {
+        let berhasil = 0;
+        for (const contoh of DATA_CONTOH) {
+          const rec = Object.assign({}, contoh, { id: '', bapas: 'Bapas Kelas I Bengkulu', bapas_tujuan: '', contoh: 1 });
+          const res = await workerPost('/redaksi/api/bintorwasdal/litmas', { record: rec });
+          if (res && res.ok) berhasil++;
+        }
+        showStatus('Data contoh dimuat: ' + berhasil + ' dari ' + DATA_CONTOH.length + ' permohonan contoh.', berhasil === DATA_CONTOH.length);
+        await muatSemua();
+      } catch (err) {
+        bintorGalat(err, 'Gagal memuat data contoh');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Muat Data Contoh';
+      }
+    }
+
+    async function hapusDataContoh() {
+      const contoh = litmasDaftar.filter((r) => r.contoh);
+      if (!contoh.length) {
+        showStatus('Tidak ada data contoh di dashboard.', true);
+        return;
+      }
+      if (!window.confirm('Hapus ' + contoh.length + ' baris data contoh? Data asli tidak ikut terhapus.')) return;
+      try {
+        let berhasil = 0;
+        for (const rec of contoh) {
+          const res = await workerPost('/redaksi/api/bintorwasdal/litmas/hapus', { id: rec.id });
+          if (res && res.ok) berhasil++;
+        }
+        showStatus('Data contoh dihapus: ' + berhasil + ' dari ' + contoh.length + ' baris.', true);
+        await muatSemua();
+      } catch (err) {
+        bintorGalat(err, 'Gagal menghapus data contoh');
+      }
+    }
+
+    // Pemilih tanggal bersama (pola Rekap): satu <input type="date">
+    // tersembunyi dipakai semua tombol 📅 di halaman ini.
+    function bintorBukaKalender(elTeks, btn) {
+      const pemilih = $('bintor-pemilih-tanggal');
+      if (!pemilih || !elTeks) return;
+      bintorTargetKalender = elTeks;
+      const iso = tanggalDmyKeIso((elTeks.value || '').trim());
+      pemilih.value = iso || todayISO();
+      if (typeof pemilih.showPicker === 'function') {
+        try { pemilih.showPicker(); return; } catch (e) { /* jatuh ke focus */ }
+      }
+      pemilih.focus();
+      pemilih.click();
+    }
+
+    function bintorTerapkanPilihanKalender() {
+      const pemilih = $('bintor-pemilih-tanggal');
+      if (!pemilih || !bintorTargetKalender) return;
+      if (pemilih.value) bintorTargetKalender.value = tanggalIsoKeDmy(pemilih.value);
+      bintorTargetKalender.dispatchEvent(new Event('input', { bubbles: true }));
+      bintorTargetKalender.dispatchEvent(new Event('change', { bubbles: true }));
+      bintorTargetKalender = null;
+    }
+
+    // --- Pasang listener ---
+    // Kolom ketik DD/MM/YYYY (pola Rekap): '/' tersisip otomatis
+    // selagi mengetik — tanggalFormatKetikDmy hanya memformat sekali,
+    // jadi harus dipanggil dari listener 'input'.
+    ['f-tgl-mohon', 'f-tgl-tahap', 'f-tgl-selesai', 'f-tgl-mutakhir', 'flt-dari', 'flt-sampai'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('input', () => tanggalFormatKetikDmy(el));
+    });
+
+    document.querySelectorAll('[data-buka-kalender]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const elTeks = $(btn.getAttribute('data-buka-kalender'));
+        bintorBukaKalender(elTeks, btn);
+      });
+    });
+    on('bintor-pemilih-tanggal', 'change', bintorTerapkanPilihanKalender);
+
+    on('btn-muat-ulang', 'click', () => { muatSemua(); });
+    on('btn-csv-terutang', 'click', unduhCsvTerutang);
+    on('btn-salin-ringkas', 'click', salinRingkasanKanwil);
+    on('btn-contoh-muat', 'click', muatDataContoh);
+    on('btn-contoh-hapus', 'click', hapusDataContoh);
+    on('btn-batal-ubah', 'click', resetForm);
+    on('form-litmas', 'submit', simpanForm);
+    on('flt-cari', 'input', renderSemuaTabel);
+    on('flt-pemohon', 'change', renderSemuaTabel);
+    on('flt-keperluan', 'change', renderSemuaTabel);
+    on('flt-status', 'change', renderSemuaTabel);
+    on('flt-pk', 'change', renderSemuaTabel);
+    on('flt-dari', 'change', renderSemuaTabel);
+    on('flt-sampai', 'change', renderSemuaTabel);
+    on('btn-reset-filter', 'click', () => {
+      ['flt-cari', 'flt-pemohon', 'flt-keperluan', 'flt-status', 'flt-pk', 'flt-dari', 'flt-sampai'].forEach((id) => {
+        const el = $(id);
+        if (el) el.value = '';
+      });
+      renderSemuaTabel();
+    });
+
+    document.addEventListener('click', async (e) => {
+      const ubahBtn = e.target && e.target.closest ? e.target.closest('[data-ubah-litmas]') : null;
+      if (ubahBtn) {
+        const rec = litmasDaftar.find((r) => r.id === ubahBtn.getAttribute('data-ubah-litmas'));
+        if (rec) isiForm(rec);
+        return;
+      }
+      const hapusBtn = e.target && e.target.closest ? e.target.closest('[data-hapus-litmas]') : null;
+      if (hapusBtn) {
+        await hapusRecord(hapusBtn.getAttribute('data-hapus-litmas'), hapusBtn.getAttribute('data-nama-litmas'));
+      }
+    });
+
+    // Dipanggil kelola-umum.js sesudah login berhasil.
+    window.__kelolaSetelahLogin = () => { muatSemua(); };
+    // Perlombaan: bila halaman sudah terbuka (kelola-umum.js sudah
+    // menandai peran) sebelum module ini jalan, muat langsung.
+    try {
+      const appSudahTampil = $('app') && !$('app').classList.contains('hidden');
+      if (appSudahTampil && typeof peran !== 'undefined' && peran === 'admin') { muatSemua(); }
+    } catch (e) { /* biarkan __kelolaSetelahLogin yang memuat */ }
+  </script>
+</BaseLayout>
