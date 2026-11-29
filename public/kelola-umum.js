@@ -352,6 +352,49 @@
     }
 
 
+    // Kirim FormData (multipart) ke Worker — untuk unggah audio wawancara
+    // Litmas. Beda dengan workerApi: header Content-Type TIDAK dipasang
+    // (peramban yang menetapkan boundary multipart-nya), dan batas waktu
+    // bawaan 300 detik karena transkrip Whisper + ringkasan Llama bisa
+    // makan waktu lama. Token GitHub tetap dikirim lewat header
+    // X-GitHub-Token seperti workerApi.
+    async function workerPostForm(path, formData, opts) {
+      const o = opts || {};
+      const timeoutMs = o.timeoutMs || 300000;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const headers = {};
+        if (token) headers['X-GitHub-Token'] = token;
+        const res = await fetch(path, {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal,
+          credentials: 'same-origin',
+          headers,
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) {
+          const msg = (data && (data.error || data.message)) || ('Worker mengembalikan status ' + res.status);
+          const err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return data || {};
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          const err = new Error('Permintaan ke server habis waktu (lebih dari ' + Math.round(timeoutMs / 1000) + ' detik). Periksa koneksi lalu coba lagi.');
+          err.status = 0;
+          throw err;
+        }
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+
     // Tulis file ke repo lewat Worker — dipakai bila TIDAK ADA token GitHub
     // di browser (Administrator yang masuk lewat Google). Worker menulis
     // dengan GITHUB_TOKEN miliknya; jalurnya dibatasi di server.

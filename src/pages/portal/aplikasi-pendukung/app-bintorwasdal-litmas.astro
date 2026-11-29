@@ -225,6 +225,55 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
         </div>
       </section>
 
+      <!-- Wawancara Litmas (Rekam Wawancara PK–Klien, 29 Nov 2026) -->
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Wawancara Litmas" id="bagian-wawancara">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>🎙️ Wawancara Litmas</h2>
+          <InfoBubble label="Rekam Wawancara Litmas">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">PK merekam obrolan dengan klien, lalu server mentranskripnya dan membuat ringkasan terstruktur berbahasa Indonesia baku yang dipetakan ke bab-bab dokumen Litmas (hanya bab yang benar-benar dibahas yang ditulis, tanpa menambah fakta dari luar). Hasilnya dua-duanya tersimpan — transkrip kata-per-kata dan ringkasan — dan bisa diedit manual bila Whisper salah dengar. Satu klien boleh punya lebih dari satu wawancara. <strong>Audio TIDAK PERNAH disimpan</strong> — dikirim ke server, ditranskrip, lalu dibuang; yang tersimpan hanya teks. Rekam langsung dari HP (maksimal 30 menit) atau unggah berkas audio (mp3, m4a, wav, ogg, webm; maksimal 10 MB — sekitar 40 menit rekaman suara dari HP). Wawancara hanya bisa dilampirkan ke data Litmas yang sudah dibuat dulu.</p>
+          </InfoBubble>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label>
+            <span class="block text-sm font-bold">Klien (data Litmas) *</span>
+            <select id="wawn-pilih-litmas" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select>
+          </label>
+          <div>
+            <span class="block text-sm font-bold">Tanggal Wawancara *</span>
+            <span class="mt-1 flex items-center gap-1">
+              <input id="wawn-tgl" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+              <button type="button" data-buka-kalender="wawn-tgl" aria-label="Buka kalender tanggal wawancara" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+            </span>
+          </div>
+        </div>
+        <p id="wawn-tanpa-litmas" class="mt-3 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">Belum ada data Litmas di dashboard. Buat dulu lewat form <strong>Tambah Litmas</strong> di bawah — wawancara hanya bisa dilampirkan ke data Litmas yang sudah ada.</p>
+        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+          <p class="text-sm font-bold">Rekam langsung</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button id="wawn-btn-rekam" type="button" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700">● Mulai Merekam</button>
+            <span id="wawn-timer" class="font-mono text-lg font-bold tabular-nums">00:00</span>
+            <span id="wawn-rekaman-info" class="text-sm text-slate-600 dark:text-slate-400"></span>
+          </div>
+          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Merekam suara lewat mikrofon HP/peramban (maksimal 30 menit, berhenti otomatis). Setelah berhenti, tekan "Proses Wawancara" di bawah.</p>
+          <p class="mt-3 text-sm font-bold">Atau unggah berkas audio</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <input id="wawn-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" class="text-sm" />
+            <span id="wawn-file-info" class="text-sm text-slate-600 dark:text-slate-400"></span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Format: mp3, m4a, wav, ogg, webm — maksimal 10 MB per berkas.</p>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button id="wawn-btn-proses" type="button" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Proses Wawancara</button>
+            <span id="wawn-status" class="text-sm font-medium" role="status"></span>
+          </div>
+        </div>
+        <div class="mt-4">
+          <p class="text-sm font-bold">Wawancara klien ini</p>
+          <div id="wawn-daftar" class="mt-2 space-y-3">
+            <p class="text-sm text-slate-500">Pilih dulu klien di atas.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- Rekap per PK dan per Pemohon -->
       <section class="mt-8 grid gap-6 lg:grid-cols-2" aria-label="Rekap">
         <div>
@@ -411,7 +460,7 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=23"></script>
+  <script is:inline src="/kelola-umum.js?v=24"></script>
   <script type="module">
     // BINTORWASDAL Litmas — logika halaman.
     // Helper & API berasal dari kelola-umum.js (script klasik di atas):
@@ -421,6 +470,24 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
     let litmasEditId = null;
     let litmasGenerasi = 0;
     let bintorTargetKalender = null;
+
+    // --- Rekam Wawancara PK–Klien (29 Nov 2026) ---
+    let wawnLitmasId = null;
+    let wawnDaftar = [];
+    let wawnEditId = null;
+    let wawnMediaRecorder = null;
+    let wawnMediaStream = null;
+    let wawnRekamanChunks = [];
+    let wawnRekamanBlob = null;
+    let wawnRekamanNama = '';
+    let wawnRekamanTipe = 'audio/webm';
+    let wawnRekamanDurasi = 0;
+    let wawnRekamanMulai = 0;
+    let wawnTimerId = null;
+    let wawnFileAudio = null;
+    let wawnSedangProses = false;
+    const WAWN_MAKS_AUDIO_BAIT = 10 * 1024 * 1024; // 10 MB — sama dengan batas server
+    const WAWN_MAKS_REKAM_DETIK = 30 * 60; // 30 menit, berhenti otomatis
 
     const BINTOR_TENGGAT_LABEL = {
       'tepat waktu': 'Tepat Waktu',
@@ -493,6 +560,7 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       renderSemuaTabel();
       renderRekap();
       renderRingkasanKanwil();
+      isiPilihWawancara();
     }
 
     function renderRingkasan() {
@@ -587,7 +655,7 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
         h += '<td class="border px-2 py-2">' + esc(rec.status || '–') + '</td>';
         h += '<td class="border px-2 py-2">' + esc(rec.pk || '–') + '</td>';
         h += '<td class="border px-2 py-2">' + (typeof rec.skor_ipm === 'number' ? String(rec.skor_ipm) : '–') + '</td>';
-        h += '<td class="border px-2 py-2 whitespace-nowrap"><button type="button" data-ubah-litmas="' + esc(rec.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Ubah</button> <button type="button" data-hapus-litmas="' + esc(rec.id) + '" data-nama-litmas="' + esc(rec.nama_klien || rec.no_reg || '') + '" class="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white hover:bg-red-700">Hapus</button></td>';
+        h += '<td class="border px-2 py-2 whitespace-nowrap"><button type="button" data-wawancara-litmas="' + esc(rec.id) + '" class="rounded bg-amber-400 px-2 py-1 text-xs font-bold text-slate-900 hover:bg-amber-500">🎙️ Wawancara</button> <button type="button" data-ubah-litmas="' + esc(rec.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Ubah</button> <button type="button" data-hapus-litmas="' + esc(rec.id) + '" data-nama-litmas="' + esc(rec.nama_klien || rec.no_reg || '') + '" class="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white hover:bg-red-700">Hapus</button></td>';
         h += '</tr>';
       });
       tbody.innerHTML = h;
@@ -942,11 +1010,357 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       bintorTargetKalender = null;
     }
 
+    // ---------- Rekam Wawancara PK–Klien (29 Nov 2026) ----------
+    // Audio direkam (MediaRecorder) atau diunggah, dikirim ke Worker
+    // lewat workerPostForm (multipart), ditranskrip Whisper, diringkas
+    // Llama per bab dokumen Litmas, lalu teksnya disimpan. Audio TIDAK
+    // PERNAH disimpan — dibuang server sesudah ditranskrip.
+    function wawnFormatDurasi(detik) {
+      const d = Math.max(0, Math.round(detik || 0));
+      const m = Math.floor(d / 60);
+      const s = d % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function wawnStatus(pesan, ok) {
+      const el = $('wawn-status');
+      if (!el) return;
+      el.textContent = pesan || '';
+      el.className = 'text-sm font-medium ' + (pesan ? (ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300') : '');
+    }
+
+    // Isi pemilih klien dari litmasDaftar; pilihan yang sudah ada
+    // dipertahankan selama klien itu masih ada. Bila belum ada data
+    // Litmas sama sekali, pemilih dikunci dan tampil petunjuk membuat
+    // data dulu (bukan error mentah).
+    function isiPilihWawancara() {
+      const pilih = $('wawn-pilih-litmas');
+      if (!pilih) return;
+      const terpilih = wawnLitmasId || pilih.value || '';
+      if (!litmasDaftar.length) {
+        pilih.innerHTML = '<option value="">Belum ada data Litmas</option>';
+        pilih.disabled = true;
+        $('wawn-tanpa-litmas').classList.remove('hidden');
+        wawnLitmasId = null;
+        wawnDaftar = [];
+        renderWawancara();
+        return;
+      }
+      pilih.disabled = false;
+      $('wawn-tanpa-litmas').classList.add('hidden');
+      const urut = litmasDaftar.slice().sort((a, b) => String(a.nama_klien || '').localeCompare(String(b.nama_klien || '')));
+      pilih.innerHTML = '<option value="">— Pilih klien —</option>' + urut.map((r) => '<option value="' + esc(r.id) + '">' + esc((r.nama_klien || r.no_reg || '') + ' (' + (r.no_reg || '') + ')') + '</option>').join('');
+      if (terpilih && urut.some((r) => r.id === terpilih)) {
+        pilih.value = terpilih;
+        wawnLitmasId = terpilih;
+      } else if (terpilih) {
+        wawnLitmasId = null;
+        wawnDaftar = [];
+        renderWawancara();
+      }
+    }
+
+    function pilihKlienWawancara(id) {
+      const rec = litmasDaftar.find((r) => r.id === id);
+      if (!rec) return;
+      isiPilihWawancara();
+      $('wawn-pilih-litmas').value = id;
+      wawnLitmasId = id;
+      $('bagian-wawancara').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      muatWawancara();
+    }
+
+    async function muatWawancara() {
+      const wadah = $('wawn-daftar');
+      if (!wawnLitmasId) {
+        wawnDaftar = [];
+        renderWawancara();
+        return;
+      }
+      wadah.innerHTML = '<p class="text-sm text-slate-500">Memuat wawancara…</p>';
+      try {
+        const res = await workerGet('/redaksi/api/bintorwasdal/litmas/wawancara?litmas_id=' + encodeURIComponent(wawnLitmasId));
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memuat wawancara.');
+        wawnDaftar = res.daftar || [];
+        renderWawancara();
+      } catch (err) {
+        wadah.innerHTML = '<p class="text-sm text-red-700 dark:text-red-300">Gagal memuat wawancara: ' + esc((err && err.message) || 'galat tidak dikenal') + '</p>';
+      }
+    }
+
+    // Ringkasan disimpan per bab '## Bab' — tampilkan bab sebagai judul
+    // kecil, baris lain sebagai paragraf.
+    function wawnTeksRingkasan(ringkasan) {
+      const baris = String(ringkasan || '').split(/\n+/).map((b) => b.trim()).filter(Boolean);
+      if (!baris.length) return '<p class="text-sm text-slate-500">Belum ada ringkasan.</p>';
+      let h = '';
+      baris.forEach((b) => {
+        if (b.indexOf('## ') === 0) h += '<p class="mt-2 text-sm font-bold">' + esc(b.slice(3).trim()) + '</p>';
+        else h += '<p class="mt-1 text-sm leading-relaxed">' + esc(b) + '</p>';
+      });
+      return h;
+    }
+
+    function renderWawancara() {
+      const wadah = $('wawn-daftar');
+      if (!wadah) return;
+      if (!wawnLitmasId) {
+        wadah.innerHTML = '<p class="text-sm text-slate-500">Pilih dulu klien di atas.</p>';
+        return;
+      }
+      if (!wawnDaftar.length) {
+        wadah.innerHTML = '<p class="text-sm text-slate-500">Belum ada wawancara untuk klien ini. Rekam atau unggah audio di atas, lalu tekan "Proses Wawancara".</p>';
+        return;
+      }
+      let h = '';
+      wawnDaftar.forEach((w, i) => {
+        const sedangEdit = wawnEditId === w.id;
+        h += '<article class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">';
+        h += '<div class="flex flex-wrap items-center gap-2">';
+        h += '<span class="text-sm font-bold">' + (i + 1) + '. ' + esc(formatTanggalId(w.tanggal_wawancara)) + '</span>';
+        h += '<span class="text-xs text-slate-500 dark:text-slate-400">PK: ' + esc(w.pk || '–') + (w.durasi_detik ? ' · ' + wawnFormatDurasi(w.durasi_detik) : '') + '</span>';
+        h += '<span class="flex-1"></span>';
+        if (!sedangEdit) {
+          h += '<button type="button" data-wawn-ubah="' + esc(w.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Ubah</button>';
+          h += '<button type="button" data-wawn-hapus="' + esc(w.id) + '" class="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white hover:bg-red-700">Hapus</button>';
+        }
+        h += '</div>';
+        if (sedangEdit) {
+          h += '<label class="mt-2 block"><span class="text-xs font-bold">Tanggal wawancara</span><input data-wawn-tgl="' + esc(w.id) + '" type="text" inputmode="numeric" maxlength="10" value="' + esc(tanggalIsoKeDmy(w.tanggal_wawancara || '')) + '" placeholder="DD/MM/YYYY" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>';
+          h += '<label class="mt-2 block"><span class="text-xs font-bold">Transkrip (kata-per-kata)</span><textarea data-wawn-transkrip="' + esc(w.id) + '" rows="5" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">' + esc(w.transkrip || '') + '</textarea></label>';
+          h += '<label class="mt-2 block"><span class="text-xs font-bold">Ringkasan (bahasa Indonesia baku, per bab Litmas)</span><textarea data-wawn-ringkasan="' + esc(w.id) + '" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">' + esc(w.ringkasan || '') + '</textarea></label>';
+          h += '<div class="mt-2 flex flex-wrap gap-2"><button type="button" data-wawn-simpan="' + esc(w.id) + '" class="rounded bg-[#0A2540] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#123a66]">Simpan Perubahan</button><button type="button" data-wawn-batal="' + esc(w.id) + '" class="rounded border border-slate-300 px-3 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Batal</button></div>';
+        } else {
+          h += '<details class="mt-2"><summary class="cursor-pointer text-sm font-bold text-[#0A2540] dark:text-sky-300">Ringkasan</summary><div class="mt-1">' + wawnTeksRingkasan(w.ringkasan) + '</div></details>';
+          h += '<details class="mt-2"><summary class="cursor-pointer text-sm font-bold text-[#0A2540] dark:text-sky-300">Transkrip (kata-per-kata)</summary><p class="mt-1 whitespace-pre-wrap text-sm leading-relaxed">' + esc(w.transkrip || '') + '</p></details>';
+        }
+        h += '</article>';
+      });
+      wadah.innerHTML = h;
+    }
+
+    // Format audio yang didukung MediaRecorder di peramban ini
+    // (Chrome Android: webm/opus). Rantai cadangan bila yang pertama
+    // tidak didukung; string kosong = biar peramban memilih sendiri.
+    function wawnMimeRekam() {
+      if (typeof MediaRecorder === 'undefined') return null;
+      const kandidat = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg', ''];
+      for (const m of kandidat) {
+        try { if (!m || MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* lanjut ke kandidat berikut */ }
+      }
+      return '';
+    }
+
+    async function wawnMulaiRekam() {
+      if (wawnMediaRecorder) return;
+      if (!wawnLitmasId) {
+        wawnStatus('Pilih dulu klien di atas.', false);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        wawnStatus('Peramban ini tidak mendukung perekaman suara. Unggah berkas audio saja.', false);
+        return;
+      }
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        wawnStatus('Mikrofon tidak bisa dipakai — periksa izin mikrofon di HP/peramban, lalu coba lagi.', false);
+        return;
+      }
+      wawnMediaStream = stream;
+      const mime = wawnMimeRekam();
+      try {
+        wawnMediaRecorder = new MediaRecorder(wawnMediaStream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+      } catch (err) {
+        wawnMediaStream.getTracks().forEach((t) => t.stop());
+        wawnMediaStream = null;
+        wawnMediaRecorder = null;
+        wawnStatus('Perekaman tidak didukung di peramban ini. Unggah berkas audio saja.', false);
+        return;
+      }
+      wawnRekamanTipe = (wawnMediaRecorder.mimeType || mime || 'audio/webm');
+      wawnRekamanChunks = [];
+      wawnFileAudio = null;
+      $('wawn-file').value = '';
+      $('wawn-file-info').textContent = '';
+      wawnRekamanBlob = null;
+      $('wawn-rekaman-info').textContent = '';
+      wawnMediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) wawnRekamanChunks.push(e.data); };
+      wawnMediaRecorder.onstop = () => {
+        wawnRekamanBlob = new Blob(wawnRekamanChunks, { type: wawnRekamanTipe });
+        wawnRekamanDurasi = Math.round((Date.now() - wawnRekamanMulai) / 1000);
+        const ekst = wawnRekamanTipe.indexOf('mp4') !== -1 ? 'mp4' : (wawnRekamanTipe.indexOf('ogg') !== -1 ? 'ogg' : 'webm');
+        wawnRekamanNama = 'wawancara-' + (wawnLitmasId || 'klien') + '-' + (tanggalDmyKeIso(($('wawn-tgl').value || '').trim()) || todayISO()) + '.' + ekst;
+        $('wawn-rekaman-info').textContent = 'Rekaman siap (' + wawnFormatDurasi(wawnRekamanDurasi) + ', ' + (wawnRekamanBlob.size / 1024).toFixed(0) + ' KB) — tekan "Proses Wawancara".';
+        if (wawnRekamanBlob.size > WAWN_MAKS_AUDIO_BAIT) {
+          wawnStatus('Rekaman melebihi 10 MB — rekam ulang dengan durasi lebih pendek.', false);
+        }
+      };
+      wawnMediaRecorder.start(1000);
+      wawnRekamanMulai = Date.now();
+      const btn = $('wawn-btn-rekam');
+      btn.textContent = '■ Berhenti Merekam';
+      btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+      btn.classList.add('bg-slate-800', 'hover:bg-slate-900');
+      wawnStatus('Merekam… bicara dekat mikrofon. Maksimal 30 menit.', true);
+      wawnTimerId = setInterval(() => {
+        const detik = Math.floor((Date.now() - wawnRekamanMulai) / 1000);
+        $('wawn-timer').textContent = wawnFormatDurasi(detik);
+        if (detik >= WAWN_MAKS_REKAM_DETIK) wawnBerhentiRekam();
+      }, 1000);
+    }
+
+    function wawnBerhentiRekam() {
+      if (wawnTimerId) { clearInterval(wawnTimerId); wawnTimerId = null; }
+      if (wawnMediaRecorder && wawnMediaRecorder.state !== 'inactive') {
+        try { wawnMediaRecorder.stop(); } catch (e) {}
+      }
+      if (wawnMediaStream) {
+        wawnMediaStream.getTracks().forEach((t) => t.stop());
+        wawnMediaStream = null;
+      }
+      wawnMediaRecorder = null;
+      const btn = $('wawn-btn-rekam');
+      btn.textContent = '● Mulai Merekam';
+      btn.classList.add('bg-red-600', 'hover:bg-red-700');
+      btn.classList.remove('bg-slate-800', 'hover:bg-slate-900');
+    }
+
+    function wawnPilihFile() {
+      const input = $('wawn-file');
+      const f = input && input.files && input.files[0];
+      if (!f) {
+        wawnFileAudio = null;
+        $('wawn-file-info').textContent = '';
+        return;
+      }
+      if (f.size > WAWN_MAKS_AUDIO_BAIT) {
+        wawnFileAudio = null;
+        input.value = '';
+        $('wawn-file-info').textContent = '';
+        wawnStatus('Berkas audio maksimal 10 MB (' + (f.size / 1048576).toFixed(1) + ' MB dipilih).', false);
+        return;
+      }
+      wawnFileAudio = f;
+      wawnRekamanBlob = null;
+      $('wawn-rekaman-info').textContent = '';
+      $('wawn-file-info').textContent = f.name + ' (' + (f.size / 1024).toFixed(0) + ' KB)';
+      wawnStatus('', true);
+    }
+
+    async function wawnProses() {
+      if (wawnSedangProses) return;
+      if (wawnMediaRecorder) {
+        wawnStatus('Berhenti merekam dulu sebelum memproses.', false);
+        return;
+      }
+      if (!wawnLitmasId) {
+        wawnStatus('Pilih dulu klien di atas.', false);
+        return;
+      }
+      const tglIso = tanggalDmyKeIso(($('wawn-tgl').value || '').trim());
+      if (!tglIso) {
+        wawnStatus('Tanggal wawancara tidak valid — isi DD/MM/YYYY.', false);
+        return;
+      }
+      let audio = null;
+      let nama = '';
+      let durasi = null;
+      if (wawnRekamanBlob && wawnRekamanBlob.size) {
+        if (wawnRekamanBlob.size > WAWN_MAKS_AUDIO_BAIT) {
+          wawnStatus('Rekaman melebihi 10 MB — rekam ulang dengan durasi lebih pendek.', false);
+          return;
+        }
+        audio = wawnRekamanBlob;
+        nama = wawnRekamanNama || 'wawancara.webm';
+        durasi = wawnRekamanDurasi || null;
+      } else if (wawnFileAudio) {
+        audio = wawnFileAudio;
+        nama = wawnFileAudio.name || 'audio';
+        durasi = null;
+      } else {
+        wawnStatus('Rekam dulu atau pilih berkas audio.', false);
+        return;
+      }
+      wawnSedangProses = true;
+      const btn = $('wawn-btn-proses');
+      btn.disabled = true;
+      btn.textContent = 'Memproses…';
+      try {
+        wawnStatus('Mentranskrip audio… (bisa makan waktu 1–2 menit, jangan tutup halaman)', true);
+        const fd = new FormData();
+        fd.append('audio', audio, nama);
+        fd.append('litmas_id', wawnLitmasId);
+        fd.append('tanggal_wawancara', tglIso);
+        if (durasi !== null) fd.append('durasi_detik', String(durasi));
+        const res = await workerPostForm('/redaksi/api/bintorwasdal/litmas/wawancara', fd);
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memproses wawancara.');
+        wawnStatus('Wawancara tersimpan.' + (res.terpotong ? ' Transkrip sangat panjang — ringkasan dibuat dari 20.000 karakter pertama.' : ''), true);
+        showStatus('Wawancara tersimpan untuk klien ini.', true);
+        wawnRekamanBlob = null;
+        wawnFileAudio = null;
+        $('wawn-file').value = '';
+        $('wawn-file-info').textContent = '';
+        $('wawn-rekaman-info').textContent = '';
+        $('wawn-timer').textContent = '00:00';
+        await muatWawancara();
+      } catch (err) {
+        wawnStatus('Gagal memproses wawancara: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+      } finally {
+        wawnSedangProses = false;
+        btn.disabled = false;
+        btn.textContent = 'Proses Wawancara';
+      }
+    }
+
+    async function wawnSimpanUbah(id) {
+      const w = wawnDaftar.find((x) => x.id === id);
+      if (!w) return;
+      const tglInput = document.querySelector('[data-wawn-tgl="' + id + '"]');
+      const trInput = document.querySelector('[data-wawn-transkrip="' + id + '"]');
+      const rgInput = document.querySelector('[data-wawn-ringkasan="' + id + '"]');
+      const tglIso = tanggalDmyKeIso(((tglInput && tglInput.value) || '').trim());
+      if (!tglIso) {
+        wawnStatus('Tanggal wawancara tidak valid — isi DD/MM/YYYY.', false);
+        return;
+      }
+      const transkrip = (trInput && trInput.value) || '';
+      const ringkasan = (rgInput && rgInput.value) || '';
+      if (!transkrip.trim() || !ringkasan.trim()) {
+        wawnStatus('Transkrip dan ringkasan tidak boleh kosong.', false);
+        return;
+      }
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/litmas/wawancara/ubah', { id: id, transkrip: transkrip, ringkasan: ringkasan, tanggal_wawancara: tglIso });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan perubahan.');
+        wawnEditId = null;
+        wawnStatus('Perubahan wawancara tersimpan.', true);
+        await muatWawancara();
+      } catch (err) {
+        wawnStatus('Gagal menyimpan perubahan: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+      }
+    }
+
+    async function wawnHapus(id) {
+      const w = wawnDaftar.find((x) => x.id === id);
+      if (!w) return;
+      if (!window.confirm('Hapus wawancara tanggal ' + formatTanggalId(w.tanggal_wawancara) + ' ini? Transkrip dan ringkasannya ikut terhapus dan tidak bisa dibatalkan.')) return;
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/litmas/wawancara/hapus', { id: id });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus wawancara.');
+        wawnStatus('Wawancara dihapus.', true);
+        await muatWawancara();
+      } catch (err) {
+        wawnStatus('Gagal menghapus wawancara: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+      }
+    }
+
     // --- Pasang listener ---
     // Kolom ketik DD/MM/YYYY (pola Rekap): '/' tersisip otomatis
     // selagi mengetik — tanggalFormatKetikDmy hanya memformat sekali,
     // jadi harus dipanggil dari listener 'input'.
-    ['f-tgl-mohon', 'f-tgl-tahap', 'f-tgl-selesai', 'f-tgl-mutakhir', 'flt-dari', 'flt-sampai'].forEach((id) => {
+    ['f-tgl-mohon', 'f-tgl-tahap', 'f-tgl-selesai', 'f-tgl-mutakhir', 'flt-dari', 'flt-sampai', 'wawn-tgl'].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('input', () => tanggalFormatKetikDmy(el));
     });
@@ -981,7 +1395,49 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       renderSemuaTabel();
     });
 
+    // --- Wawancara: listener ---
+    // Tanggal wawancara bawaan = hari ini.
+    $('wawn-tgl').value = tanggalIsoKeDmy(todayISO());
+    on('wawn-pilih-litmas', 'change', () => {
+      wawnLitmasId = $('wawn-pilih-litmas').value || null;
+      wawnEditId = null;
+      muatWawancara();
+    });
+    on('wawn-btn-rekam', 'click', () => {
+      if (wawnMediaRecorder) wawnBerhentiRekam();
+      else wawnMulaiRekam();
+    });
+    on('wawn-file', 'change', wawnPilihFile);
+    on('wawn-btn-proses', 'click', wawnProses);
+
     document.addEventListener('click', async (e) => {
+      const wawnBtn = e.target && e.target.closest ? e.target.closest('[data-wawancara-litmas]') : null;
+      if (wawnBtn) {
+        pilihKlienWawancara(wawnBtn.getAttribute('data-wawancara-litmas'));
+        return;
+      }
+      const wawnUbahBtn = e.target && e.target.closest ? e.target.closest('[data-wawn-ubah]') : null;
+      if (wawnUbahBtn) {
+        wawnEditId = wawnUbahBtn.getAttribute('data-wawn-ubah');
+        renderWawancara();
+        return;
+      }
+      const wawnBatalBtn = e.target && e.target.closest ? e.target.closest('[data-wawn-batal]') : null;
+      if (wawnBatalBtn) {
+        wawnEditId = null;
+        renderWawancara();
+        return;
+      }
+      const wawnSimpanBtn = e.target && e.target.closest ? e.target.closest('[data-wawn-simpan]') : null;
+      if (wawnSimpanBtn) {
+        await wawnSimpanUbah(wawnSimpanBtn.getAttribute('data-wawn-simpan'));
+        return;
+      }
+      const wawnHapusBtn = e.target && e.target.closest ? e.target.closest('[data-wawn-hapus]') : null;
+      if (wawnHapusBtn) {
+        await wawnHapus(wawnHapusBtn.getAttribute('data-wawn-hapus'));
+        return;
+      }
       const ubahBtn = e.target && e.target.closest ? e.target.closest('[data-ubah-litmas]') : null;
       if (ubahBtn) {
         const rec = litmasDaftar.find((r) => r.id === ubahBtn.getAttribute('data-ubah-litmas'));
