@@ -7,30 +7,25 @@ const categoryColors = Object.fromEntries(CATEGORIES.map((c) => [c.name, c.color
 // Peran/bio penulis untuk pratinjau tampilan terbit (modal mata).
 const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.name, { role: a.role, bio: a.bio }]));
 
-// Daftar aplikasi pendukung — SATU sumber data: tambah entri baru di sini
-// untuk menambah aplikasi lain di daftar. Guard admin ditangani
+// Dua menu Aplikasi Pendukung (29 Nov 2026) — hub hanya menautkan ke
+// submenu; aplikasi tetap di URL lamanya. Visibilitas per grup: kartu
+// Humas tampil bila akun punya akses 'rekap' ATAU 'sepekan'; kartu PK
+// tampil bila punya akses 'bintorwasdal'. Guard admin ditangani
 // kelola-umum.js (non-admin diarahkan ke /portal/).
-const APLIKASI = [
+const MENU = [
   {
-    slug: 'rekap',
-    nama: 'Laporan Harian (Humas)',
-    deskripsi: 'Impor laporan WA, checklist harian 9 UPT, unduh laporan PDF/Word.',
-    ikon: '📊',
-    href: '/portal/aplikasi-pendukung/app-rekap-publish/',
+    grup: 'rekap sepekan',
+    nama: 'Humas',
+    deskripsi: 'Laporan Publikasi Harian dan Laporan Sepekan Kanwil Ditjenpas Bengkulu.',
+    ikon: '📰',
+    href: '/portal/aplikasi-pendukung/humas/',
   },
   {
-    slug: 'sepekan',
-    nama: 'Laporan Sepekan (Humas)',
-    deskripsi: 'Susun Laporan Kegiatan Kakanwil per pekan (periode, foto sampul, isi) dan unduh sebagai PDF.',
-    ikon: '📄',
-    href: '/portal/aplikasi-pendukung/app-laporan-sepekan/',
-  },
-  {
-    slug: 'bintorwasdal',
-    nama: 'BINTORWASDAL Litmas',
-    deskripsi: 'Dashboard Kanwil untuk memantau ketepatan waktu, kualitas (IPM), dan percepatan Litmas terutang di Bapas (SE PAS-1736/2026).',
-    ikon: '⚖️',
-    href: '/portal/aplikasi-pendukung/app-bintorwasdal-litmas/',
+    grup: 'bintorwasdal',
+    nama: 'PK',
+    deskripsi: 'Dashboard BINTORWASDAL Litmas — pemantauan tata kelola Litmas di Bapas (SE PAS-1736/2026).',
+    ikon: '👥',
+    href: '/portal/aplikasi-pendukung/PK/',
   },
 ];
 ---
@@ -49,7 +44,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Aplikasi Pendukung</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Aplikasi bantu redaksi dan Kanwil Ditjenpas Bengkulu. Halaman ini hanya untuk Administrator dan akun Google Penulis/Penyunting yang ditunjuk Administrator.
+        Aplikasi bantu redaksi dan Kanwil Ditjenpas Bengkulu — terbagi dua menu: Humas (laporan publikasi) dan PK (Pembimbing Kemasyarakatan). Halaman ini hanya untuk Administrator dan akun Google Penulis/Penyunting yang ditunjuk Administrator.
       </p>
     </div>
 
@@ -108,15 +103,15 @@ const APLIKASI = [
         <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
       </div>
       <div class="mt-6 grid gap-4" data-aplikasi-grid>
-        {APLIKASI.map((app) => (
-          <article data-app-slug={app.slug} class="flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-[#0A2540] hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-white">
+        {MENU.map((menu) => (
+          <article data-app-group={menu.grup} class="flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-[#0A2540] hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-white">
             <span class="block h-full w-1.5 self-stretch bg-[#FACC15]" aria-hidden="true"></span>
-            <span class="py-5 pl-2 text-4xl" aria-hidden="true">{app.ikon}</span>
+            <span class="py-5 pl-2 text-4xl" aria-hidden="true">{menu.ikon}</span>
             <span class="min-w-0 flex-1 py-5">
-              <span class="block text-lg font-black tracking-tight">{app.nama}</span>
-              <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{app.deskripsi}</span>
+              <span class="block text-lg font-black tracking-tight">{menu.nama}</span>
+              <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{menu.deskripsi}</span>
             </span>
-            <a href={app.href} class="m-4 shrink-0 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Buka →</a>
+            <a href={menu.href} class="m-4 shrink-0 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Buka →</a>
           </article>
         ))}
       </div>
@@ -131,15 +126,17 @@ const APLIKASI = [
 
   <script is:inline src="/kelola-umum.js?v=24"></script>
   <script>
-    // Filter kartu Aplikasi Pendukung per aplikasi (29 Nov 2026): hanya
-    // kartu aplikasi yang diizinkan untuk akun ini yang tampil.
-    // Hook dipanggil setLoggedIn di kelola-umum.js setelah sesi terverifikasi.
+    // Filter kartu menu Aplikasi Pendukung per grup (29 Nov 2026): kartu
+    // Humas tampil bila akun punya akses 'rekap' ATAU 'sepekan'; kartu PK
+    // tampil bila punya akses 'bintorwasdal'. Hook dipanggil setLoggedIn
+    // di kelola-umum.js setelah sesi terverifikasi.
     window.__kelolaSetelahLogin = () => {
       const grid = document.querySelector('[data-aplikasi-grid]');
       if (!grid) return;
       let tampil = 0;
-      grid.querySelectorAll('[data-app-slug]').forEach((kartu) => {
-        const boleh = typeof bisaAksesPendamping === 'function' ? bisaAksesPendamping(kartu.getAttribute('data-app-slug')) : true;
+      grid.querySelectorAll('[data-app-group]').forEach((kartu) => {
+        const slugs = (kartu.getAttribute('data-app-group') || '').split(/\s+/).filter(Boolean);
+        const boleh = typeof bisaAksesPendamping === 'function' ? slugs.some((s) => bisaAksesPendamping(s)) : true;
         kartu.classList.toggle('hidden', !boleh);
         if (boleh) tampil++;
       });
