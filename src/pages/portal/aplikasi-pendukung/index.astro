@@ -12,18 +12,21 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 // kelola-umum.js (non-admin diarahkan ke /portal/).
 const APLIKASI = [
   {
+    slug: 'rekap',
     nama: 'Laporan Harian (Humas)',
     deskripsi: 'Impor laporan WA, checklist harian 9 UPT, unduh laporan PDF/Word.',
     ikon: '📊',
     href: '/portal/aplikasi-pendukung/app-rekap-publish/',
   },
   {
+    slug: 'sepekan',
     nama: 'Laporan Sepekan (Humas)',
     deskripsi: 'Susun Laporan Kegiatan Kakanwil per pekan (periode, foto sampul, isi) dan unduh sebagai PDF.',
     ikon: '📄',
     href: '/portal/aplikasi-pendukung/app-laporan-sepekan/',
   },
   {
+    slug: 'bintorwasdal',
     nama: 'BINTORWASDAL Litmas',
     deskripsi: 'Dashboard Kanwil untuk memantau ketepatan waktu, kualitas (IPM), dan percepatan Litmas terutang di Bapas (SE PAS-1736/2026).',
     ikon: '⚖️',
@@ -104,9 +107,9 @@ const APLIKASI = [
         <a href="/portal/" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">← Kembali ke Portal</a>
         <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
       </div>
-      <div class="mt-6 grid gap-4">
+      <div class="mt-6 grid gap-4" data-aplikasi-grid>
         {APLIKASI.map((app) => (
-          <article class="flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-[#0A2540] hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-white">
+          <article data-app-slug={app.slug} class="flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-[#0A2540] hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-white">
             <span class="block h-full w-1.5 self-stretch bg-[#FACC15]" aria-hidden="true"></span>
             <span class="py-5 pl-2 text-4xl" aria-hidden="true">{app.ikon}</span>
             <span class="min-w-0 flex-1 py-5">
@@ -117,8 +120,31 @@ const APLIKASI = [
           </article>
         ))}
       </div>
+      <!-- Bila tidak ada satu pun aplikasi yang diizinkan untuk akun ini. -->
+      <div id="aplikasi-kosong" class="mt-6 hidden rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-sm font-bold">Akun ini belum diberi akses aplikasi pendukung.</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Minta Administrator untuk mengaktifkan salah satu aplikasi untuk akun Anda.</p>
+        <a href="/portal/" class="mt-4 inline-block rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">← Kembali ke Portal</a>
+      </div>
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=22"></script>
+  <script is:inline src="/kelola-umum.js?v=23"></script>
+  <script>
+    // Filter kartu Aplikasi Pendukung per aplikasi (29 Nov 2026): hanya
+    // kartu aplikasi yang diizinkan untuk akun ini yang tampil.
+    // Hook dipanggil setLoggedIn di kelola-umum.js setelah sesi terverifikasi.
+    window.__kelolaSetelahLogin = () => {
+      const grid = document.querySelector('[data-aplikasi-grid]');
+      if (!grid) return;
+      let tampil = 0;
+      grid.querySelectorAll('[data-app-slug]').forEach((kartu) => {
+        const boleh = typeof bisaAksesPendamping === 'function' ? bisaAksesPendamping(kartu.getAttribute('data-app-slug')) : true;
+        kartu.classList.toggle('hidden', !boleh);
+        if (boleh) tampil++;
+      });
+      const kosong = document.getElementById('aplikasi-kosong');
+      if (kosong) kosong.classList.toggle('hidden', tampil > 0);
+    };
+  </script>
 </BaseLayout>

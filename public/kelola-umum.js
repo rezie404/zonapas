@@ -65,10 +65,17 @@
     // --- Peran (login terpadu) ---
     let peran = null;
  // 'admin' | 'penyunting' | 'penulis' | null
-    // Akses Aplikasi Pendukung (Nov 2026): true bila Administrator, atau
-    // akun Google Penulis/Penyunting yang DITUNJUK Administrator
-    // (Worker: user.akses_pendamping). Dipakai penjaga halaman pendamping.
-    let aksesPendamping = false;
+    // Akses Aplikasi Pendukung PER APLIKASI (29 Nov 2026): larik slug
+    // aplikasi yang diizinkan untuk akun ini (Worker: user.akses_aplikasi;
+    // Administrator selalu semua). Dipakai penjaga halaman pendamping.
+    // Daftar ini cermin APLIKASI_PENDUKUNG di Worker — tambah entri
+    // untuk aplikasi ke-4.
+    const APLIKASI_PENDUKUNG = [
+      { slug: 'rekap', label: 'Laporan Harian' },
+      { slug: 'sepekan', label: 'Laporan Sepekan' },
+      { slug: 'bintorwasdal', label: 'BINTORWASDAL Litmas' },
+    ];
+    let aksesAplikasi = [];
     let sumberLogin = null;
  // 'github' | 'google' | null
     let identitas = null;
@@ -441,7 +448,10 @@
     function terapkanIdentitas(user, sumber) {
       sumberLogin = sumber;
       peran = user.role || null;
-      aksesPendamping = peran === 'admin' || user.akses_pendamping === true;
+      // Daftar slug dari Worker (/redaksi/api/me); akun lama dengan flag
+      // akses_pendamping masih dianggap punya semua aplikasi.
+      aksesAplikasi = Array.isArray(user.akses_aplikasi) ? user.akses_aplikasi.filter((s) => APLIKASI_PENDUKUNG.some((a) => a.slug === s))
+        : (user.akses_pendamping === true ? APLIKASI_PENDUKUNG.map((a) => a.slug) : []);
       identitas = {
         nama: user.name || user.login || user.email || (sumber === 'github' ? 'GitHub' : 'Google'),
         peran: user.role || null,
@@ -452,10 +462,13 @@
     }
 
 
-    // Boleh membuka Aplikasi Pendukung: Administrator, atau akun Google
-    // Penulis/Penyunting yang ditunjuk Administrator.
-    function bisaAksesPendamping() {
-      return peran === 'admin' || aksesPendamping === true;
+    // Boleh membuka Aplikasi Pendukung: Administrator (semua aplikasi),
+    // atau akun Google Penulis/Penyunting yang ditunjuk untuk aplikasi
+    // itu. Tanpa slug: boleh membuka aplikasi apa pun (penjaga hub).
+    function bisaAksesPendamping(slug) {
+      if (peran === 'admin') return true;
+      if (!slug) return aksesAplikasi.length > 0;
+      return aksesAplikasi.includes(slug);
     }
 
 
@@ -974,8 +987,18 @@
       if (pathHalaman === '/portal/kelola-berita/antrean' && peran === 'penulis') { window.location.href = '/portal/kelola-berita/'; return; }
       if (pathHalaman === '/portal/kelola-pengguna' && peran !== 'admin') { window.location.href = '/portal/'; return; }
       if (pathHalaman === '/portal/domain' && peran !== 'admin') { window.location.href = '/portal/'; return; }
-      if (pathHalaman === '/portal/aplikasi-pendukung/app-rekap-publish' && !bisaAksesPendamping()) {
-        tampilkanAksesDitolak('Halaman Rekap Laporan Publikasi Harian hanya untuk Administrator dan akun yang ditunjuk Administrator. Anda dialihkan ke Portal…');
+      // Penjaga Aplikasi Pendukung per aplikasi (29 Nov 2026): tiap
+      // halaman aplikasi memeriksa slug-nya sendiri; hub butuh akses
+      // aplikasi apa pun. Halaman yang tidak diizinkan menampilkan
+      // panel akses-ditolak dulu lalu dialihkan, supaya pesannya terbaca.
+      const APLIKASI_HALAMAN = {
+        '/portal/aplikasi-pendukung/app-rekap-publish': ['rekap', 'Rekap Laporan Publikasi Harian'],
+        '/portal/aplikasi-pendukung/app-laporan-sepekan': ['sepekan', 'Laporan Sepekan'],
+        '/portal/aplikasi-pendukung/app-bintorwasdal-litmas': ['bintorwasdal', 'Dashboard BINTORWASDAL Litmas'],
+      };
+      const appHalaman = APLIKASI_HALAMAN[pathHalaman];
+      if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {
+        tampilkanAksesDitolak('Halaman ' + appHalaman[1] + ' hanya untuk Administrator dan akun yang ditunjuk Administrator untuk aplikasi itu. Anda dialihkan ke Portal…');
         setTimeout(() => { window.location.href = '/portal/'; }, 2500);
         return;
       }
@@ -998,7 +1021,7 @@
 
     function setLoggedOut(msg) {
       token = null;
-      peran = null; aksesPendamping = false; sumberLogin = null; identitas = null; antrean = []; editingAntrean = null; pendingGambarIsi = [];
+      peran = null; aksesAplikasi = []; sumberLogin = null; identitas = null; antrean = []; editingAntrean = null; pendingGambarIsi = [];
       try { sessionStorage.removeItem('zonapas-kelola-token'); } catch (e) {}
       appEl.classList.add('hidden');
       const ditolak = $('akses-ditolak');

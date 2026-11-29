@@ -93,7 +93,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         <div class="mt-2 flex flex-wrap items-center gap-x-2">
           <h3 class="text-base font-black">Pengguna Redaksi</h3>
           <InfoBubble label="Pengguna Redaksi">
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tombol "Beri Akses Pendukung" menunjuk akun Penulis/Penyunting agar bisa membuka Aplikasi Pendukung (mis. Laporan Harian (Humas)) walaupun bukan Administrator. Tombol emas "✓ Akses Pendukung" berarti akun itu sudah ditunjuk — ketuk lagi untuk mencabutnya.</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tiga tombol kecil di tiap baris pengguna mengatur akses Aplikasi Pendukung per aplikasi — Harian (Laporan Harian), Sepekan (Laporan Sepekan), BINTORWASDAL (BINTORWASDAL Litmas). Tombol emas bertanda ✓ berarti aplikasi itu diizinkan; ketuk satu tombol untuk mengubah hanya aplikasi itu. Administrator selalu bisa semua aplikasi.</p>
           </InfoBubble>
         </div>
         <div id="pengguna-list" class="mt-2 grid gap-2"><p class="text-sm text-slate-500">Memuat…</p></div>
@@ -129,7 +129,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=22"></script>
+  <script is:inline src="/kelola-umum.js?v=23"></script>
   <script>
 
 
@@ -206,20 +206,32 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             const aktif = u.status ? (u.status !== 'nonaktif' && u.active !== false) : (u.active !== false);
             const utama = !!(u.is_main_admin || u.main_admin || u.is_main);
             const opsi = ['admin', 'penyunting', 'penulis'].map((r) => '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + labelPeran(r) + '</option>').join('');
-            // Penunjukan Aplikasi Pendukung (Nov 2026): hanya untuk
-            // Penulis/Penyunting. Administrator sudah punya akses; Pembaca
-            // tidak tampil di daftar ini. Tombol emas = sudah ditunjuk.
-            const punyaPendamping = !!u.akses_pendamping;
+            // Akses Aplikasi Pendukung PER APLIKASI (29 Nov 2026): hanya
+            // untuk Penulis/Penyunting — tiga tombol kecil di barisnya
+            // sendiri supaya muat di HP sempit. Administrator selalu
+            // bisa semua aplikasi (tampil label saja); Pembaca tidak
+            // tampil di daftar ini. Tombol emas + ✓ = diizinkan.
+            const APLIKASI_TOGGLE = [
+              { slug: 'rekap', label: 'Harian' },
+              { slug: 'sepekan', label: 'Sepekan' },
+              { slug: 'bintorwasdal', label: 'BINTORWASDAL' },
+            ];
+            const daftarAkses = Array.isArray(u.akses_aplikasi) ? u.akses_aplikasi
+              : (u.akses_pendamping ? APLIKASI_TOGGLE.map((a) => a.slug) : []);
             const bisaDitunjuk = role === 'penyunting' || role === 'penulis';
-            const tombolPendamping = bisaDitunjuk
-              ? '<button type="button" data-pendamping-user="' + esc(id) + '" data-pendamping-baru="' + (punyaPendamping ? '0' : '1') + '" title="' + (punyaPendamping ? 'Cabut akses Aplikasi Pendukung' : 'Beri akses Aplikasi Pendukung') + '" class="rounded-lg border px-3 py-1.5 text-xs font-bold ' + (punyaPendamping ? 'border-[#FACC15] bg-[#FACC15] text-[#0A2540] hover:bg-[#fde047]' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800') + '">' + (punyaPendamping ? '✓ Akses Pendukung' : 'Beri Akses Pendukung') + '</button>'
-              : '';
-            return '<div class="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
-              '<span class="min-w-0 flex-1"><span class="block text-sm font-bold">' + esc(nama) + '</span>' +
-              '<span class="block text-xs text-slate-500">' + esc(email) + (aktif ? '' : ' · Nonaktif') + '</span></span>' +
+            const tombolAplikasi = !bisaDitunjuk ? '<span class="text-xs font-bold text-slate-500">Semua aplikasi</span>'
+              : '<span class="flex flex-wrap gap-1.5">' + APLIKASI_TOGGLE.map((a) => {
+                const punya = daftarAkses.includes(a.slug);
+                return '<button type="button" data-akses-app="' + esc(id) + '" data-akses-slug="' + a.slug + '" data-akses-baru="' + (punya ? '0' : '1') + '" title="' + (punya ? 'Cabut akses ' : 'Beri akses ') + esc(a.label) + '" class="rounded-lg border px-2.5 py-1.5 text-xs font-bold ' + (punya ? 'border-[#FACC15] bg-[#FACC15] text-[#0A2540] hover:bg-[#fde047]' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800') + '">' + (punya ? '✓ ' : '') + a.label + '</button>';
+              }).join('') + '</span>';
+            return '<div class="rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
+              '<div class="flex flex-wrap items-center gap-3">' +
+              '<span class="min-w-0 flex-1"><span class="block break-words text-sm font-bold">' + esc(nama) + '</span>' +
+              '<span class="block break-all text-xs text-slate-500">' + esc(email) + (aktif ? '' : ' · Nonaktif') + '</span></span>' +
               '<select data-peran-user="' + esc(id) + '" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' + opsi + '</select>' +
-              tombolPendamping +
               (utama ? '<span class="text-xs font-bold text-slate-500">Admin utama</span>' : '<button type="button" data-status-user="' + esc(id) + '" data-status-baru="' + (aktif ? 'nonaktif' : 'aktif') + '" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>') +
+              '</div>' +
+              '<div class="mt-2 flex flex-wrap items-center gap-2"><span class="text-xs font-bold text-slate-500">Aplikasi Pendukung:</span>' + tombolAplikasi + '</div>' +
               '</div>';
           }).join('');
         }
@@ -304,13 +316,16 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         catch (err) { showStatus('Gagal mengubah status: ' + err.message, false); }
         return;
       }
-      // Penunjukan Aplikasi Pendukung (admin): beri/cabut akses Rekap dkk.
-      const pendampingBtn = e.target.closest('[data-pendamping-user]');
-      if (pendampingBtn) {
-        const id = pendampingBtn.getAttribute('data-pendamping-user');
-        const baru = pendampingBtn.getAttribute('data-pendamping-baru') === '1';
-        try { await workerPost('/redaksi/api/pengguna/' + encodeURIComponent(id) + '/akses-pendamping', { akses: baru }); showStatus(baru ? 'Akses Aplikasi Pendukung diberikan.' : 'Akses Aplikasi Pendukung dicabut.', true); await muatPengguna(); }
-        catch (err) { showStatus('Gagal mengubah akses Aplikasi Pendukung: ' + err.message, false); }
+      // Akses Aplikasi Pendukung per aplikasi (admin, 29 Nov 2026):
+      // ketuk satu tombol = ubah hanya aplikasi itu.
+      const aksesBtn = e.target.closest('[data-akses-app]');
+      if (aksesBtn) {
+        const id = aksesBtn.getAttribute('data-akses-app');
+        const slug = aksesBtn.getAttribute('data-akses-slug');
+        const baru = aksesBtn.getAttribute('data-akses-baru') === '1';
+        const labelApp = { rekap: 'Laporan Harian', sepekan: 'Laporan Sepekan', bintorwasdal: 'BINTORWASDAL Litmas' }[slug] || slug;
+        try { await workerPost('/redaksi/api/pengguna/' + encodeURIComponent(id) + '/akses-aplikasi', { aplikasi: slug, akses: baru }); showStatus(baru ? 'Akses ' + labelApp + ' diberikan.' : 'Akses ' + labelApp + ' dicabut.', true); await muatPengguna(); }
+        catch (err) { showStatus('Gagal mengubah akses ' + labelApp + ': ' + err.message, false); }
         return;
       }
       const setujuiP = e.target.closest('[data-permohonan-setujui]');
