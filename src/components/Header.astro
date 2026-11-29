@@ -1,5 +1,6 @@
 ---
 import { CATEGORIES, SITE } from '../data/site';
+import HARI_BESAR from '../data/hari-besar.json';
 
 const currentPath = Astro.url.pathname;
 const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
@@ -43,7 +44,10 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
                  notifikasi IG: avatar inisial, teks, waktu relatif,
                  dikelompokkan Hari ini / Kemarin / 7 hari terakhir.
                  Diisi lewat cekLoginHeader; data disegarkan tiap panel
-                 dibuka. -->
+                 dibuka. Untuk Administrator, DITAMBAH pengingat hari
+                 besar yang diperingati HARI INI saja (data
+                 hari-besar.json) — butirnya bukan tautan, hanya
+                 pengingat supaya dibuatkan publikasi ucapan. -->
             <button
               type="button"
               data-header-lencana
@@ -184,6 +188,11 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
     </div>
   </div>
 </header>
+
+  <!-- Data hari besar (29 Nov 2026): pulau JSON untuk pengingat hari
+       besar di panel notifikasi — dibaca client-side, hanya dipakai
+       bila pengguna adalah Administrator. -->
+  <script type="application/json" id="data-hari-besar" set:html={JSON.stringify(HARI_BESAR)} />
 
 <script is:inline>
   // Status login + logout paksa setelah 10 menit tanpa aktivitas.
@@ -341,7 +350,11 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
     // persetujuan (dari /redaksi/api/antrean) DITAMBAH pengajuan menjadi
     // Penulis yang masih "menunggu" (dari /redaksi/api/permohonan).
     // Permohonan hanya bisa dibaca Administrator, jadi untuk Penyunting
-    // yang dihitung hanya antrean berita. Lencana menampilkan JUMLAH
+    // yang dihitung hanya antrean berita. DITAMBAH (29 Nov 2026, khusus
+    // Administrator): pengingat hari besar yang diperingati HARI INI
+    // saja (dari data hari-besar.json, dihitung client-side) — butirnya
+    // BUKAN tautan, hanya pengingat (nama + tanggal) supaya Administrator
+    // membuat publikasi ucapan. Lencana menampilkan JUMLAH
     // butirnya; diketuk, panel "Pemberitahuan" terbuka dan menampilkan
     // tiap butir (siapa, apa, kapan) dikelompokkan Hari ini / Kemarin /
     // 7 hari terakhir / Lebih lama, seperti notifikasi IG. Lencana TIDAK
@@ -404,7 +417,61 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       items.sort(function (x, y) { return (y.waktu || 0) - (x.waktu || 0); });
       return items;
     }
+    // Pengingat hari besar (29 Nov 2026, ralat Bos Besar: HARI H saja —
+    // bukan H-3). `tetap` berulang tiap tahun (cocok bulan+tanggal);
+    // `khusus` tanggal lengkap per tahun (tanggal keagamaan, mis. 2026
+    // dari SKB 3 Menteri). Satu hari bisa punya beberapa peringatan —
+    // semuanya dikembalikan, jangan digabung.
+    var NAMA_HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    var NAMA_BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    function formatTanggalIndonesia(ms) {
+      var d = new Date(Number(ms));
+      if (isNaN(d.getTime())) return '';
+      return NAMA_HARI_ID[d.getDay()] + ', ' + d.getDate() + ' ' + NAMA_BULAN_ID[d.getMonth()] + ' ' + d.getFullYear();
+    }
+    function peringatanHariIni(data, sekarangMs) {
+      var kini = new Date(Number(sekarangMs));
+      if (!data || isNaN(kini.getTime())) return [];
+      var hasil = [];
+      var b = kini.getMonth() + 1;
+      var t = kini.getDate();
+      (data.tetap || []).forEach(function (e) {
+        if (e && e.bulan === b && e.tanggal === t && e.nama) hasil.push({ nama: e.nama });
+      });
+      var thn = String(kini.getFullYear());
+      var daftar = (data.khusus && data.khusus[thn]) || [];
+      var iso = thn + '-' + String(b).padStart(2, '0') + '-' + String(t).padStart(2, '0');
+      daftar.forEach(function (e) {
+        if (e && e.tanggal === iso && e.nama) hasil.push({ nama: e.nama });
+      });
+      return hasil;
+    }
+    function butirHariBesar(data, sekarangMs) {
+      return peringatanHariIni(data, sekarangMs).map(function (p) {
+        return { jenis: 'hari-besar', judul: p.nama, nama: p.nama, waktu: Number(sekarangMs), id: 'hari-besar-' + p.nama };
+      });
+    }
     // [AKHIR] Fungsi murni panel notifikasi
+    // Data hari besar dari pulau JSON di header (src/data/hari-besar.json).
+    // Hanya dipakai untuk Administrator — akun lain tidak pernah
+    // mendapat butir hari besar (bukan sekadar disembunyikan).
+    var dataHariBesarCache = null;
+    var dataHariBesarSudahDibaca = false;
+    function bacaDataHariBesar() {
+      if (dataHariBesarSudahDibaca) return dataHariBesarCache;
+      dataHariBesarSudahDibaca = true;
+      try {
+        var el = document.getElementById('data-hari-besar');
+        dataHariBesarCache = el ? JSON.parse(el.textContent || '{}') : null;
+      } catch (e) { dataHariBesarCache = null; }
+      return dataHariBesarCache;
+    }
+    function butirHariBesarUntuk(user) {
+      if (!user || user.role !== 'admin') return [];
+      var data = bacaDataHariBesar();
+      if (!data) return [];
+      return butirHariBesar(data, Date.now());
+    }
     function ambilNotif(user) {
       var token = ambilTokenGithub();
       var headers = {};
@@ -451,7 +518,7 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         return;
       }
       ambilNotif(user).then(function (hasil) {
-        notifItems = gabungNotif(hasil);
+        notifItems = gabungNotif(hasil).concat(butirHariBesarUntuk(user));
         tampilkanLencana(notifItems.length);
       });
     }
@@ -473,6 +540,20 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         if (!isi.length) return;
         h += '<p class="border-b border-slate-100 px-4 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">' + k + '</p>';
         isi.forEach(function (x) {
+          // Butir hari besar: BUKAN tautan — hanya pengingat (nama +
+          // tanggal) supaya Administrator membuat publikasi ucapan.
+          if (x.jenis === 'hari-besar') {
+            var svgKalender = '<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>';
+            h += '<div class="flex items-start gap-3 bg-sky-50 px-4 py-3 dark:bg-sky-900/20">' +
+              '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-sm font-bold text-[#0A2540]">' + escHtmlNotif(inisialNama(x.nama)) + '</span>' +
+              '<span class="min-w-0 flex-1">' +
+              '<span class="block text-sm leading-snug text-slate-800 dark:text-slate-100"><b>' + escHtmlNotif(x.nama || '(tanpa nama)') + '</b> diperingati hari ini</span>' +
+              '<span class="block text-sm text-slate-800 dark:text-slate-100">Buat publikasi ucapan untuk hari besar ini.</span>' +
+              '<span class="block text-xs text-slate-500 dark:text-slate-400">' + escHtmlNotif(formatTanggalIndonesia(x.waktu)) + '</span>' +
+              '</span>' +
+              '<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#FACC15] text-[#0A2540]">' + svgKalender + '</span></div>';
+            return;
+          }
           var adalahArtikel = x.jenis === 'artikel';
           var tautan = adalahArtikel ? '/portal/kelola-berita/antrean/' : '/portal/kelola-pengguna/';
           var ikonKanan = adalahArtikel
@@ -502,7 +583,7 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       if (!panel || !penggunaSaatIni) return;
       // Segarkan datanya dulu supaya isi panel yang terbaru, baru tampilkan.
       ambilNotif(penggunaSaatIni).then(function (hasil) {
-        notifItems = gabungNotif(hasil);
+        notifItems = gabungNotif(hasil).concat(butirHariBesarUntuk(penggunaSaatIni));
         tampilkanLencana(notifItems.length);
         renderPanelNotif();
         panel.classList.remove('hidden');
