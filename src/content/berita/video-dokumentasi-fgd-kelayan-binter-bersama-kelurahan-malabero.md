@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 623
 ---
 
 **Bengkulu** – Video dokumentasi kegiatan Focus Group Discussion (FGD) Kelompok Layanan Bimbingan Integrasi (Kelayan Binter) Bapas Kelas I Bengkulu bersama Kelurahan Malabero, Jumat 27 November 2026. Video ini merekam jalannya FGD yang pemaparan materinya disampaikan Herman Suryadi selaku Kepala Seksi Bimbingan Klien Anak, serta penandatanganan Perjanjian Kerja Sama (PKS) antara Bapas Kelas I Bengkulu dan Kelurahan Malabero.

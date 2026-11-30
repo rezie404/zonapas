@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 617
 ---
 
 **Bengkulu** – Beben Kurdiono menjadi narasumber Sosialisasi Pencegahan Kekerasan terhadap Anak yang digelar Dinas PPKBP3A Bengkulu Selatan. Kegiatan ini memperkuat pemahaman dan sinergi pencegahan kekerasan terhadap anak serta pendampingan yang tepat bagi Anak yang Berhadapan dengan Hukum, melalui pemenuhan hak anak, keadilan restoratif, rehabilitasi, dan reintegrasi sosial.

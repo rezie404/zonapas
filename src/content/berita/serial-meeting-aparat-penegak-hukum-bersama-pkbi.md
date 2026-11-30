@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 615
 ---
 
 **Bengkulu** – Bapas Kelas I Bengkulu bersama PKBI Bengkulu menggelar pertemuan aparat penegak hukum di Aula Bapas, 19 Mei 2026. Pertemuan yang dihadiri Kepala Bapas Aidil Jumidi, Direktur PKBI Abdul Salim Ali Siregar, serta pimpinan PN, Kejari, Polres, dan LBH se-Kota Bengkulu itu bertujuan memperkuat sinergi penegakan hukum, terutama perlindungan dan pendampingan anak serta perempuan.

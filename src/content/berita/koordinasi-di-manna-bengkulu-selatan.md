@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 591
 ---
 
 **Bengkulu** – Pembimbing Kemasyarakatan Ahli Muda Beben Kurdiono, S.H., M.H. turut hadir dalam koordinasi Bapas Kelas I Bengkulu dengan Pemkab Bengkulu Selatan di Manna. Pertemuan yang dipimpin Kepala Bapas Yusep Antonius itu membahas nota kesepahaman pidana kerja sosial bagi terpidana dewasa dan pelayanan masyarakat bagi Anak yang Berhadapan dengan Hukum, serta permohonan hibah bangunan untuk kantor Bapas di Manna.

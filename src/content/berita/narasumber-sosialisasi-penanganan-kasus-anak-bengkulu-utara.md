@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 595
 ---
 
 **Bengkulu** – Pembimbing Kemasyarakatan Ahli Madya Beben Kurdiono, S.H., M.H. menjadi narasumber sosialisasi pelatihan manajemen dan penanganan kasus terhadap anak yang digelar Dinas Pemberdayaan Perempuan dan Perlindungan Anak di Kecamatan Arma Jaya, Bengkulu Utara, 28 Juli 2026. Mengusung tema peningkatan motivasi korban untuk melapor, ia menjelaskan peran Bapas dalam penanganan Anak yang Berhadapan dengan Hukum, sistem peradilan pidana anak, perlindungan korban, serta pentingnya membangun keberanian korban melapor demi keadilan.

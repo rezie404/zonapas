@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 613
 ---
 
 **Bengkulu** – Bapas Kelas I Bengkulu menghadiri rapat kerja di Ruang Rapat Bupati Bengkulu Tengah, 12 Februari 2026. Rapat yang dihadiri Kepala Bapas Yusep Antonius beserta jajaran Pembimbing Kemasyarakatan itu membahas mekanisme pelaksanaan pidana kerja sosial, penunjukan tempat kerja sosial, dan koordinasi lintas instansi.

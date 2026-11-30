@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 593
 ---
 
 **Bengkulu** – Pemerintah Kota Bengkulu dan Bapas Kelas I Bengkulu menandatangani Nota Kesepakatan tentang pelaksanaan pidana kerja sosial di ruang Hidayah I Kantor Walikota. MoU yang ditandatangani Walikota Dedy Wahyudi dan Kepala Bapas Yusep Antonius itu menjadi langkah implementasi KUHP baru, di mana pidana kerja sosial menjadi alternatif pidana penjara dan terpidana disalurkan melalui tujuh dinas Pemkot.

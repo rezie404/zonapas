@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 599
 ---
 
 **Bengkulu** – Pembimbing Kemasyarakatan Ahli Madya Beben Kurdiono menjadi narasumber Pelatihan Manajemen dan Penanganan Kasus Kekerasan terhadap Perempuan di Aula SMKN 2 Bengkulu Utara. Kegiatan ini memperkuat pemahaman dan sinergi lintas sektor dalam menghadirkan layanan yang terpadu, responsif, humanis, dan berperspektif korban, khususnya bagi perempuan dan Anak yang Berhadapan dengan Hukum.
