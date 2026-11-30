@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 599
 ---
 
 **Bengkulu** – Telah dilaksanakan Pelatihan Manajemen dan Penanganan Kasus Kekerasan terhadap Perempuan di Aula SMKN 2 Bengkulu Utara. Narasumbet pada kegiatan ini adalah Beben Kurdiono selaku PK Madya pada Bapas Kelas I Bengkulu. 
