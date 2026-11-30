@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 609
 ---
 
 **Bengkulu** – Rangkaian pertandingan Bapas Cup I Mini Soccer Festival 2026 resmi berakhir dengan penyerahan piala dan penghargaan kepada para pemenang dari tiga kategori usia, yakni SSB KU-11, SMP KU-15, dan SMA KU-17. 
