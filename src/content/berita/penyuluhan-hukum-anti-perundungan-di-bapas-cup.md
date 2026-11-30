@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 611
 ---
 
 **Bengkulu** – Selaku Ketua IPKEMINDO Wilayah Bengkulu, Beben Kurdiono menyampaikan penyuluhan hukum tentang bahaya perundungan dan kekerasan dalam rangkaian Bapas Cup I Mini Soccer Festival 2026, memperingati Hari Bakti Kemenimipas ke-2. 
