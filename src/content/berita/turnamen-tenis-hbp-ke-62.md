@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 621
 ---
 **Bengkulu** - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu mengikuti Turnamen Tenis Lapangan antar Unit Pelaksana Teknis (UPT) Pemasyarakatan se-Wilayah Bengkulu dalam rangka memperingati Hari Bhakti Pemasyarakatan (HBP) ke-62 (22/04/2026).
 

@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 597
 ---
 **Bengkulu** - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu melaksanakan Pelatihan Asesmen RRI dan Kriminogenik pada Jumat (23/1/2026) bertempat di Aula Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu. Kegiatan ini diikuti oleh 12 calon Asesor Pemasyarakatan yang terdiri dari 7 petugas Rutan Kelas IIB Bengkulu dan 5 petugas Lapas Kelas IIA Curup.
 
