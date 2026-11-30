@@ -1,6 +1,6 @@
 ---
-title: "Penyuluhan Hukum Anti-perundungan Di Bapas Cup"
-summary: "Bengkulu – Selaku Ketua IPKEMINDO Wilayah Bengkulu, Beben Kurdiono menyampaikan penyuluhan hukum tentang bahaya perundungan dan kekerasan dalam rangkaian Bapas…"
+title: "Penyuluhan Hukum Stop Bullying Bagi Siswa SMP Negeri 2 Kota Bengkulu"
+summary: "Bengkulu – Balai Pemasyarakatan (Bapas) Kelas I Bengkulu turut berpartisipasi dalam kegiatan Penyuluhan Hukum bagi siswa SMP Negeri 2 Kota Bengkulu pada Senin (16/11/2026) bersama Kanwil Kementerian…"
 category: "IPKEMINDO"
 tags: ["IPKEMINDO", "Beben Kurdiono"]
 author: "Miko Andriansyah"
@@ -14,7 +14,10 @@ authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsv
 source: "zonapas"
 jurnalpas_id: 611
 ---
+**Bengkulu** – Balai Pemasyarakatan (Bapas) Kelas I Bengkulu turut berpartisipasi dalam kegiatan Penyuluhan Hukum bagi siswa SMP Negeri 2 Kota Bengkulu pada Senin (16/11/2026) bersama Kanwil Kementerian Imigrasi dan Pemasyarakatan Bengkulu, Dinas Pemberdayaan Perempuan Perlindungan Anak dan Pemberdayaan Masyarakat dan Keluarga Berencana Kota Bengkulu, serta perwakilan dari Lembaga Konsultasi dan Bantuan Hukum IAIN Curup.
 
-**Bengkulu** – Selaku Ketua IPKEMINDO Wilayah Bengkulu, Beben Kurdiono menyampaikan penyuluhan hukum tentang bahaya perundungan dan kekerasan dalam rangkaian Bapas Cup I Mini Soccer Festival 2026, memperingati Hari Bakti Kemenimipas ke-2. 
+Kegiatan penyuluhan yang bertemakan “Stop Bullying: Membangun Generasi yang Saling Menghargai” ini dilaksanakan dengan menyasar para siswa SMP Negeri 2 Kota Bengkulu. Dalam kesempatan ini, pembimbing kemasyarakatan Bapas Kelas I Bengkulu memberikan sosialisasi mengenai perundungan (bullying) kepada para peserta.
 
-Ia menjelaskan langkah penanganan kasus perundungan dan kekerasan terhadap anak secara bijak, serta peran masyarakat, orang tua, dan anak dalam mencegah dan menyelesaikan persoalan tersebut, demi lingkungan yang aman, sehat, dan ramah anak.
+Melalui kegiatan ini, para siswa diajak untuk lebih memahami apa itu perundungan, dampaknya terhadap korban maupun pelaku, serta langkah-langkah pencegahannya. Para peserta juga diberikan pemahaman tentang pentingnya menghormati sesama, menumbuhkan rasa empati, dan membangun lingkungan sekolah yang aman dan bebas dari perundungan.
+
+Diharapkan dengan adanya kegiatan penyuluhan ini, dapat menumbuhkan kesadaran siswa akan pentingnya saling menghargai dan membangun budaya positif di lingkungan sekolah. Bapas Kelas I Bengkulu berharap kegiatan ini dapat menjadi langkah nyata dalam menciptakan generasi muda yang tidak hanya cerdas secara akademik, tetapi juga berkarakter dan peduli terhadap sesama.

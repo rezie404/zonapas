@@ -1,6 +1,6 @@
 ---
-title: "In House Training (Iht) SD Negeri 04 Kota Bengkulu"
-summary: "Bengkulu – Ketua DPW IPKEMINDO Provinsi Bengkulu, Beben Kurdiono, S.H., M.H., menjadi pembicara dan narasumber dalam kegiatan In House Training (IHT) yang…"
+title: "IPKEMINDO Ikut Terlibat Dalam Kegiatan In House Training Di SD Negeri 04 Kota Bengkulu"
+summary: "Bengkulu – IPKEMINDO ikut terlibat dalam kegiatan IN HOUSE TRAINING yang dilaksanakan oleh SD Negeri 04 Kota Bengkulu dengan tema Perundungan, Kekerasan, dan Kekerasan Seksual di Lingkungan Sekolah.…"
 category: "IPKEMINDO"
 tags: ["IPKEMINDO", "Beben Kurdiono"]
 author: "Miko Andriansyah"
@@ -14,5 +14,8 @@ authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsv
 source: "zonapas"
 jurnalpas_id: 589
 ---
+IPKEMINDO ikut terlibat dalam kegiatan IN HOUSE TRAINING yang dilaksanakan oleh SD Negeri 04 Kota Bengkulu dengan tema Perundungan, Kekerasan, dan Kekerasan Seksual di Lingkungan Sekolah.
 
-**Bengkulu** – Ketua DPW IPKEMINDO Provinsi Bengkulu, Beben Kurdiono, S.H., M.H., menjadi pembicara dan narasumber dalam kegiatan In House Training (IHT) yang digelar SD Negeri 04 Kota Bengkulu pada 6 Februari 2025, dengan tema perundungan, kekerasan, dan kekerasan seksual di lingkungan sekolah. Dalam kegiatan yang diikuti para guru dan tenaga pengajar itu, Beben Kurdiono menyampaikan pemahaman mengenai pencegahan, dampak, serta akibat perundungan dan kekerasan yang dialami anak-anak di sekolah. Ia menegaskan IPKEMINDO mendukung penuh kegiatan tersebut dan siap terlibat dalam kegiatan serupa di lingkungan sekolah ke depannya. Menurut Beben, kehadiran IPKEMINDO bertujuan membekali para guru dan jajaran pendidik agar lebih peka terhadap kondisi anak-anak di sekolah, karena lingkungan sangat memengaruhi perilaku anak. Ia juga menekankan pentingnya terus menekan angka perundungan dan kekerasan, agar tidak ada lagi anak yang merasa takut, direndahkan, diancam, maupun dikucilkan.
+Kegiatan ini diadakan pada hari jum'at tanggal 06 Februari 2025 di SD Negeri 04 Kota Bengkulu. Pada kegiatan ini narasumber adalah Bapak Yudi Cahyono, S.Pd., selaku Sekretaris DPW IPKEMINDO Bengkulu dan Bapak Deka Rismayadi, S.H., selaku Bendahara DPW IPKEMINDO Bengkulu.
+
+Kegiatan ini bertujuan untuk memberikan pemahaman yang lebih mendalam mengenai bullying, kekerasan, dan kekerasan seksual serta upaya pencegahan dan penanganannya di kalangan Lingkungan Sekolah.

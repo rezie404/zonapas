@@ -1,6 +1,6 @@
 ---
 title: "Sosialisasi Pencegahan Kekerasan Terhadap Anak, Bengkulu Selatan"
-summary: "Bengkulu – Sosialisasi Pencegahan Kekerasan terhadap Anak yang digelar Dinas PPKBP3A Bengkulu Selatan. Narasumber kegiatan adalah Beben Kurdiono selalu PK…"
+summary: "Bengkulu - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu melalui Pembimbing Kemasyarakatan Ahli Madya, Beben Kurdiono, hadir sebagai narasumber dalam Sosialisasi Pencegahan Kekerasan terhadap Anak…"
 category: "IPKEMINDO"
 tags: ["IPKEMINDO", "Beben Kurdiono"]
 author: "Miko Andriansyah"
@@ -14,7 +14,14 @@ authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsv
 source: "zonapas"
 jurnalpas_id: 617
 ---
+**Bengkulu** - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu melalui Pembimbing Kemasyarakatan Ahli Madya, Beben Kurdiono, hadir sebagai narasumber dalam Sosialisasi Pencegahan Kekerasan terhadap Anak (KTA) yang diselenggarakan oleh Dinas PPKBP3A Bengkulu Selatan (09/09/2026)
 
-**Bengkulu** – Sosialisasi Pencegahan Kekerasan terhadap Anak yang digelar Dinas PPKBP3A Bengkulu Selatan. Narasumber kegiatan adalah Beben Kurdiono selalu PK Madya dan juga Ketua DPW Ipkemindo Bengkulu. 
+Kegiatan ini menjadi ruang untuk memperkuat pemahaman dan sinergi dalam mencegah kekerasan terhadap anak serta memberikan penanganan dan pendampingan yang tepat bagi Anak yang Berhadapan dengan Hukum (ABH).
 
-Kegiatan ini memperkuat pemahaman dan sinergi pencegahan kekerasan terhadap anak serta pendampingan yang tepat bagi Anak yang Berhadapan dengan Hukum, melalui pemenuhan hak anak, keadilan restoratif, rehabilitasi, dan reintegrasi sosial.
+Melalui pendampingan, pemenuhan hak anak, keadilan restoratif, rehabilitasi, dan reintegrasi sosial, Bapas terus berkomitmen menghadirkan penanganan ABH yang humanis, profesional, dan berorientasi pada kepentingan terbaik bagi anak.
+
+\#kemenimipas
+\#guardandguide
+\#infoimipas
+\#pemasyarakatanbengkulu
+\#bapasbengkulu

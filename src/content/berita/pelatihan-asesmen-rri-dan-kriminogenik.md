@@ -1,6 +1,6 @@
 ---
-title: "Perkuat SDM Pemasyarakatan, Bapas Kelas I Bengkulu Gelar Pelatihan Asesmen Rri Dan Kriminogenik"
-summary: "Bengkulu – Beben Kurdiono menjadi salah satu pemateri pelatihan yang digelar Bapas Kelas I Bengkulu di Aula Rutan Kelas IIB Bengkulu. Di hadapan 12 calon…"
+title: "Pelatihan Asesmen RRI Dan Kriminogenik"
+summary: "Bengkulu - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu melaksanakan Pelatihan Asesmen RRI dan Kriminogenik pada Jumat (23/1/2026) bertempat di Aula Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu.…"
 category: "IPKEMINDO"
 tags: ["IPKEMINDO", "Beben Kurdiono"]
 author: "Miko Andriansyah"
@@ -13,5 +13,15 @@ upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
 ---
+**Bengkulu** - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu melaksanakan Pelatihan Asesmen RRI dan Kriminogenik pada Jumat (23/1/2026) bertempat di Aula Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu. Kegiatan ini diikuti oleh 12 calon Asesor Pemasyarakatan yang terdiri dari 7 petugas Rutan Kelas IIB Bengkulu dan 5 petugas Lapas Kelas IIA Curup.
 
-**Bengkulu** – Beben Kurdiono menjadi salah satu pemateri pelatihan yang digelar Bapas Kelas I Bengkulu di Aula Rutan Kelas IIB Bengkulu. Di hadapan 12 calon Asesor Pemasyarakatan dari Rutan Bengkulu dan Lapas Curup, ia memaparkan materi teknis penggunaan instrumen asesmen RRI, mulai dari tahapan pelaksanaan, teknik pengisian, wawancara, validasi data, hingga pembahasan studi kasus.
+Pelatihan ini dibuka oleh Kepala Bapas Kelas I Bengkulu, Bapak Pujiono Slamet, dan dihadiri oleh Kepala Rutan Kelas IIB Bengkulu, Bapak Farizal Antony, beserta jajaran. Narasumber pada pelatihan ini adalah Kepala Seksi Bimbingan Klien Dewasa, Bapak Andri Saputra, dan Pembimbing Kemasyarakatan Ahli Madya, Bapak M. Amin, yang memberikan materi mengenai pengisian instrumen asesmen RRI dan asesmen kriminogenik, instrumen tersebut digunakan dalam proses pembinaan narapidana.
+
+Dengan adanya pelatihan ini, diharapkan para petugas dapat memahami dan menerapkan asesmen yang tepat dalam proses pembinaan narapidana, sehingga dapat meningkatkan kualitas layanan pemasyarakatan.
+
+\#kemenimipas
+\#guardandguide
+\#infoimipas
+\#pemasyarakatan
+\#bapasbengkulu
+\#asesmenrri

@@ -1,6 +1,6 @@
 ---
-title: "Semarak Hari Bhakti Pemasyarakatan, Bapas Kelas I Bengkulu Juara Turnamen Tenis Hbp Ke-62"
-summary: "Bengkulu – Beben Kurdiono memperkuat tim tenis Bapas Kelas I Bengkulu dalam turnamen antar-UPT Pemasyarakatan se-Wilayah Bengkulu memperingati Hari Bhakti…"
+title: "Turnamen Tenis HBP Ke-62"
+summary: "Bengkulu - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu mengikuti Turnamen Tenis Lapangan antar Unit Pelaksana Teknis (UPT) Pemasyarakatan se-Wilayah Bengkulu dalam rangka memperingati Hari Bhakti…"
 category: "IPKEMINDO"
 tags: ["IPKEMINDO", "Beben Kurdiono"]
 author: "Miko Andriansyah"
@@ -13,5 +13,18 @@ upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
 ---
+**Bengkulu** - Balai Pemasyarakatan (Bapas) Kelas I Bengkulu mengikuti Turnamen Tenis Lapangan antar Unit Pelaksana Teknis (UPT) Pemasyarakatan se-Wilayah Bengkulu dalam rangka memperingati Hari Bhakti Pemasyarakatan (HBP) ke-62 (22/04/2026).
 
-**Bengkulu** – Beben Kurdiono memperkuat tim tenis Bapas Kelas I Bengkulu dalam turnamen antar-UPT Pemasyarakatan se-Wilayah Bengkulu memperingati Hari Bhakti Pemasyarakatan ke-62, 22 April 2026. Berpasangan dengan Wagimin, ia melaju ke final melawan pasangan Lapas Bengkulu Gerry–Riki dan keluar sebagai juara 1 turnamen.
+Bapas Bengkulu menurunkan pemain - pemain terbaiknya, yakni Bapak Wagimin, Bapak Qahfi, Bapak Beben Kurdiono, dan Bapak Usni Anizar dalam turnamen yang berlangsung penuh semangat sportivitas. Kegiatan ini menjadi ajang kompetisi sehat sekaligus mempererat silaturahmi antar UPT dalam rangka peringatan Hari Bhakti Pemasyarakatan (HBP) ke-62.
+
+Puncak turnamen ditandai dengan laga final yang mempertemukan pasangan Lapas Bengkulu,yaitu Kepala Lapas Kelas IIA Bengkulu Julianto Budhi Prasetyono yang berpasangan dengan Bapak Dodi Irawan, melawan pasangan dari Bapas Bengkulu, Bapak Wagimin dan Bapak Qahfi. Pertandingan berlangsung sengit dengan permainan terbaik dari kedua tim.
+
+Namun, pasangan Bapas Bengkulu tampil lebih unggul dan berhasil keluar sebagai juara setelah melalui pertandingan yang kompetitif. Keberhasilan ini mendapat apresiasi dari para peserta dan menjadi bukti kuatnya semangat kebersamaan, sportivitas, serta solidaritas di lingkungan pemasyarakatan.
+
+\#kemenimipas
+\#guardandguide
+\#infoimipas
+\#pemasyarakatan
+\#bapasbengkulu
+\#hbpke62
+\#tenislapangan
