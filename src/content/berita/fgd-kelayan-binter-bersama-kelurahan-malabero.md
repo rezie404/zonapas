@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 585
 ---
 
 **Bengkulu** – Bapas Kelas I Bengkulu melaksanakan Focus Group Discussion (FGD) Kelompok Layanan Bimbingan Integrasi (Kelayan Binter) bersama Kelurahan Malabero, Jumat 27 November 2026, sebagai upaya memperkuat sinergi Bapas, pemerintah, aparat kewilayahan, dan masyarakat dalam mendukung pembimbingan serta reintegrasi sosial klien pemasyarakatan. 
