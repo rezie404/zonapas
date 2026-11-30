@@ -13,6 +13,7 @@ breakingSince: "2026-11-30T06:42:28.205Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 580
 ---
 
 **Bengkulu** – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti upacara peringatan Hari Ulang Tahun (HUT) ke-55 Korps Pegawai Republik Indonesia (KORPRI) Tahun 2026 pada Senin (30/11/2026). Kegiatan ini menjadi momentum untuk memperkuat semangat pengabdian, loyalitas, dan komitmen aparatur sipil negara dalam menjalankan tugas sebagai pelayan masyarakat.
