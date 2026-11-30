@@ -13,6 +13,7 @@ breakingSince: "2026-11-30T10:58:25.442Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 581
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu melaksanakan audiensi ke Pengadilan Tinggi Bengkulu pada Senin (30/11/2026). Kunjungan ini merupakan langkah untuk mempererat hubungan kelembagaan sekaligus membangun komunikasi dan koordinasi antara jajaran pemasyarakatan dengan lembaga peradilan.
