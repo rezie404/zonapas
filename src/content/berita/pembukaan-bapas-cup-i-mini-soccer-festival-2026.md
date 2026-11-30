@@ -12,6 +12,7 @@ breaking: false
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 605
 ---
 
 **Bengkulu** – Kepala Bapas Kelas I Bengkulu  resmi membuka Bapas Cup I Mini Soccer Festival 2026 di Mini Soccer Tiga Bintang. Dalam sambutannya, ia menyampaikan kegiatan ini bukan sekadar ajang olahraga, melainkan sarana membangun kebersamaan, menjunjung sportivitas, dan mempererat silaturahmi antarinstansi dan masyarakat. 
