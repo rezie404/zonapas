@@ -13,6 +13,7 @@ breakingSince: "2026-11-30T06:37:46.902Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 579
 ---
 
 **Bengkulu** – Semangat pengabdian, profesionalisme, dan integritas menjadi landasan bagi Aparatur Sipil Negara (ASN) dalam menjalankan tugas serta memberikan pelayanan terbaik kepada masyarakat. Semangat tersebut tercermin dalam Upacara Peringatan Hari Ulang Tahun (HUT) Ke-55 Korps Pegawai Republik Indonesia (KORPRI) Tahun 2026 yang digelar Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu di Lapangan Upacara LPKA Bengkulu, Senin (30/11/2026).
