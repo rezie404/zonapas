@@ -52,6 +52,7 @@ collections:
           - Edukasi
           - Pembimbingan
           - Sosial
+          - IPKEMINDO
           - Umum
       - { name: tags, label: Tag, widget: list, required: false }
       - { name: author, label: Penulis, widget: string, default: "Rezie" }
