@@ -13,6 +13,7 @@ breakingSince: "2026-12-01T05:43:11.252Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 691
 ---
 
 **Bengkulu** – Dalam upaya memperkuat pembinaan kepribadian dan membentuk karakter yang berakhlak mulia, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus mendorong Anak Binaan untuk meningkatkan pemahaman dan pengamalan nilai-nilai keagamaan melalui kegiatan pembinaan mengaji.
