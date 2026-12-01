@@ -13,6 +13,7 @@ breakingSince: "2026-12-01T05:41:59.780Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 689
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menggelar rapat pembahasan penempatan pegawai dalam tim kerja di lingkungan kantor wilayah pada Selasa (01/12/2026). Kegiatan ini dilaksanakan sebagai langkah penataan organisasi guna mendukung pelaksanaan tugas dan fungsi agar berjalan lebih efektif dan terarah.
