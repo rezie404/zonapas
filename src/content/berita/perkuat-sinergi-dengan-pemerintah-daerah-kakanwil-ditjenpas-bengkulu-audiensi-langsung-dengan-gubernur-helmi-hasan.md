@@ -13,6 +13,7 @@ breakingSince: "2026-12-01T05:26:02.741Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 683
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, melaksanakan audiensi dengan Gubernur Bengkulu, Helmi Hasan, di Kantor Gubernur Bengkulu. Pertemuan ini menjadi momentum untuk mempererat silaturahmi sekaligus memperkuat koordinasi dan sinergi antara jajaran pemasyarakatan dengan Pemerintah Provinsi Bengkulu.
