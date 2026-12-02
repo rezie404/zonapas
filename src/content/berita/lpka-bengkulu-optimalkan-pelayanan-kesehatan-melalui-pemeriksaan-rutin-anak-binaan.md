@@ -13,6 +13,7 @@ breakingSince: "2026-12-02T05:10:37.972Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 696
 ---
 
 **Bengkulu** – Dalam rangka memastikan kondisi kesehatan Anak Binaan tetap terjaga selama menjalani masa pembinaan, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus mengoptimalkan pelayanan kesehatan melalui pemeriksaan rutin yang dilaksanakan oleh Klinik LPKA Bengkulu.
