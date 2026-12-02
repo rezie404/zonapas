@@ -93,8 +93,17 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           <button id="btn-regulasi-muat-ulang" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Muat Ulang</button>
         </div>
 
+        <!-- Sub-navigasi: Tambah / Daftar / Update Daftar -->
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="Sub-menu Regulasi">
+          <button type="button" id="tab-btn-tambah" data-tab-regulasi="tambah" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Tambah Regulasi</button>
+          <button type="button" id="tab-btn-daftar" data-tab-regulasi="daftar" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Daftar Regulasi</button>
+          <button type="button" id="tab-btn-update" data-tab-regulasi="update" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Update Daftar Regulasi</button>
+        </nav>
+
+        <!-- Sub 1: Tambah Regulasi -->
+        <div id="tab-tambah">
         <!-- (a) Kunci Internet Archive -->
-        <form id="form-kunci" class="grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+        <form id="form-kunci" class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
           <div>
             <div class="mb-1 flex flex-wrap items-center gap-x-2">
               <span class="text-sm font-bold">Kunci Internet Archive</span>
@@ -116,25 +125,6 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
             <button type="submit" id="btn-kunci-simpan" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Simpan Kunci</button>
           </div>
         </form>
-
-        <!-- (d) Impor dari rujukanpas.com -->
-        <div class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-          <div>
-            <div class="mb-1 flex flex-wrap items-center gap-x-2">
-              <span class="text-sm font-bold">Impor dari rujukanpas.com</span>
-              <InfoBubble label="Impor dari rujukanpas.com">
-                <p class="mt-1 text-xs text-slate-500">Sinkronisasi mengambil daftar terbaru rujukanpas.com dan mengantrekan PDF peraturan yang baru atau berubah. Proses antrean mengunduh tiap PDF dari Google Drive lalu mengunggahnya ke Internet Archive dan mencatatnya di ZonaPas. Antrean juga dikuras otomatis tiap jam oleh Worker, dan sinkronisasi otomatis berjalan tiap Senin — tombol di sini hanya untuk menjalankan keduanya sekarang juga. Peraturan yang sudah dihapus Administrator tidak diimpor lagi.</p>
-              </InfoBubble>
-            </div>
-            <div id="impor-status" class="text-sm text-slate-500 dark:text-slate-400">Memuat status impor…</div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-impor-sinkron" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Sinkronisasi sekarang</button>
-            <button type="button" id="btn-impor-proses" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Proses antrean (5 berkas)</button>
-            <button type="button" id="btn-impor-status" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Muat ulang status</button>
-          </div>
-          <div id="impor-hasil" class="hidden text-sm"></div>
-        </div>
 
         <!-- (b) Tambah peraturan -->
         <form id="form-peraturan" class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
@@ -182,11 +172,37 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
             <button type="submit" id="btn-peraturan-unggah" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Unggah Peraturan</button>
           </div>
         </form>
+        </div>
 
+        <!-- Sub 2: Daftar Regulasi -->
+        <div id="tab-daftar" class="hidden">
         <!-- (c) Daftar peraturan -->
         <div class="mt-6">
           <h3 class="text-sm font-black uppercase tracking-tight">Peraturan yang sudah ada</h3>
           <div id="peraturan-list" class="mt-2 divide-y divide-slate-200 dark:divide-slate-800"><p class="py-3 text-sm text-slate-500">Memuat…</p></div>
+        </div>
+        </div>
+
+        <!-- Sub 3: Update Daftar Regulasi -->
+        <div id="tab-update" class="hidden">
+        <!-- (d) Impor dari rujukanpas.com -->
+        <div class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+          <div>
+            <div class="mb-1 flex flex-wrap items-center gap-x-2">
+              <span class="text-sm font-bold">Impor dari rujukanpas.com</span>
+              <InfoBubble label="Impor dari rujukanpas.com">
+                <p class="mt-1 text-xs text-slate-500">Sinkronisasi mengambil daftar terbaru rujukanpas.com dan mengantrekan PDF peraturan yang baru atau berubah. Proses antrean mengunduh tiap PDF dari Google Drive lalu mengunggahnya ke Internet Archive dan mencatatnya di ZonaPas. Antrean juga dikuras otomatis tiap jam oleh Worker, dan sinkronisasi otomatis berjalan tiap Senin — tombol di sini hanya untuk menjalankan keduanya sekarang juga. Peraturan yang sudah dihapus Administrator tidak diimpor lagi.</p>
+              </InfoBubble>
+            </div>
+            <div id="impor-status" class="text-sm text-slate-500 dark:text-slate-400">Memuat status impor…</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-impor-sinkron" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Sinkronisasi sekarang</button>
+            <button type="button" id="btn-impor-proses" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Proses antrean (5 berkas)</button>
+            <button type="button" id="btn-impor-status" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Muat ulang status</button>
+          </div>
+          <div id="impor-hasil" class="hidden text-sm"></div>
+        </div>
         </div>
       </section>
     </div>
@@ -205,7 +221,31 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
       muatStatusKunci();
       muatStatusImpor();
       muatDaftarPeraturan();
+      var tabAwal = '';
+      try { tabAwal = (location.hash || '').replace('#', ''); } catch (e) {}
+      pilihTabRegulasi(tabAwal);
     };
+
+    // --- Sub-menu Regulasi (2 Des 2026): Tambah / Daftar / Update ---
+    // Satu halaman, tiga panel; pindah tab tidak memuat ulang halaman.
+    // Hash (#tambah/#daftar/#update) membuat tab bertahan saat refresh.
+    var TAB_REGULASI = ['tambah', 'daftar', 'update'];
+    function pilihTabRegulasi(nama) {
+      if (TAB_REGULASI.indexOf(nama) < 0) nama = 'tambah';
+      TAB_REGULASI.forEach(function (n) {
+        var panel = $('tab-' + n);
+        if (panel) panel.classList.toggle('hidden', n !== nama);
+        var btn = $('tab-btn-' + n);
+        if (btn) btn.classList.toggle('tab-regulasi-aktif', n === nama);
+      });
+      try { history.replaceState(null, '', '#' + nama); } catch (e) {}
+    }
+
+    document.addEventListener('click', function (e) {
+      var tabBtn = e.target.closest('[data-tab-regulasi]');
+      if (!tabBtn) return;
+      pilihTabRegulasi(tabBtn.getAttribute('data-tab-regulasi'));
+    });
 
     async function muatStatusKunci() {
       var el = $('kunci-status');
@@ -470,6 +510,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         $('form-peraturan').reset();
         if (wrap) wrap.classList.add('hidden');
         await muatDaftarPeraturan();
+        pilihTabRegulasi('daftar');
       } catch (err) {
         showStatus('Gagal mengunggah peraturan: ' + err.message, false);
       } finally {
@@ -507,6 +548,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
     on('btn-regulasi-muat-ulang', 'click', () => {
       showStatus('Memuat ulang…', true);
       muatStatusKunci();
+      muatStatusImpor();
       muatDaftarPeraturan().catch((err) => showStatus('Gagal memuat daftar: ' + err.message, false));
     });
 
@@ -528,4 +570,9 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
       }
     });
   </script>
+
+  <style is:global>
+    /* Tab aktif sub-menu Regulasi — diubah lewat JS, jadi harus global. */
+    #regulasi-section .tab-regulasi-aktif { background-color: #0A2540; color: #fff; border-color: transparent; }
+  </style>
 </BaseLayout>
