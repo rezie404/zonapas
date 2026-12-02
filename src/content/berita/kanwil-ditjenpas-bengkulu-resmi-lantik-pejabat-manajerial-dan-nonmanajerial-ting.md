@@ -13,6 +13,7 @@ breakingSince: "2026-12-02T07:14:55.057Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 697
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu melaksanakan pelantikan pejabat manajerial dan nonmanajerial pada Rabu (2/12/2026), bertempat di Aula Kantor Wilayah Ditjenpas Bengkulu. Kegiatan pelantikan berlangsung khidmat sebagai bagian dari upaya penguatan organisasi serta peningkatan kualitas sumber daya manusia di lingkungan pemasyarakatan.
