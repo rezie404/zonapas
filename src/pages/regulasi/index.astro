@@ -39,7 +39,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
 
     <!-- Daftar -->
     <div id="regulasi-daftar-wrap">
-      <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+      <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
         <input
           id="regulasi-cari"
           type="search"
@@ -53,6 +53,9 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         </select>
         <select id="regulasi-tahun" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring tahun">
           <option value="">Semua tahun</option>
+        </select>
+        <select id="regulasi-folder" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring folder">
+          <option value="">Semua folder</option>
         </select>
       </div>
       <p id="regulasi-status" class="mt-4 text-sm text-slate-500 dark:text-slate-400">Memuat daftar peraturan…</p>
@@ -106,9 +109,11 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         var kata = ($('regulasi-cari').value || '').trim().toLowerCase();
         var jenis = $('regulasi-jenis').value || '';
         var tahun = $('regulasi-tahun').value || '';
+        var folder = $('regulasi-folder').value || '';
         var hasil = daftar.filter(function (p) {
           if (jenis && p.jenis !== jenis) return false;
           if (tahun && String(p.tahun) !== tahun) return false;
+          if (folder && p.folder_sumber !== folder) return false;
           if (kata) {
             var hay = ((p.judul || '') + ' ' + (p.nomor || '') + ' ' + (p.ringkasan || '')).toLowerCase();
             if (hay.indexOf(kata) === -1) return false;
@@ -137,6 +142,29 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           return '<option value="' + esc(t) + '"' + (String(t) === kini ? ' selected' : '') + '>' + esc(t) + '</option>';
         }).join('');
       }
+      // Saringan folder (2 Des 2026): folder_sumber berasal dari label
+      // folder rujukanpas.com ("00 KOLEKSI TERBARU" … "38 KUHP dan KUHAP")
+      // atau "Root" untuk berkas di luar folder. Peraturan manual lama
+      // punya folder_sumber null dan hanya tampil bila "Semua folder".
+      // Label diawali angka 2 digit, jadi urutan leksikal sudah benar;
+      // "Root" selalu terakhir.
+      function isiPilihanFolder() {
+        var hitung = {};
+        daftar.forEach(function (p) {
+          var f = p.folder_sumber;
+          if (f) hitung[f] = (hitung[f] || 0) + 1;
+        });
+        var labelList = Object.keys(hitung).sort(function (a, b) {
+          if (a === 'Root') return 1;
+          if (b === 'Root') return -1;
+          return a < b ? -1 : (a > b ? 1 : 0);
+        });
+        var sel = $('regulasi-folder');
+        var kini = sel.value || '';
+        sel.innerHTML = '<option value="">Semua folder</option>' + labelList.map(function (f) {
+          return '<option value="' + esc(f) + '"' + (f === kini ? ' selected' : '') + '>' + esc(f) + ' (' + hitung[f] + ')</option>';
+        }).join('');
+      }
       async function muatDaftar() {
         try {
           var r = await fetch('/redaksi/api/peraturan', { credentials: 'same-origin' });
@@ -144,6 +172,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           if (!d.ok || !Array.isArray(d.peraturan)) throw new Error((d && d.error) || 'Gagal memuat daftar.');
           daftar = d.peraturan;
           isiPilihanTahun();
+          isiPilihanFolder();
           terapkanSaring();
         } catch (e) {
           $('regulasi-status').textContent = 'Daftar peraturan tidak bisa dimuat: ' + (e.message || 'galat') + '. Segarkan halaman.';
@@ -252,7 +281,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
       function init() {
         var id = paramId();
         if (id) { muatDetail(id); return; }
-        ['regulasi-cari', 'regulasi-jenis', 'regulasi-tahun'].forEach(function (x) {
+        ['regulasi-cari', 'regulasi-jenis', 'regulasi-tahun', 'regulasi-folder'].forEach(function (x) {
           var el = $(x);
           if (el) el.addEventListener('input', terapkanSaring);
         });
