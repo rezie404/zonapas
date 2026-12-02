@@ -306,6 +306,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         if (!d.ok) throw new Error(d.error || 'Gagal menyinkronkan.');
         var t = d.total || {};
         var html = '<p class="font-bold text-green-700 dark:text-green-400">Sinkron selesai: baru ' + (t.baru || 0) + ', diubah ' + (t.diubah || 0) + ', dilewati ' + (t.dilewati || 0) + '. Antrean ditambah ' + (d.antreanDitambah || 0) + ', diperbarui ' + (d.antreanDiperbarui || 0) + '.</p>';
+        if (d.judulDiperbaiki) html += '<p class="mt-1 text-xs">Judul peraturan yang diperbaiki ejaannya: ' + d.judulDiperbaiki + '.</p>';
         var perFolder = Array.isArray(d.perFolder) ? d.perFolder : [];
         if (perFolder.length) {
           html += '<ul class="mt-2 list-disc pl-5 text-xs">' + perFolder.map(function (f) {
