@@ -1347,6 +1347,7 @@
       'SPAK', 'SPKP', 'SKM', // Survei Persepsi Anti Korupsi; Survei Persepsi Kualitas Pelayanan / Survei Kepuasan Masyarakat (24 Nov 2026)
       'SD', 'SMP', 'SMA', 'SMK', 'MI', 'UIN', 'IAIN', 'RS', 'RSUD', 'RSU', 'PAUD', 'STNK', 'SIM', 'BPKB', 'IMB', 'PBG', 'SLF', 'UKL', 'UPL', 'RKL', 'RPL', 'TPS', 'TPA', 'RT', 'RW', 'KUA',
       'CB', 'CMB', 'PK', 'SDP', 'TPPO', 'TPPU', 'OTT', 'SPDP', 'BAP', 'LP', 'DPO', 'KDRT', 'LGBT',
+      'SPPA', 'PROTAP', 'KEPDIRJEN', 'KEPDIRJENPAS', 'RJ', 'KUH', // Akronim pemasyarakatan (02 Des 2026, impor Regulasi — cermin worker.js)
       'PGRI', 'IDI', 'IBI', 'PPNI', 'IAI', 'KAI', 'PLN', 'PDAM', 'SAR', 'PMI', 'KNPI', 'PKK', 'BKKBN', 'KB', 'DBD', 'ISPA', 'ODGJ', 'ODP', 'PDP',
       'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 

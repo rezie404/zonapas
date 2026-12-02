@@ -8,7 +8,7 @@ import InfoBubble from '../../../components/InfoBubble.astro';
 // ini dan disimpan di server (tabel meta DO); kunci TIDAK PERNAH
 // dikembalikan ke klien. Hapus peraturan hanya menghapus metadata di
 // ZonaPas — berkas di Internet Archive tidak ikut terhapus.
-const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Kepdirjenpas", "SE"];
+const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepmen", "Kepdirjenpas", "Keppres", "Inpres", "Perka", "SE", "Juklak", "Juknis", "SOP", "SKB", "MoU", "RUU", "Kumpulan"];
 ---
 
 <BaseLayout
@@ -115,6 +115,25 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Kepdirjenpas", 
           </div>
         </form>
 
+        <!-- (d) Impor dari rujukanpas.com -->
+        <div class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+          <div>
+            <div class="mb-1 flex flex-wrap items-center gap-x-2">
+              <span class="text-sm font-bold">Impor dari rujukanpas.com</span>
+              <InfoBubble label="Impor dari rujukanpas.com">
+                <p class="mt-1 text-xs text-slate-500">Sinkronisasi mengambil daftar terbaru rujukanpas.com dan mengantrekan PDF peraturan yang baru atau berubah. Proses antrean mengunduh tiap PDF dari Google Drive lalu mengunggahnya ke Internet Archive dan mencatatnya di ZonaPas. Antrean juga dikuras otomatis tiap jam oleh Worker, dan sinkronisasi otomatis berjalan tiap Senin — tombol di sini hanya untuk menjalankan keduanya sekarang juga. Peraturan yang sudah dihapus Administrator tidak diimpor lagi.</p>
+              </InfoBubble>
+            </div>
+            <div id="impor-status" class="text-sm text-slate-500 dark:text-slate-400">Memuat status impor…</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-impor-sinkron" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Sinkronisasi sekarang</button>
+            <button type="button" id="btn-impor-proses" class="rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Proses antrean (5 berkas)</button>
+            <button type="button" id="btn-impor-status" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Muat ulang status</button>
+          </div>
+          <div id="impor-hasil" class="hidden text-sm"></div>
+        </div>
+
         <!-- (b) Tambah peraturan -->
         <form id="form-peraturan" class="mt-6 grid gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
           <div>
@@ -182,6 +201,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Kepdirjenpas", 
       if (bukanAdmin) bukanAdmin.classList.toggle('hidden', adalahAdmin);
       if (!adalahAdmin) return;
       muatStatusKunci();
+      muatStatusImpor();
       muatDaftarPeraturan();
     };
 
@@ -229,6 +249,118 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Kepdirjenpas", 
         if (btn) btn.disabled = false;
       }
     }
+
+    // --- Impor Regulasi dari rujukanpas.com (2 Des 2026) ---
+    // Status antrean + peraturan tersalin + gagal terakhir.
+    async function muatStatusImpor() {
+      var el = $('impor-status');
+      if (!el) return;
+      el.textContent = 'Memuat status impor…';
+      try {
+        var d = await workerGet('/redaksi/api/peraturan/impor/status', { timeoutMs: 30000 });
+        if (!d.ok) throw new Error(d.error || 'Gagal memuat status impor.');
+        var a = d.antrean || {};
+        var hitung = 'Menunggu ' + (a.menunggu || 0) + ' · Berhasil ' + (a.berhasil || 0) + ' · Gagal ' + (a.gagal || 0) + ' · Dilewati ' + (a.dilewati || 0);
+        var html = '<span class="font-bold">Antrean impor:</span> ' + esc(hitung)
+          + '<br><span class="font-bold">Peraturan dari rujukanpas.com:</span> ' + (d.peraturan_rujukanpas || 0);
+        var gagal = Array.isArray(d.gagal_terakhir) ? d.gagal_terakhir : [];
+        if (gagal.length) {
+          html += '<br><span class="mt-2 block font-bold text-red-700 dark:text-red-400">Gagal terakhir (' + gagal.length + '):</span><ul class="mt-1 list-disc pl-5 text-xs">'
+            + gagal.map(function (g) {
+              return '<li>' + esc(g.nama || g.drive_id || '(tanpa nama)') + ' (' + esc(g.folder || '-') + ') — ' + esc(g.galat || 'galat tidak diketahui') + '</li>';
+            }).join('') + '</ul>';
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = '<span class="font-bold text-amber-700 dark:text-amber-400">Tidak dapat memuat status impor.</span> ' + esc(e.message || 'galat') + ' <button type="button" id="impor-coba-lagi" class="font-bold underline">Coba lagi</button>';
+        var b = $('impor-coba-lagi');
+        if (b) b.addEventListener('click', muatStatusImpor);
+      }
+    }
+
+    function aturTombolImpor(mati) {
+      ['btn-impor-sinkron', 'btn-impor-proses', 'btn-impor-status'].forEach(function (id) {
+        var b = $(id);
+        if (b) b.disabled = mati;
+      });
+    }
+
+    function tampilHasilImpor(html) {
+      var el = $('impor-hasil');
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.innerHTML = html;
+    }
+
+    // Sinkronisasi: server mengambil 20 daftar rujukanpas.com, jadi
+    // timeout 120 detik (batas workerPost bawaan 60 detik terlalu pendek).
+    on('btn-impor-sinkron', 'click', async () => {
+      if (peran !== 'admin') return;
+      var btn = $('btn-impor-sinkron');
+      aturTombolImpor(true);
+      if (btn) btn.textContent = 'Menyinkronkan…';
+      try {
+        var d = await workerPost('/redaksi/api/peraturan/impor/sinkron', {}, { timeoutMs: 120000 });
+        if (!d.ok) throw new Error(d.error || 'Gagal menyinkronkan.');
+        var t = d.total || {};
+        var html = '<p class="font-bold text-green-700 dark:text-green-400">Sinkron selesai: baru ' + (t.baru || 0) + ', diubah ' + (t.diubah || 0) + ', dilewati ' + (t.dilewati || 0) + '. Antrean ditambah ' + (d.antreanDitambah || 0) + ', diperbarui ' + (d.antreanDiperbarui || 0) + '.</p>';
+        var perFolder = Array.isArray(d.perFolder) ? d.perFolder : [];
+        if (perFolder.length) {
+          html += '<ul class="mt-2 list-disc pl-5 text-xs">' + perFolder.map(function (f) {
+            return '<li>' + esc(f.label || f.kode) + ': baru ' + (f.baru || 0) + ', diubah ' + (f.diubah || 0) + ', dilewati ' + (f.dilewati || 0) + '</li>';
+          }).join('') + '</ul>';
+        }
+        var gagalFolder = Array.isArray(d.folderGagal) ? d.folderGagal : [];
+        if (gagalFolder.length) {
+          html += '<p class="mt-2 font-bold text-amber-700 dark:text-amber-400">Folder yang gagal diambil (' + gagalFolder.length + '):</p><ul class="mt-1 list-disc pl-5 text-xs">'
+            + gagalFolder.map(function (f) { return '<li>' + esc(f.label || f.kode) + ' — ' + esc(f.galat || 'galat') + '</li>'; }).join('') + '</ul>';
+        }
+        tampilHasilImpor(html);
+        showStatus('Sinkronisasi rujukanpas.com selesai.', true);
+      } catch (err) {
+        showStatus('Gagal menyinkronkan: ' + err.message, false);
+      } finally {
+        aturTombolImpor(false);
+        if (btn) btn.textContent = 'Sinkronisasi sekarang';
+        muatStatusImpor();
+      }
+    });
+
+    // Proses antrean: unduh 5 PDF dari Drive -> unggah ke Internet
+    // Archive -> catat di ZonaPas. Perlu kunci IA terisi.
+    on('btn-impor-proses', 'click', async () => {
+      if (peran !== 'admin') return;
+      var btn = $('btn-impor-proses');
+      aturTombolImpor(true);
+      if (btn) btn.textContent = 'Memproses…';
+      try {
+        var d = await workerPost('/redaksi/api/peraturan/impor/proses?batas=5', {}, { timeoutMs: 120000 });
+        if (!d.ok) throw new Error(d.error || 'Gagal memproses antrean.');
+        var hasil = Array.isArray(d.hasil) ? d.hasil : [];
+        var html = '<p class="font-bold ' + ((d.gagal || 0) ? 'text-amber-700 dark:text-amber-400' : 'text-green-700 dark:text-green-400') + '">Diproses ' + (d.diproses || 0) + ' berkas: berhasil ' + (d.berhasil || 0) + ', gagal ' + (d.gagal || 0) + '.</p>';
+        if (hasil.length) {
+          html += '<ul class="mt-2 list-disc pl-5 text-xs">' + hasil.map(function (h) {
+            if (h.status === 'berhasil') return '<li>✓ ' + esc(h.nama || h.drive_id) + ' → ' + esc(h.identifier || '') + '</li>';
+            return '<li>✗ ' + esc(h.nama || h.drive_id) + ' — ' + esc(h.galat || 'galat') + '</li>';
+          }).join('') + '</ul>';
+        } else if (!(d.diproses || 0)) {
+          html += '<p class="mt-1 text-xs text-slate-500">Antrean kosong — tidak ada berkas menunggu. Tekan "Sinkronisasi sekarang" bila ada peraturan baru di rujukanpas.com.</p>';
+        }
+        tampilHasilImpor(html);
+        showStatus('Proses antrean selesai: ' + (d.berhasil || 0) + ' berhasil, ' + (d.gagal || 0) + ' gagal.', !(d.gagal || 0));
+        await muatDaftarPeraturan();
+      } catch (err) {
+        showStatus('Gagal memproses antrean: ' + err.message, false);
+      } finally {
+        aturTombolImpor(false);
+        if (btn) btn.textContent = 'Proses antrean (5 berkas)';
+        muatStatusImpor();
+      }
+    });
+
+    on('btn-impor-status', 'click', () => {
+      muatStatusImpor();
+    });
 
     on('form-kunci', 'submit', async (e) => {
       e.preventDefault();
