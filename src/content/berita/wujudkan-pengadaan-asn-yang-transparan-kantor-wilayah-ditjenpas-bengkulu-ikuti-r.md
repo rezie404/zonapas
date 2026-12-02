@@ -13,6 +13,7 @@ breakingSince: "2026-12-02T11:01:25.862Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 698
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti Rapat Persiapan Pelaksanaan Pengadaan Calon Pegawai Negeri Sipil (CPNS) Tahun Anggaran 2026 pada Rabu (02/12/2026). Kegiatan ini dilaksanakan sebagai bagian dari koordinasi untuk mematangkan berbagai persiapan dalam mendukung proses pengadaan CPNS yang transparan, tertib, dan akuntabel.
