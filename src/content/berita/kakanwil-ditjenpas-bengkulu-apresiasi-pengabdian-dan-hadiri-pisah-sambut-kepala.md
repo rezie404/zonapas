@@ -13,6 +13,7 @@ breakingSince: "2026-12-03T08:20:25.196Z"
 upt: "Semua UPT Pemasyarakatan Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 705
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, menghadiri kegiatan pisah sambut Kepala Lembaga Pemasyarakatan Perempuan (LPP) Kelas IIB Bengkulu pada Kamis (3/12/2026), bertempat di LPP Kelas IIB Bengkulu. Kegiatan ini berlangsung sebagai momentum pergantian kepemimpinan sekaligus bentuk apresiasi atas dedikasi dan pengabdian pejabat lama selama menjalankan tugas di lingkungan pemasyarakatan.
