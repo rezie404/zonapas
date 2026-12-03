@@ -13,6 +13,7 @@ breakingSince: "2026-12-03T06:42:51.068Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 702
 ---
 
 **Bengkulu** – Dalam upaya meningkatkan pemahaman dan kesadaran beragama, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus mengoptimalkan program pembinaan kepribadian melalui pendidikan keagamaan. Salah satunya diwujudkan melalui kegiatan pembelajaran Fiqih Ibadah yang diikuti oleh 15 Anak Binaan di Ruang Belajar LPKA Bengkulu, Kamis (3/12/2026).
