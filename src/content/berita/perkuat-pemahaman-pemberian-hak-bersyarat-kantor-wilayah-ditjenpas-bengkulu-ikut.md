@@ -13,6 +13,7 @@ breakingSince: "2026-12-03T08:21:39.833Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 706
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti kegiatan pengarahan dan penguatan oleh Direktur Jenderal Pemasyarakatan secara virtual pada Kamis (03/12/2026). Kegiatan ini membahas pemberian hak bersyarat bagi warga binaan sebagai bagian dari upaya meningkatkan pemahaman dan keseragaman pelaksanaan kebijakan pemasyarakatan.
