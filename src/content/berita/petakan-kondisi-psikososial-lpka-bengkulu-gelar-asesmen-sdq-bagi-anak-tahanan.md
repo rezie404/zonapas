@@ -13,6 +13,7 @@ breakingSince: "2026-12-03T06:50:43.408Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 704
 ---
 
 **Bengkulu** – Dalam upaya memahami kebutuhan psikososial anak secara lebih menyeluruh, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu melaksanakan asesmen Strengths and Difficulties Questionnaire (SDQ) bagi 11 Anak Tahanan, Kamis (3/12/2026). Kegiatan berlangsung di Ruang Belajar LPKA Bengkulu mulai pukul 09.00 WIB.
