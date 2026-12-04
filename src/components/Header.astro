@@ -100,7 +100,7 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         </button>
         <!-- Pemilih font (Nov 2026) + pemilih bahasa (Des 2026, tepat di
              bawah Font): Roboto, Lora, Quicksand, Open Sans, Bellota,
-             Charm; Bahasa Indonesia/English/中文. Keduanya tersimpan di
+             Charm; Bahasa Indonesia/English. Keduanya tersimpan di
              localStorage, berlaku di semua halaman. Hanya tampil di layar
              besar; di HP ada di menu. Baris header ikut meninggi di lg
              supaya dua baris select (h-8 + h-8) muat. -->
@@ -122,7 +122,6 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
             <select data-bahasa-select aria-label="Ganti bahasa" class="h-8 rounded-full border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
               <option value="id">Bahasa Indonesia</option>
               <option value="en">English</option>
-              <option value="zh">中文</option>
             </select>
           </label>
         </div>
@@ -209,7 +208,6 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       <select id="bahasa-select-mobile" data-bahasa-select aria-label="Ganti bahasa" class="h-10 flex-1 rounded-lg border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
         <option value="id">Bahasa Indonesia</option>
         <option value="en">English</option>
-        <option value="zh">中文</option>
       </select>
     </div>
   </div>

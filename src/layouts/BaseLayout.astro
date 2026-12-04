@@ -106,17 +106,17 @@ const ld = jsonLd
       // mungkin untuk skrip halaman lain.
       try {
         var _b = localStorage.getItem('zonapas-bahasa');
-        document.documentElement.lang = _b === 'en' ? 'en' : (_b === 'zh' ? 'zh-CN' : 'id');
+        document.documentElement.lang = _b === 'en' ? 'en' : 'id';
       } catch (e) {}
       try {
         var _el = document.getElementById('data-i18n');
         window.__zonaKamus = _el ? JSON.parse(_el.textContent || '{}') : {};
       } catch (e) { window.__zonaKamus = {}; }
       window.__zonaBahasa = function () {
-        try { var b = localStorage.getItem('zonapas-bahasa'); if (b === 'id' || b === 'en' || b === 'zh') return b; } catch (e) {}
+        try { var b = localStorage.getItem('zonapas-bahasa'); if (b === 'id' || b === 'en') return b; } catch (e) {}
         return 'id';
       };
-      window.__zonaLocale = function () { var b = window.__zonaBahasa(); return b === 'en' ? 'en-US' : (b === 'zh' ? 'zh-CN' : 'id-ID'); };
+      window.__zonaLocale = function () { var b = window.__zonaBahasa(); return b === 'en' ? 'en-US' : 'id-ID'; };
       window.__zonaT = function (kunci, vars) {
         var kamus = window.__zonaKamus || {};
         var b = window.__zonaBahasa();
@@ -237,7 +237,7 @@ const ld = jsonLd
     <script is:inline>
       // Mesin pilih bahasa (Des 2026): terjemahan antarmuka + terjemahan
       // isi artikel. Pilihan tersimpan di localStorage 'zonapas-bahasa'
-      // (bawaan 'id'); <html lang> ikut berubah (id/en/zh-CN).
+      // (bawaan 'id'); <html lang> ikut berubah (id/en).
       // - Antarmuka: atribut data-i18n (teks), data-i18n-attr
       //   (atribut, format "atribut:kunci;..."), data-i18n-n (angka {n}),
       //   data-tanggal-iso (format short/long), data-bulan (YYYY-MM),
@@ -254,7 +254,7 @@ const ld = jsonLd
       //   mengambil terjemahan dari cache server (tanpa AI lagi).
       (function () {
         var KUNCI = 'zonapas-bahasa';
-        var HTML_LANG = { id: 'id', en: 'en', zh: 'zh-CN' };
+        var HTML_LANG = { id: 'id', en: 'en' };
         var TERJEMAH_MAKS = 15;
         var tokenTerjemah = 0;
 
@@ -274,7 +274,6 @@ const ld = jsonLd
         var HARI = {
           id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
           en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-          zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
         };
         function parseIso(iso) {
           var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
@@ -289,11 +288,6 @@ const ld = jsonLd
           var p = parseIso(iso);
           if (!p) return '';
           var b = bahasa();
-          if (b === 'zh') {
-            return bentuk === 'long'
-              ? p.y + '年' + p.m + '月' + p.d + '日' + HARI.zh[hariKe(iso)]
-              : p.y + '年' + p.m + '月' + p.d + '日';
-          }
           if (bentuk === 'long') {
             return b === 'en'
               ? HARI.en[hariKe(iso)] + ', ' + BULAN.en[p.m - 1] + ' ' + p.d + ', ' + p.y
@@ -307,22 +301,10 @@ const ld = jsonLd
           var m = /^(\d{4})-(\d{2})$/.exec(String(kunci || ''));
           if (!m) return '';
           var b = bahasa();
-          if (b === 'zh') return m[1] + '年' + (+m[2]) + '月';
           return BULAN[b][+m[2] - 1] + ' ' + m[1];
         }
         window.__zonaFormatTanggal = formatTanggal;
         window.__zonaFormatBulan = formatBulan;
-
-        // --- Font CJK: muat Noto Sans SC sekali saat Mandarin aktif ---
-        var fontCjkDimuat = false;
-        function muatFontCjk() {
-          if (fontCjkDimuat) return;
-          fontCjkDimuat = true;
-          var l = document.createElement('link');
-          l.rel = 'stylesheet';
-          l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap';
-          document.head.appendChild(l);
-        }
 
         // --- Terjemahan isi artikel ---
         function teksAsli(el) {
@@ -537,7 +519,6 @@ const ld = jsonLd
             el.textContent = formatBulan(el.getAttribute('data-bulan'));
           });
           document.querySelectorAll('[data-bahasa-select]').forEach(function (el) { el.value = bahasaAktif; });
-          if (bahasaAktif === 'zh') muatFontCjk();
           if (!pertama) document.dispatchEvent(new CustomEvent('zona-bahasa', { detail: { bahasa: bahasaAktif } }));
           terjemahKonten();
         }
@@ -546,7 +527,7 @@ const ld = jsonLd
           var sel = e.target && e.target.closest ? e.target.closest('[data-bahasa-select]') : null;
           if (!sel) return;
           var bahasaBaru = sel.value;
-          if (['id', 'en', 'zh'].indexOf(bahasaBaru) === -1) bahasaBaru = 'id';
+          if (['id', 'en'].indexOf(bahasaBaru) === -1) bahasaBaru = 'id';
           try { localStorage.setItem(KUNCI, bahasaBaru); } catch (err) {}
           terapkanBahasa(bahasaBaru, false);
         });

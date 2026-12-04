@@ -262,7 +262,7 @@ const shareLinks = {
     // potongan ~200 karakter supaya tidak berhenti di tengah (Chrome).
     // Jeda = batalkan ucapan lalu lanjut dari kalimat yang sama.
     // Teks ditangkap saat tombol ditekan (bukan saat pasang) supaya artikel
-    // yang sudah diterjemahkan ke English/Mandarin dibacakan dalam bahasa
+    // yang sudah diterjemahkan ke English dibacakan dalam bahasa
     // itu, dengan suara + lang mengikuti bahasa aktif (Des 2026).
     var perbaruiDengarkan = null;
     function pasangDengarkan() {
@@ -347,7 +347,7 @@ const shareLinks = {
       // Ralat 4 Des 2026: perbarui label + tombol Berhenti sekali saat
       // pasang — sebelumnya perbarui() hanya dipanggil saat TTS mulai/
       // berhenti atau bahasa diganti, sehingga pada halaman yang dibuka
-      // langsung dalam bahasa English/Mandarin label tetap "Dengarkan".
+      // langsung dalam bahasa English label tetap "Dengarkan".
       // (Label dasar juga sudah ditangani data-i18n; ini menyinkronkan
       // keadaan TTS-nya.)
       perbarui();
