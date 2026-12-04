@@ -12,6 +12,7 @@ breaking: true
 breakingSince: "2026-12-04T09:20:47.051Z"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 708
 ---
 
 **Jakarta** – Kongres ke V Ikatan Pembimbing Kemasyarakatan Indonesia (IPKEMINDO) resmi dimulai pada Selasa, 1 Desember 2026, di Hotel Luminor Pecenongan, Jakarta Pusat. Mengusung tema "Transformasi Profesi Pembimbing Kemasyarakatan di Era Kecerdasan Buatan: Memperkuat Profesionalisme, Integritas, dan Adaptabilitas", kongres ini diikuti Ketua dan Sekretaris Dewan Pimpinan Wilayah (DPW) IPKEMINDO dari seluruh Indonesia.  Delegasi DPW IPKEMINDO Bengkulu yang dipimpin Ketua DPW Beben Kurdiono, S.H., M.H. bersama Sekretaris Rezie Novian Putra, S.H., M.H. turut hadir mengikuti seluruh rangkaian kegiatan tersebut. 
