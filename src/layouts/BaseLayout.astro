@@ -389,17 +389,28 @@ const ld = jsonLd
           var hasil = {};
           for (var i = 0; i < item.length; i += TERJEMAH_MAKS) {
             var potong = item.slice(i, i + TERJEMAH_MAKS);
-            try {
-              var r = await fetch('/redaksi/api/terjemah', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ bahasa: bahasaAktif, item: potong }),
-              });
-              var d = await r.json().catch(function () { return null; });
-              if (d && d.ok && d.hasil) {
-                Object.keys(d.hasil).forEach(function (k) { hasil[k] = d.hasil[k]; });
-              }
-            } catch (e) { /* segmen gagal: teks asli dipertahankan */ }
+            // Ralat 4 Des 2026: satu kali coba ulang bila batch gagal
+            // karena batas laju (429), galat server (5xx), atau jaringan
+            // putus — jangan langsung menyerah dan membiarkan artikel
+            // tetap Indonesia. 400 (badan tidak valid) tidak diulang.
+            var d = null;
+            for (var coba = 0; coba < 2; coba++) {
+              try {
+                var r = await fetch('/redaksi/api/terjemah', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bahasa: bahasaAktif, item: potong }),
+                });
+                d = await r.json().catch(function () { return null; });
+                if (d && d.ok) break;
+                if (r.status !== 429 && r.status < 500) break;
+                d = null;
+              } catch (e) { d = null; }
+              if (coba === 0) await new Promise(function (res) { setTimeout(res, 1500); });
+            }
+            if (d && d.ok && d.hasil) {
+              Object.keys(d.hasil).forEach(function (k) { hasil[k] = d.hasil[k]; });
+            }
           }
           return hasil;
         }
@@ -420,7 +431,15 @@ const ld = jsonLd
           var terapkan = {};
           function daftar(kunci, teks, fn) {
             if (!teks || !teks.trim()) return;
-            if (!itemMap[kunci]) itemMap[kunci] = teks.trim();
+            var t = teks.trim();
+            // Ralat 4 Des 2026: segmen lebih dari 2000 karakter (batas
+            // server) tidak dikirim sama sekali — ringkasan kartu berita
+            // yang panjang (2000-4000 karakter) selama ini ikut terkirim
+            // dan membuat server menolak SELURUH batch, sehingga judul +
+            // isi artikel tidak pernah diterjemahkan. Ringkasan panjang
+            // itu tetap tampil dalam Bahasa Indonesia.
+            if (t.length > 2000) return;
+            if (!itemMap[kunci]) itemMap[kunci] = t;
             (terapkan[kunci] = terapkan[kunci] || []).push(fn);
           }
           document.querySelectorAll('[data-terjemah-judul]').forEach(function (el) {
