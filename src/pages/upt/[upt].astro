@@ -27,9 +27,9 @@ const jsonLd = {
 <BaseLayout title={upt.name} description={upt.description} jsonLd={jsonLd}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
       <span class="mx-1">/</span>
-      <a href="/upt/" class="hover:underline">Profil UPT</a>
+      <a href="/upt/" data-i18n="upt.profil" class="hover:underline">Profil UPT</a>
       <span class="mx-1">/</span>
       <span class="font-semibold text-slate-800 dark:text-slate-200">{upt.name}</span>
     </nav>
@@ -41,7 +41,7 @@ const jsonLd = {
     </div>
 
     {items.length === 0 ? (
-      <p class="py-10 text-slate-600 dark:text-slate-400">Belum ada berita dari {upt.name}.</p>
+      <p class="py-10 text-slate-600 dark:text-slate-400" data-i18n="upt.belum_ada" data-i18n-vars={JSON.stringify({ nama: upt.name })}>Belum ada berita dari {upt.name}.</p>
     ) : (
       <div class="mt-6">
         <NewsCard entry={items[0]} size="large" />

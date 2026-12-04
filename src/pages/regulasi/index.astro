@@ -17,13 +17,13 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
 <BaseLayout title="Regulasi Pemasyarakatan" description="Daftar peraturan perundangan tentang pemasyarakatan: pratinjau bisa dibaca semua orang, baca selengkapnya dan unduh setelah masuk dengan Google." canonical={url}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
       <span class="mx-1">/</span>
-      <span class="font-semibold text-slate-800 dark:text-slate-200">Regulasi Pemasyarakatan</span>
+      <span class="font-semibold text-slate-800 dark:text-slate-200" data-i18n="nav.regulasi">Regulasi Pemasyarakatan</span>
     </nav>
 
-    <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">Regulasi Pemasyarakatan</h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+    <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl" data-i18n="nav.regulasi">Regulasi Pemasyarakatan</h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300" data-i18n="regulasi.intro">
       Peraturan perundangan tentang pemasyarakatan. Pratinjau (judul, nomor, tahun, jenis, dan ringkasan) bisa dibaca semua orang — untuk membaca berkas selengkapnya dan mengunduhnya, masuk dulu dengan akun Google.
     </p>
 
@@ -32,9 +32,9 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
          pemasyarakatan dari Google Drive. Situs itu tidak punya URL per
          peraturan maupun API, jadi koneksinya berupa tautan ke berandanya. -->
     <div class="mt-4 rounded-xl border border-[#0A2540] bg-[#0A2540]/5 p-4 dark:border-slate-700 dark:bg-slate-900">
-      <p class="text-sm font-bold">Mencari peraturan lain?</p>
-      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Koleksi peraturan pemasyarakatan yang lebih lengkap tersedia di <a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" class="font-bold text-[#0A2540] underline dark:text-white">rujukanpas.com</a> — mesin pencari ilmu pemasyarakatan (koleksi publik terkurasi dari Google Drive).</p>
-      <p class="mt-3"><a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Buka rujukanpas.com →</a></p>
+      <p class="text-sm font-bold" data-i18n="regulasi.mencari_lain">Mencari peraturan lain?</p>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300"><span data-i18n="regulasi.mencari_lain_teks_awal">Koleksi peraturan pemasyarakatan yang lebih lengkap tersedia di</span> <a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" class="font-bold text-[#0A2540] underline dark:text-white">rujukanpas.com</a> <span data-i18n="regulasi.mencari_lain_teks_akhir">— mesin pencari ilmu pemasyarakatan (koleksi publik terkurasi dari Google Drive).</span></p>
+      <p class="mt-3"><a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" data-i18n="regulasi.buka_rujukanpas" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Buka rujukanpas.com →</a></p>
     </div>
 
     <!-- Daftar -->
@@ -44,27 +44,28 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           id="regulasi-cari"
           type="search"
           placeholder="Cari judul, nomor, atau isi ringkasan…"
+          data-i18n-attr="placeholder:regulasi.cari_placeholder,aria-label:regulasi.cari_placeholder"
           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           aria-label="Cari peraturan"
         />
-        <select id="regulasi-jenis" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring jenis peraturan">
-          <option value="">Semua jenis</option>
+        <select id="regulasi-jenis" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring jenis peraturan" data-i18n-attr="aria-label:regulasi.saring_jenis">
+          <option value="" data-i18n="regulasi.semua_jenis">Semua jenis</option>
           {JENIS.map((j) => (<option value={j}>{j}</option>))}
         </select>
-        <select id="regulasi-tahun" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring tahun">
-          <option value="">Semua tahun</option>
+        <select id="regulasi-tahun" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring tahun" data-i18n-attr="aria-label:regulasi.saring_tahun">
+          <option value="" data-i18n="regulasi.semua_tahun">Semua tahun</option>
         </select>
-        <select id="regulasi-folder" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring folder">
-          <option value="">Semua folder</option>
+        <select id="regulasi-folder" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Saring folder" data-i18n-attr="aria-label:regulasi.saring_folder">
+          <option value="" data-i18n="regulasi.semua_folder">Semua folder</option>
         </select>
       </div>
-      <p id="regulasi-status" class="mt-4 text-sm text-slate-500 dark:text-slate-400">Memuat daftar peraturan…</p>
+      <p id="regulasi-status" class="mt-4 text-sm text-slate-500 dark:text-slate-400" data-i18n="regulasi.memuat">Memuat daftar peraturan…</p>
       <div id="regulasi-daftar" class="mt-4 grid gap-4"></div>
     </div>
 
     <!-- Detail -->
     <div id="regulasi-detail-wrap" class="hidden">
-      <p class="mt-6"><a href="/regulasi/" class="text-sm font-bold text-[#0A2540] hover:underline dark:text-white">← Kembali ke daftar peraturan</a></p>
+      <p class="mt-6"><a href="/regulasi/" data-i18n="regulasi.kembali_daftar" class="text-sm font-bold text-[#0A2540] hover:underline dark:text-white">← Kembali ke daftar peraturan</a></p>
       <div id="regulasi-detail" class="mt-4"></div>
     </div>
   </div>
@@ -74,6 +75,12 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
       var daftar = [];
       var pengguna = null;
       var loginDicek = false;
+      // Peraturan yang sedang ditampilkan di tampilan detail (bila ada) —
+      // dipakai untuk merender ulang saat bahasa diganti.
+      var detailSaatIni = null;
+      // Terjemahan antarmuka (Des 2026): __zonaT disediakan <head>
+      // BaseLayout; bila belum ada, pakai teks Indonesia sebagai cadangan.
+      function T(k, v) { return window.__zonaT ? window.__zonaT(k, v) : k; }
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -94,7 +101,9 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         return /^[A-Za-z0-9][A-Za-z0-9-]{0,79}$/.test(id) ? id : '';
       }
       function labelJenis(jenis, nomor, tahun) {
-        return esc(jenis) + ' Nomor ' + esc(nomor) + ' Tahun ' + esc(tahun);
+        // Judul/nomor/tahun peraturan TIDAK diterjemahkan (isi hukum) —
+        // hanya kata "Nomor"/"Tahun" yang mengikuti bahasa aktif.
+        return esc(T('regulasi.label_jenis', { jenis: jenis, nomor: nomor, tahun: tahun }));
       }
       function kartuPeraturan(p) {
         return '<a href="/regulasi/?id=' + encodeURIComponent(p.identifier) + '" class="group block rounded-xl border border-slate-200 p-4 hover:border-[#0A2540] dark:border-slate-800 dark:hover:border-white">' +
@@ -102,7 +111,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           '<span class="text-xs font-bold text-slate-500 dark:text-slate-400">' + esc(p.nomor) + ' · ' + esc(p.tahun) + '</span>' +
           '<span class="mt-2 block text-base font-bold leading-snug group-hover:text-[#D9232E]">' + esc(p.judul) + '</span>' +
           (p.ringkasan ? '<span class="mt-1 block text-sm text-slate-600 dark:text-slate-300">' + esc(p.ringkasan) + '</span>' : '') +
-          '<span class="mt-3 block text-xs font-bold text-[#0A2540] group-hover:underline dark:text-white">Lihat pratinjau →</span>' +
+          '<span class="mt-3 block text-xs font-bold text-[#0A2540] group-hover:underline dark:text-white">' + esc(T('regulasi.lihat_pratinjau')) + '</span>' +
           '</a>';
       }
       function terapkanSaring() {
@@ -122,15 +131,19 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         });
         var el = $('regulasi-daftar');
         var st = $('regulasi-status');
+        // Status kini dinamis (diisi skrip) — cabut data-i18n supaya mesin
+        // bahasa tidak menimpanya kembali jadi "Memuat…" saat bahasa
+        // diganti; penyegaran bahasa diurus pendengar 'zona-bahasa'.
+        if (st) st.removeAttribute('data-i18n');
         if (!daftar.length) {
           el.innerHTML = '';
-          st.textContent = 'Belum ada peraturan. Administrator dapat menambahkannya lewat Portal → Regulasi Pemasyarakatan.';
+          st.textContent = T('regulasi.belum_ada');
           return;
         }
-        st.textContent = hasil.length + ' dari ' + daftar.length + ' peraturan';
+        st.textContent = T('regulasi.jumlah', { n: hasil.length, m: daftar.length });
         el.innerHTML = hasil.length
           ? hasil.map(kartuPeraturan).join('')
-          : '<p class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">Tidak ada peraturan yang cocok dengan pencarian Anda.</p>';
+          : '<p class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">' + esc(T('regulasi.tidak_cocok')) + '</p>';
       }
       function isiPilihanTahun() {
         var tahunSet = {};
@@ -138,7 +151,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         var tahunList = Object.keys(tahunSet).sort(function (a, b) { return Number(b) - Number(a); });
         var sel = $('regulasi-tahun');
         var kini = sel.value || '';
-        sel.innerHTML = '<option value="">Semua tahun</option>' + tahunList.map(function (t) {
+        sel.innerHTML = '<option value="">' + esc(T('regulasi.semua_tahun')) + '</option>' + tahunList.map(function (t) {
           return '<option value="' + esc(t) + '"' + (String(t) === kini ? ' selected' : '') + '>' + esc(t) + '</option>';
         }).join('');
       }
@@ -161,7 +174,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         });
         var sel = $('regulasi-folder');
         var kini = sel.value || '';
-        sel.innerHTML = '<option value="">Semua folder</option>' + labelList.map(function (f) {
+        sel.innerHTML = '<option value="">' + esc(T('regulasi.semua_folder')) + '</option>' + labelList.map(function (f) {
           return '<option value="' + esc(f) + '"' + (f === kini ? ' selected' : '') + '>' + esc(f) + ' (' + hitung[f] + ')</option>';
         }).join('');
       }
@@ -175,7 +188,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           isiPilihanFolder();
           terapkanSaring();
         } catch (e) {
-          $('regulasi-status').textContent = 'Daftar peraturan tidak bisa dimuat: ' + (e.message || 'galat') + '. Segarkan halaman.';
+          $('regulasi-status').textContent = T('regulasi.daftar_gagal', { e: e.message || 'galat' });
         }
       }
       async function cekLogin() {
@@ -191,9 +204,9 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
       function muatPratinjauPdf(p) {
         var wadah = $('regulasi-pratinjau');
         if (!wadah) return;
-        wadah.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Memuat halaman pertama…</p>';
+        wadah.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">' + esc(T('regulasi.memuat_halaman')) + '</p>';
         function gagal() {
-          wadah.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Pratinjau halaman pertama tidak bisa dimuat. Coba segarkan halaman, atau unduh PDF-nya di bawah.</p>';
+          wadah.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">' + esc(T('regulasi.pratinjau_gagal')) + '</p>';
         }
         function siap() {
           try {
@@ -224,6 +237,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         document.head.appendChild(s);
       }
       function tampilkanDetail(p) {
+        detailSaatIni = p;
         var el = $('regulasi-detail');
         var next = '/regulasi/?id=' + encodeURIComponent(p.identifier);
         var loginHref = '/masuk/?next=' + encodeURIComponent(next);
@@ -233,7 +247,7 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
           '<h2 class="mt-3 text-2xl font-black leading-tight">' + esc(p.judul) + '</h2>' +
           '<p class="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">' + labelJenis(p.jenis, p.nomor, p.tahun) + '</p>' +
           (p.ringkasan ? '<p class="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">' + esc(p.ringkasan) + '</p>' : '') +
-          '<p class="mt-3 text-sm text-slate-600 dark:text-slate-300">Peraturan lain yang tidak ada di sini bisa dicari di <a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" class="font-bold text-[#0A2540] underline dark:text-white">rujukanpas.com</a> — mesin pencari ilmu pemasyarakatan.</p>' +
+          '<p class="mt-3 text-sm text-slate-600 dark:text-slate-300">' + esc(T('regulasi.cari_lain_teks_awal')) + ' <a href="https://www.rujukanpas.com/" target="_blank" rel="noopener" class="font-bold text-[#0A2540] underline dark:text-white">rujukanpas.com</a> ' + esc(T('regulasi.cari_lain_teks_akhir')) + '</p>' +
           '<div id="regulasi-akses" class="mt-4"></div>' +
           '</article>';
         el.innerHTML = isi;
@@ -250,16 +264,16 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
             akses.innerHTML =
               '<div id="regulasi-pratinjau" class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"></div>' +
               '<p class="mt-3 flex flex-wrap gap-2">' +
-              '<a href="' + esc(p.tautan_unduh) + '" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Unduh PDF</a>' +
-              '<a href="https://archive.org/details/' + encodeURIComponent(p.identifier) + '" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Buka di Internet Archive</a>' +
+              '<a href="' + esc(p.tautan_unduh) + '" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">' + esc(T('regulasi.unduh_pdf')) + '</a>' +
+              '<a href="https://archive.org/details/' + encodeURIComponent(p.identifier) + '" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">' + esc(T('regulasi.buka_archive')) + '</a>' +
               '</p>';
             muatPratinjauPdf(p);
           } else {
             akses.innerHTML =
               '<div class="rounded-xl border border-[#FACC15] bg-yellow-50 p-4 dark:border-yellow-700 dark:bg-yellow-900/20">' +
-              '<p class="text-sm font-bold">Baca selengkapnya dan unduh setelah masuk</p>' +
-              '<p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Pratinjau di atas bisa dibaca semua orang. Untuk membaca berkas selengkapnya dan mengunduh PDF-nya, masuk dulu dengan akun Google Anda.</p>' +
-              '<p class="mt-3"><a href="' + loginHref + '" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">Masuk dengan Google</a></p>' +
+              '<p class="text-sm font-bold">' + esc(T('regulasi.baca_setelah_masuk')) + '</p>' +
+              '<p class="mt-1 text-sm text-slate-600 dark:text-slate-300">' + esc(T('regulasi.baca_setelah_masuk_teks')) + '</p>' +
+              '<p class="mt-3"><a href="' + loginHref + '" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">' + esc(T('regulasi.masuk_google')) + '</a></p>' +
               '</div>';
           }
         });
@@ -268,14 +282,14 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         $('regulasi-daftar-wrap').classList.add('hidden');
         $('regulasi-detail-wrap').classList.remove('hidden');
         var el = $('regulasi-detail');
-        el.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Memuat peraturan…</p>';
+        el.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">' + esc(T('regulasi.memuat_peraturan')) + '</p>';
         try {
           var r = await fetch('/redaksi/api/peraturan/' + encodeURIComponent(id), { credentials: 'same-origin' });
           var d = await r.json();
           if (!d.ok || !d.peraturan) throw new Error((d && d.error) || 'Peraturan tidak ditemukan.');
           tampilkanDetail(d.peraturan);
         } catch (e) {
-          el.innerHTML = '<p class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">Peraturan tidak bisa dimuat: ' + esc(e.message || 'galat') + '.</p>';
+          el.innerHTML = '<p class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">' + esc(T('regulasi.peraturan_gagal', { e: e.message || 'galat' })) + '</p>';
         }
       }
       function init() {
@@ -287,6 +301,14 @@ const JENIS = ["UU", "Perppu", "PP", "Perpres", "Permenkumham", "Permen", "Kepme
         });
         muatDaftar();
       }
+      // Bahasa diganti: render ulang daftar (opsi saring + status + kartu)
+      // dan tampilan detail (bila sedang dibuka) dalam bahasa baru.
+      document.addEventListener('zona-bahasa', function () {
+        isiPilihanTahun();
+        isiPilihanFolder();
+        terapkanSaring();
+        if (detailSaatIni) tampilkanDetail(detailSaatIni);
+      });
       init();
     })();
   </script>

@@ -20,16 +20,16 @@ const url = `${SITE.url}/video/`;
 <BaseLayout title="ZonaPasTV — Semua Video" description="Semua video ZonaPasTV: kegiatan dan program Kanwil Ditjenpas Bengkulu." canonical={url}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
       <span class="mx-1">/</span>
       <span class="font-semibold text-slate-800 dark:text-slate-200">ZonaPasTV</span>
     </nav>
 
     <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">ZonaPasTV</h1>
-    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Video kegiatan dan program Kanwil Ditjenpas Bengkulu.</p>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300" data-i18n="video.deskripsi_halaman">Video kegiatan dan program Kanwil Ditjenpas Bengkulu.</p>
 
     {videos.length === 0 ? (
-      <p class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+      <p class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900" data-i18n="beranda.belum_ada_video">
         Belum ada video. Redaksi dapat menambahkan video YouTube lewat Kelola Berita → ZonaPasTV.
       </p>
     ) : (
@@ -49,7 +49,7 @@ const url = `${SITE.url}/video/`;
               </span>
             </span>
             <span class="block p-3 text-sm font-bold leading-snug group-hover:text-[#D9232E]">{v.data.title}</span>
-            <span class="block px-3 pb-3 text-xs text-slate-500 dark:text-slate-400">{formatDate(v.data.publishDate)}</span>
+            <span class="block px-3 pb-3 text-xs text-slate-500 dark:text-slate-400"><span data-tanggal-panjang={v.data.publishDate.toISOString().slice(0, 10)}>{formatDate(v.data.publishDate)}</span></span>
           </a>
         ))}
       </div>

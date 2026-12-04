@@ -26,18 +26,18 @@ const jsonLd = {
 <BaseLayout title={cat.name} description={cat.description} jsonLd={jsonLd}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
       <span class="mx-1">/</span>
-      <span class="font-semibold text-slate-800 dark:text-slate-200">{cat.name}</span>
+      <span class="font-semibold text-slate-800 dark:text-slate-200" data-i18n={`kategori.${cat.slug}`}>{cat.name}</span>
     </nav>
 
     <div class="mt-4 border-b-4 pb-3" style={`border-color:${cat.color}`}>
-      <h1 class="text-3xl font-black uppercase tracking-tight" style={`color:${cat.color}`}>{cat.name}</h1>
-      <p class="mt-1 text-slate-600 dark:text-slate-400">{cat.description}</p>
+      <h1 class="text-3xl font-black uppercase tracking-tight" style={`color:${cat.color}`} data-i18n={`kategori.${cat.slug}`}>{cat.name}</h1>
+      <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n={`kategori_deskripsi.${cat.slug}`}>{cat.description}</p>
     </div>
 
     {items.length === 0 ? (
-      <p class="py-10 text-slate-600 dark:text-slate-400">Belum ada berita pada kategori ini.</p>
+      <p class="py-10 text-slate-600 dark:text-slate-400" data-i18n="kategori.belum_ada">Belum ada berita pada kategori ini.</p>
     ) : (
       <div class="mt-6">
         <NewsCard entry={items[0]} size="large" showCategory={false} />

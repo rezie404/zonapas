@@ -30,17 +30,17 @@ const jsonLd = {
 <BaseLayout title={`Tag: ${tag}`} description={`Berita dengan tag ${tag} di ${SITE.name}.`} jsonLd={jsonLd}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
     <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-      <a href="/" class="hover:underline">Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
       <span class="mx-1">/</span>
-      <span class="font-semibold text-slate-800 dark:text-slate-200">Tag: {tag}</span>
+      <span class="font-semibold text-slate-800 dark:text-slate-200"><span data-i18n="tag.judul">Tag:</span> {tag}</span>
     </nav>
     <h1 class="mt-4 border-b-4 border-[#D9232E] pb-3 text-3xl font-black">
-      Tag: <span class="text-[#D9232E]">#{tag}</span>
+      <span data-i18n="tag.judul">Tag:</span> <span class="text-[#D9232E]">#{tag}</span>
     </h1>
-    <p class="mt-2 text-slate-600 dark:text-slate-400">{items.length} berita ditemukan.</p>
+    <p class="mt-2 text-slate-600 dark:text-slate-400" data-i18n="tag.ditemukan" data-i18n-n={items.length}>{items.length} berita ditemukan.</p>
 
     {items.length === 0 ? (
-      <p class="py-10 text-slate-600 dark:text-slate-400">Belum ada berita dengan tag ini.</p>
+      <p class="py-10 text-slate-600 dark:text-slate-400" data-i18n="tag.belum_ada">Belum ada berita dengan tag ini.</p>
     ) : (
       <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((entry) => (

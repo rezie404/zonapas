@@ -45,21 +45,21 @@ const totalBerita = all.length;
 
 <BaseLayout title="Arsip Berita" description={`Jelajahi ${totalBerita} berita ${SITE.name} berdasarkan bulan dan tanggal terbit.`}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
-    <h1 class="text-3xl font-black">Arsip Berita</h1>
-    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+    <h1 class="text-3xl font-black" data-i18n="arsip.judul">Arsip Berita</h1>
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400" data-i18n="arsip.intro" data-i18n-n={totalBerita}>
       {totalBerita} berita, dikelompokkan per bulan dan per hari terbit. Pilih tanggal untuk langsung melompat ke berita hari itu.
     </p>
 
     <div class="mt-4 flex flex-wrap items-end gap-3">
       <label class="block">
-        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400">Loncat ke tanggal</span>
+        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="arsip.loncat">Loncat ke tanggal</span>
         <span class="flex items-center gap-1">
           <input id="arsip-tanggal" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="h-10 w-36 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-900" />
-          <button type="button" id="arsip-kalender" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+          <button type="button" id="arsip-kalender" data-i18n-attr="aria-label:umum.buka_kalender" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
         </span>
       </label>
       <input type="date" id="arsip-pemilih-tanggal" aria-hidden="true" tabindex="-1" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" />
-      <button type="button" id="arsip-lompat" class="h-10 rounded-lg bg-[#0A2540] px-5 text-sm font-bold text-white hover:bg-[#D9232E]">Lihat</button>
+      <button type="button" id="arsip-lompat" data-i18n="arsip.lihat" class="h-10 rounded-lg bg-[#0A2540] px-5 text-sm font-bold text-white hover:bg-[#D9232E]">Lihat</button>
       <p id="arsip-pesan" class="text-sm text-slate-500 dark:text-slate-400"></p>
     </div>
 
@@ -67,26 +67,26 @@ const totalBerita = all.length;
       {kelompok.map((bulan, i) => (
         <details open={i === 0} data-arsip-bulan={bulan.kunci} class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
           <summary class="cursor-pointer bg-slate-50 px-4 py-3 text-base font-black dark:bg-slate-900">
-            {namaBulan(bulan.kunci)}
-            <span class="ml-2 text-sm font-bold text-slate-500 dark:text-slate-400">
+            <span data-bulan={bulan.kunci}>{namaBulan(bulan.kunci)}</span>
+            <span class="ml-2 text-sm font-bold text-slate-500 dark:text-slate-400" data-i18n="arsip.jumlah_berita" data-i18n-n={bulan.hari.reduce((n, h) => n + h.daftar.length, 0)}>
               ({bulan.hari.reduce((n, h) => n + h.daftar.length, 0)} berita)
             </span>
           </summary>
           <div class="divide-y divide-slate-200 dark:divide-slate-800">
             {bulan.hari.map((h) => (
               <section data-tanggal={h.tanggal} class="px-4 py-3">
-                <h2 class="text-sm font-black text-[#0A2540] dark:text-white">{namaHari(h.tanggal)}</h2>
+                <h2 class="text-sm font-black text-[#0A2540] dark:text-white"><span data-tanggal-panjang={h.tanggal}>{namaHari(h.tanggal)}</span></h2>
                 <ul class="mt-2 space-y-2">
                   {h.daftar.map((entry) => {
                     const cat = categoryByName(entry.data.category);
                     return (
                       <li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                         {cat && (
-                          <a href={`/${cat.slug}/`} class="shrink-0 text-xs font-bold uppercase tracking-wide" style={`color:${cat.color}`}>
+                          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="shrink-0 text-xs font-bold uppercase tracking-wide" style={`color:${cat.color}`}>
                             {cat.name}
                           </a>
                         )}
-                        <a href={`/berita/${entry.id.replace(/\.md$/, '')}/`} class="text-sm font-bold leading-snug hover:text-[#D9232E] hover:underline">
+                        <a href={`/berita/${entry.id.replace(/\.md$/, '')}/`} data-terjemah-judul={entry.id.replace(/\.md$/, '')} class="text-sm font-bold leading-snug hover:text-[#D9232E] hover:underline">
                           {entry.data.title}
                         </a>
                       </li>
@@ -107,6 +107,9 @@ const totalBerita = all.length;
       var tombol = document.getElementById('arsip-lompat');
       var pesan = document.getElementById('arsip-pesan');
       if (!input || !tombol) return;
+      // Terjemahan antarmuka (Des 2026): __zonaT disediakan <head>
+      // BaseLayout; bila belum ada, pakai teks Indonesia sebagai cadangan.
+      function T(k, v) { return window.__zonaT ? window.__zonaT(k, v) : k; }
       // Format tanggal DD/MM/YYYY (21 Nov 2026): <input type="date">
       // bawaan menampilkan MM/DD/YYYY di HP Bos Besar (mengikuti lokal
       // perangkat). Kolom kini berupa teks + tombol kalender (pemilih date
@@ -143,7 +146,7 @@ const totalBerita = all.length;
           pemilih.showPicker();
         } catch (e) {
           try { pemilih.focus(); pemilih.click(); } catch (e2) {}
-          pesan.textContent = 'Kalender tidak bisa dibuka di peramban ini — ketik tanggal dengan format DD/MM/YYYY (contoh 21/11/2026).';
+          pesan.textContent = T('umum.kalender_gagal');
         }
       }
       function arsipTerapkanPilihanKalender() {
@@ -154,12 +157,12 @@ const totalBerita = all.length;
       }
       function lompat() {
         var mentah = input.value;
-        if (!mentah) { pesan.textContent = 'Pilih tanggal dulu.'; return; }
+        if (!mentah) { pesan.textContent = T('arsip.pilih_tanggal'); return; }
         var tgl = arsipDmyKeIso(mentah);
-        if (!tgl) { pesan.textContent = 'Tanggal tidak valid — pakai format DD/MM/YYYY (contoh 21/11/2026).'; return; }
+        if (!tgl) { pesan.textContent = T('umum.tanggal_tidak_valid'); return; }
         var target = document.querySelector('[data-tanggal="' + tgl + '"]');
         if (!target) {
-          pesan.textContent = 'Tidak ada berita pada tanggal ' + mentah + '.';
+          pesan.textContent = T('arsip.tidak_ada_tanggal', { tanggal: mentah });
           return;
         }
         var detail = target.closest('details');
@@ -176,6 +179,9 @@ const totalBerita = all.length;
       if (btnKalender) btnKalender.addEventListener('click', function () { arsipBukaKalender(btnKalender); });
       var pemilihTanggal = document.getElementById('arsip-pemilih-tanggal');
       if (pemilihTanggal) pemilihTanggal.addEventListener('change', arsipTerapkanPilihanKalender);
+      // Bahasa diganti: pesan lompat (bila ada) dibersihkan — pesan baru
+      // memakai bahasa aktif.
+      document.addEventListener('zona-bahasa', function () { if (pesan) pesan.textContent = ''; });
     })();
   </script>
 </BaseLayout>

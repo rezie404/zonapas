@@ -5,44 +5,45 @@ import { CATEGORIES, SITE } from '../data/site';
 
 <BaseLayout title="Cari Berita" description={`Cari berita di ${SITE.name}.`}>
   <div class="mx-auto max-w-[1200px] px-4 pt-6">
-    <h1 class="text-3xl font-black">Cari Berita</h1>
+    <h1 class="text-3xl font-black" data-i18n="cari.judul">Cari Berita</h1>
     <form id="search-form" class="mt-4 flex gap-2" role="search">
       <input
         id="search-input"
         type="search"
         name="q"
         placeholder="Ketik kata kunci, misalnya: bengkulu, pembinaan, remisi…"
+        data-i18n-attr="placeholder:cari.placeholder"
         class="h-12 flex-1 rounded-lg border border-slate-300 px-4 text-base outline-none focus:border-[#0A2540] focus:ring-2 focus:ring-[#0A2540]/20 dark:border-slate-700 dark:bg-slate-900"
         autocomplete="off"
       />
-      <button type="submit" class="h-12 rounded-lg bg-[#0A2540] px-5 font-bold text-white hover:bg-[#D9232E]">Cari</button>
+      <button type="submit" data-i18n="cari.tombol" class="h-12 rounded-lg bg-[#0A2540] px-5 font-bold text-white hover:bg-[#D9232E]">Cari</button>
     </form>
     <div class="mt-3 flex flex-wrap items-end gap-3">
       <label class="block">
-        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400">Kategori</span>
+        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cari.kategori">Kategori</span>
         <select id="search-kategori" class="h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
-          <option value="">Semua Kategori</option>
-          {CATEGORIES.map((c) => <option value={c.name}>{c.name}</option>)}
+          <option value="" data-i18n="cari.semua_kategori">Semua Kategori</option>
+          {CATEGORIES.map((c) => <option value={c.name} data-i18n={`kategori.${c.slug}`}>{c.name}</option>)}
         </select>
       </label>
       <label class="block">
-        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400">Dari tanggal</span>
+        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cari.dari_tanggal">Dari tanggal</span>
         <span class="flex items-center gap-1">
           <input id="search-dari" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="h-10 w-36 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-900" />
-          <button type="button" data-buka-kalender-cari="search-dari" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+          <button type="button" data-buka-kalender-cari="search-dari" data-i18n-attr="aria-label:umum.buka_kalender" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
         </span>
       </label>
       <label class="block">
-        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400">Sampai tanggal</span>
+        <span class="mb-1 block text-xs font-bold text-slate-500 dark:text-slate-400" data-i18n="cari.sampai_tanggal">Sampai tanggal</span>
         <span class="flex items-center gap-1">
           <input id="search-sampai" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" class="h-10 w-36 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-900" />
-          <button type="button" data-buka-kalender-cari="search-sampai" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
+          <button type="button" data-buka-kalender-cari="search-sampai" data-i18n-attr="aria-label:umum.buka_kalender" aria-label="Buka kalender" class="h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
         </span>
       </label>
       <input type="date" id="cari-pemilih-tanggal" aria-hidden="true" tabindex="-1" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" />
-      <button type="button" id="search-reset" class="h-10 rounded-lg border border-slate-300 px-4 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Reset</button>
+      <button type="button" id="search-reset" data-i18n="cari.reset" class="h-10 rounded-lg border border-slate-300 px-4 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Reset</button>
     </div>
-    <p id="search-status" class="mt-4 text-sm text-slate-500 dark:text-slate-400">Ketik kata kunci untuk mencari di seluruh berita ZonaPas.</p>
+    <p id="search-status" data-i18n="cari.status_awal" class="mt-4 text-sm text-slate-500 dark:text-slate-400">Ketik kata kunci untuk mencari di seluruh berita ZonaPas.</p>
     <div id="search-results" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
   </div>
 
@@ -53,6 +54,21 @@ import { CATEGORIES, SITE } from '../data/site';
       const status = document.getElementById('search-status');
       const results = document.getElementById('search-results');
       let index = null;
+      // Terjemahan antarmuka (Des 2026): __zonaT disediakan <head>
+      // BaseLayout; bila belum ada (skrip ini jalan duluan), pakai teks
+      // Indonesia sebagai cadangan.
+      function T(k, v) { return window.__zonaT ? window.__zonaT(k, v) : k; }
+      function fmtTanggal(iso, jatuh) { return window.__zonaFormatTanggal ? window.__zonaFormatTanggal(iso, 'short') : jatuh; }
+      // Nama kategori hasil pencarian diterjemahkan lewat teks opsi
+      // dropdown (sudah diterjemahkan mesin i18n) — dipetakan dari nilai
+      // Indonesia-nya.
+      function petaKategori() {
+        var peta = {};
+        document.querySelectorAll('#search-kategori option').forEach(function (o) {
+          if (o.value) peta[o.value] = o.textContent;
+        });
+        return peta;
+      }
 
       async function loadIndex() {
         if (index) return index;
@@ -108,7 +124,7 @@ import { CATEGORIES, SITE } from '../data/site';
           pemilih.showPicker();
         } catch {
           try { pemilih.focus(); pemilih.click(); } catch {}
-          status.textContent = 'Kalender tidak bisa dibuka di peramban ini — ketik tanggal dengan format DD/MM/YYYY (contoh 21/11/2026).';
+          status.textContent = T('umum.kalender_gagal');
           status.style.color = '#B91C1C';
         }
       }
@@ -129,18 +145,22 @@ import { CATEGORIES, SITE } from '../data/site';
 
       async function doSearch(q) {
         q = (q || '').trim();
+        // Status kini dinamis (diisi skrip) — cabut data-i18n supaya mesin
+        // bahasa tidak menimpanya kembali jadi teks awal saat bahasa
+        // diganti; penyegaran bahasa diurus pendengar 'zona-bahasa'.
+        status.removeAttribute('data-i18n');
         var f = filterAktif();
         var dariMentah = document.getElementById('search-dari').value;
         var sampaiMentah = document.getElementById('search-sampai').value;
         if ((dariMentah && !f.dari) || (sampaiMentah && !f.sampai)) {
-          status.textContent = 'Tanggal tidak valid — pakai format DD/MM/YYYY (contoh 21/11/2026).';
+          status.textContent = T('umum.tanggal_tidak_valid');
           status.style.color = '#B91C1C';
           results.innerHTML = '';
           return;
         }
         var adaFilter = !!(f.kat || f.dari || f.sampai);
         if (!q && !adaFilter) {
-          status.textContent = 'Ketik kata kunci untuk mencari di seluruh berita ZonaPas.';
+          status.textContent = T('cari.status_awal');
           results.innerHTML = '';
           return;
         }
@@ -149,7 +169,7 @@ import { CATEGORIES, SITE } from '../data/site';
           data = await loadIndex();
         } catch (e) {
           // Indeks gagal dimuat: beri tahu pengguna, jangan gagal diam-diam.
-          status.textContent = 'Pencarian tidak tersedia: indeks berita gagal dimuat. Periksa koneksi lalu coba lagi.';
+          status.textContent = T('cari.indeks_gagal');
           status.style.color = '#B91C1C';
           results.innerHTML = '';
           return;
@@ -166,19 +186,25 @@ import { CATEGORIES, SITE } from '../data/site';
         });
         var ket = [];
         if (q) ket.push('"' + q + '"');
-        if (f.kat) ket.push('kategori ' + f.kat);
-        if (f.dari || f.sampai) ket.push('tanggal ' + (f.dari ? cariIsoKeDmy(f.dari) : '…') + ' s.d. ' + (f.sampai ? cariIsoKeDmy(f.sampai) : '…'));
-        status.textContent = hits.length + ' hasil' + (ket.length ? ' untuk ' + ket.join(', ') : '') + '.';
+        if (f.kat) {
+          var katTerpilih = document.getElementById('search-kategori');
+          var labelKat = katTerpilih && katTerpilih.selectedOptions && katTerpilih.selectedOptions[0] ? katTerpilih.selectedOptions[0].textContent : f.kat;
+          ket.push(T('cari.kategori_filter', { kat: labelKat }));
+        }
+        if (f.dari || f.sampai) ket.push(T('cari.tanggal_rentang', { dari: f.dari ? cariIsoKeDmy(f.dari) : '…', sampai: f.sampai ? cariIsoKeDmy(f.sampai) : '…' }));
+        status.textContent = ket.length ? T('cari.hasil_untuk', { n: hits.length, ket: ket.join(', ') }) : T('cari.hasil_tanpa', { n: hits.length });
+        var katMap = petaKategori();
         results.innerHTML = hits.map((item) =>
           '<a href="' + item.url + '" class="block overflow-hidden rounded-xl border border-slate-200 bg-white hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">' +
           '<img src="' + esc(item.thumb || item.image) + '" alt="" loading="lazy" class="h-auto w-full" onerror="this.onerror=null;this.src=\'/images/cover-default.svg\'" />' +
-          '<span class="block p-4"><span class="text-xs font-bold uppercase tracking-wide text-slate-500">' + esc(item.category) + ' • ' + esc(item.date) + '</span>' +
-          '<span class="mt-1 block text-base font-bold leading-snug">' + esc(item.title) + '</span>' +
-          '<span class="mt-2 block text-sm text-slate-600 dark:text-slate-400">' + esc(item.summary) + '</span></span></a>'
+          '<span class="block p-4"><span class="text-xs font-bold uppercase tracking-wide text-slate-500">' + esc(katMap[item.category] || item.category) + ' • <span data-tanggal-iso="' + esc(item.tanggal || '') + '">' + esc(fmtTanggal(item.tanggal, item.date)) + '</span></span>' +
+          '<span class="mt-1 block text-base font-bold leading-snug" data-terjemah-judul="' + esc(item.slug) + '">' + esc(item.title) + '</span>' +
+          '<span class="mt-2 block text-sm text-slate-600 dark:text-slate-400" data-terjemah-ringkas="' + esc(item.slug) + '">' + esc(item.summary) + '</span></span></a>'
         ).join('');
         if (hits.length === 0) {
-          results.innerHTML = '<p class="text-slate-600 dark:text-slate-400">Tidak ada hasil. Coba kata kunci atau filter lain.</p>';
+          results.innerHTML = '<p class="text-slate-600 dark:text-slate-400">' + esc(T('cari.tidak_ada_hasil')) + '</p>';
         }
+        if (window.__zonaTerjemahKonten) window.__zonaTerjemahKonten();
       }
 
       function simpanParam() {
@@ -236,6 +262,8 @@ import { CATEGORIES, SITE } from '../data/site';
       if (initial || katAwal || dariAwal || sampaiAwal) {
         doSearch(initial);
       }
+      // Bahasa diganti: cari ulang supaya status + hasil ikut bahasa baru.
+      document.addEventListener('zona-bahasa', function () { doSearch(input.value); });
     })();
   </script>
 </BaseLayout>

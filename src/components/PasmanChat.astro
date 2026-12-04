@@ -27,7 +27,7 @@
   </button>
 
   <!-- Panel chat -->
-  <section id="pasman-panel" class="pasman-panel" aria-label="Chat dengan PasBot" hidden>
+  <section id="pasman-panel" class="pasman-panel" data-i18n-attr="aria-label:pasbot.chat_dengan" aria-label="Chat dengan PasBot" hidden>
     <header class="pasman-kepala">
       <div class="pasman-kepala-gambar">
         <img
@@ -39,9 +39,9 @@
         <div class="pasman-kilat" aria-hidden="true"></div>
         <div class="pasman-kepala-teks">
           <strong>PasBot</strong>
-          <span>Asisten ZonaPas</span>
+          <span data-i18n="pasbot.asisten">Asisten ZonaPas</span>
         </div>
-        <button id="pasman-tutup" type="button" class="pasman-tutup" aria-label="Tutup chat">✕</button>
+        <button id="pasman-tutup" type="button" class="pasman-tutup" data-i18n-attr="aria-label:pasbot.tutup_chat" aria-label="Tutup chat">✕</button>
       </div>
     </header>
 
@@ -55,17 +55,18 @@
     </div>
 
     <form id="pasman-form" class="pasman-form" autocomplete="off">
-      <label class="pasman-label" for="pasman-input">Tanya PasBot</label>
+      <label class="pasman-label" for="pasman-input" data-i18n="pasbot.tanya">Tanya PasBot</label>
       <input
         id="pasman-input"
         type="text"
         maxlength="500"
         placeholder="Tulis pertanyaan Anda…"
+        data-i18n-attr="placeholder:pasbot.tulis_pertanyaan,aria-label:pasbot.tulis_pertanyaan"
         aria-label="Tulis pertanyaan Anda"
       />
-      <button id="pasman-kirim" type="submit" aria-label="Kirim pertanyaan">➤</button>
+      <button id="pasman-kirim" type="submit" data-i18n-attr="aria-label:pasbot.kirim_pertanyaan" aria-label="Kirim pertanyaan">➤</button>
     </form>
-    <p class="pasman-catatan">PasBot menjawab dari konten ZonaPas. Info resmi tetap mengacu ke kanal Kanwil Ditjenpas Bengkulu.</p>
+    <p class="pasman-catatan" data-i18n="pasbot.catatan">PasBot menjawab dari konten ZonaPas. Info resmi tetap mengacu ke kanal Kanwil Ditjenpas Bengkulu.</p>
   </section>
 </div>
 
@@ -226,6 +227,13 @@
       var saran = document.getElementById("pasman-saran");
       if (!root || !tombol || !panel || !daftar || !form || !input) return;
       root.hidden = false;
+      // Terjemahan antarmuka (Des 2026): __zonaT/__zonaLocale disediakan
+      // <head> BaseLayout; bila belum ada, pakai teks Indonesia.
+      // Saran pertanyaan + jawaban PasBot tetap Bahasa Indonesia (basis
+      // pengetahuan PasBot berbahasa Indonesia); hanya chrome widget,
+      // sapaan, dan pesan galat yang mengikuti bahasa aktif.
+      function T(k, v) { return window.__zonaT ? window.__zonaT(k, v) : k; }
+      function localeAktif() { return window.__zonaLocale ? window.__zonaLocale() : 'id-ID'; }
 
       var riwayat = [];
       var sedangMenjawab = false;
@@ -323,10 +331,10 @@
         var chip = document.createElement("div");
         chip.className = "pasman-tanggal";
         try {
-          chip.textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-        } catch (e) { chip.textContent = "Hari ini"; }
+          chip.textContent = new Date().toLocaleDateString(localeAktif(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        } catch (e) { chip.textContent = T("pasbot.hari_ini"); }
         daftar.appendChild(chip);
-        tambahGelembung("Halo! Saya PasBot, asisten AI ZonaPas. Saya bisa membantu menjawab seputar pemasyarakatan di Bengkulu dan cara memakai website ZonaPas. Ada yang bisa saya bantu?", "pasman");
+        tambahGelembung(T("pasbot.salam"), "pasman");
       }
       function bukaPanel() {
         panel.hidden = false;
@@ -381,11 +389,11 @@
           } else if (data && data.error) {
             tambahGelembung(String(data.error), "pasman");
           } else {
-            tambahGelembung("Maaf, PasBot sedang tidak bisa menjawab sekarang. Coba lagi sebentar lagi.", "pasman");
+            tambahGelembung(T("pasbot.tidak_bisa"), "pasman");
           }
         } catch (e) {
           try { mengetik.remove(); } catch (err) {}
-          tambahGelembung("Maaf, koneksi ke PasBot terputus. Periksa internet Anda lalu coba lagi.", "pasman");
+          tambahGelembung(T("pasbot.koneksi_putus"), "pasman");
         }
         sedangMenjawab = false;
         kirim.disabled = false;

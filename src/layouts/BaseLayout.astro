@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import PasmanChat from '../components/PasmanChat.astro';
 import InstallApp from '../components/InstallApp.astro';
 import { SITE } from '../data/site';
+import { I18N } from '../data/i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -95,6 +96,35 @@ const ld = jsonLd
         }
       } catch (e) {}
     </script>
+    {/* Pulau kamus i18n (Des 2026): dibaca mesin i18n di akhir body +
+         pembantu __zonaT di <head> supaya skrip halaman (cari/arsip/
+         regulasi/interaksi) bisa menerjemahkan string-nya sendiri. */}
+    <script type="application/json" id="data-i18n" set:html={JSON.stringify(I18N)} />
+    <script is:inline>
+      // Terapkan bahasa pilihan pembaca sedini mungkin (hindari kedip
+      // bahasa) + sediakan __zonaT/__zonaBahasa/__zonaLocale sedini
+      // mungkin untuk skrip halaman lain.
+      try {
+        var _b = localStorage.getItem('zonapas-bahasa');
+        document.documentElement.lang = _b === 'en' ? 'en' : (_b === 'zh' ? 'zh-CN' : 'id');
+      } catch (e) {}
+      try {
+        var _el = document.getElementById('data-i18n');
+        window.__zonaKamus = _el ? JSON.parse(_el.textContent || '{}') : {};
+      } catch (e) { window.__zonaKamus = {}; }
+      window.__zonaBahasa = function () {
+        try { var b = localStorage.getItem('zonapas-bahasa'); if (b === 'id' || b === 'en' || b === 'zh') return b; } catch (e) {}
+        return 'id';
+      };
+      window.__zonaLocale = function () { var b = window.__zonaBahasa(); return b === 'en' ? 'en-US' : (b === 'zh' ? 'zh-CN' : 'id-ID'); };
+      window.__zonaT = function (kunci, vars) {
+        var kamus = window.__zonaKamus || {};
+        var b = window.__zonaBahasa();
+        var teks = (kamus[b] && kamus[b][kunci]) || (kamus.id && kamus.id[kunci]) || kunci;
+        if (vars) Object.keys(vars).forEach(function (k) { teks = teks.split('{' + k + '}').join(String(vars[k])); });
+        return teks;
+      };
+    </script>
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
   </head>
   <body class="bg-white text-slate-900 antialiased dark:bg-[#0F172A] dark:text-slate-100">
@@ -115,7 +145,7 @@ const ld = jsonLd
       type="button"
       data-ke-atas
       class="fixed bottom-24 right-5 z-50 hidden h-11 w-11 items-center justify-center rounded-full bg-[#0A2540] text-white shadow-lg hover:bg-[#14365c] dark:bg-white dark:text-[#0A2540]"
-      aria-label="Kembali ke atas"
+      data-i18n-attr="aria-label:umum.kembali_atas"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
     </button>
@@ -202,6 +232,282 @@ const ld = jsonLd
           document.querySelectorAll('[data-font-select]').forEach(function (el) { el.value = awal; });
         } catch (e) {}
         window.__terapkanFontZonaPas = terapkanFont;
+      })();
+    </script>
+    <script is:inline>
+      // Mesin pilih bahasa (Des 2026): terjemahan antarmuka + terjemahan
+      // isi artikel. Pilihan tersimpan di localStorage 'zonapas-bahasa'
+      // (bawaan 'id'); <html lang> ikut berubah (id/en/zh-CN).
+      // - Antarmuka: atribut data-i18n (teks), data-i18n-attr
+      //   (atribut, format "atribut:kunci;..."), data-i18n-n (angka {n}),
+      //   data-tanggal-iso (format short/long), data-bulan (YYYY-MM),
+      //   data-tanggal-panjang (format long). Elemen yang teksnya dikelola
+      //   skrip lain (mis. tombol Masuk saat login, label Suka) TIDAK
+      //   memakai data-i18n — skrip itu memakai window.__zonaT sendiri.
+      // - Isi artikel: [data-terjemah-judul], [data-terjemah-ringkas],
+      //   [data-terjemah-keterangan], dan simpul teks di dalam
+      //   #article-body diterjemahkan per segmen lewat Worker
+      //   (/redaksi/api/terjemah, hasil di-cache di server). Teks asli
+      //   disimpan di data-asli supaya kembali ke Indonesia tanpa muat
+      //   ulang. Bila bahasa aktif Indonesia, tidak ada panggilan sama
+      //   sekali. Halaman yang dibuka ulang dalam bahasa non-Indonesia
+      //   mengambil terjemahan dari cache server (tanpa AI lagi).
+      (function () {
+        var KUNCI = 'zonapas-bahasa';
+        var HTML_LANG = { id: 'id', en: 'en', zh: 'zh-CN' };
+        var TERJEMAH_MAKS = 15;
+        var tokenTerjemah = 0;
+
+        function bahasa() { return window.__zonaBahasa ? window.__zonaBahasa() : 'id'; }
+        function T(kunci, vars) { return window.__zonaT ? window.__zonaT(kunci, vars) : kunci; }
+
+        // --- Format tanggal (tanpa Intl supaya hasilnya deterministik
+        // dan tidak bergantung pada lokal perangkat) ---
+        var BULAN = {
+          id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+          en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        };
+        var BULAN_PENDEK = {
+          id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+          en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        };
+        var HARI = {
+          id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+          en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+        };
+        function parseIso(iso) {
+          var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+          if (!m) return null;
+          return { y: +m[1], m: +m[2], d: +m[3] };
+        }
+        function hariKe(iso) {
+          var p = parseIso(iso);
+          return p ? new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() : 0;
+        }
+        function formatTanggal(iso, bentuk) {
+          var p = parseIso(iso);
+          if (!p) return '';
+          var b = bahasa();
+          if (b === 'zh') {
+            return bentuk === 'long'
+              ? p.y + '年' + p.m + '月' + p.d + '日' + HARI.zh[hariKe(iso)]
+              : p.y + '年' + p.m + '月' + p.d + '日';
+          }
+          if (bentuk === 'long') {
+            return b === 'en'
+              ? HARI.en[hariKe(iso)] + ', ' + BULAN.en[p.m - 1] + ' ' + p.d + ', ' + p.y
+              : HARI.id[hariKe(iso)] + ', ' + p.d + ' ' + BULAN.id[p.m - 1] + ' ' + p.y;
+          }
+          return b === 'en'
+            ? BULAN_PENDEK.en[p.m - 1] + ' ' + p.d + ', ' + p.y
+            : p.d + ' ' + BULAN_PENDEK.id[p.m - 1] + ' ' + p.y;
+        }
+        function formatBulan(kunci) {
+          var m = /^(\d{4})-(\d{2})$/.exec(String(kunci || ''));
+          if (!m) return '';
+          var b = bahasa();
+          if (b === 'zh') return m[1] + '年' + (+m[2]) + '月';
+          return BULAN[b][+m[2] - 1] + ' ' + m[1];
+        }
+        window.__zonaFormatTanggal = formatTanggal;
+        window.__zonaFormatBulan = formatBulan;
+
+        // --- Font CJK: muat Noto Sans SC sekali saat Mandarin aktif ---
+        var fontCjkDimuat = false;
+        function muatFontCjk() {
+          if (fontCjkDimuat) return;
+          fontCjkDimuat = true;
+          var l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap';
+          document.head.appendChild(l);
+        }
+
+        // --- Terjemahan isi artikel ---
+        function teksAsli(el) {
+          if (!el.hasAttribute('data-asli')) el.setAttribute('data-asli', el.textContent);
+          return el.getAttribute('data-asli');
+        }
+        function pulihkanAsli() {
+          document.querySelectorAll('[data-terjemah-judul], [data-terjemah-ringkas], [data-terjemah-keterangan]').forEach(function (el) {
+            if (el.hasAttribute('data-asli')) el.textContent = el.getAttribute('data-asli');
+          });
+          var badan = document.getElementById('article-body');
+          if (badan && badan.__zonaSegmenIsi) {
+            badan.__zonaSegmenIsi.forEach(function (s) { s.pulihkan(); });
+          }
+        }
+        // Kumpulkan segmen isi artikel: tiap blok (p/li/h2/h3/h4/
+        // blockquote/td/figcaption) tanpa elemen inline diterjemahkan
+        // utuh; blok yang berisi <strong>/<a>/dsb. diterjemahkan per
+        // simpul teks supaya format tebal/tautan tidak hilang. Kunci
+        // stabil per (slug, indeks blok, indeks simpul) supaya cache
+        // server kena.
+        function kumpulkanSegmenIsi() {
+          var badan = document.getElementById('article-body');
+          if (!badan) return null;
+          var slug = badan.getAttribute('data-artikel-slug') || '';
+          if (!slug) return null;
+          if (badan.__zonaSegmenIsi) return { slug: slug, segmen: badan.__zonaSegmenIsi };
+          var segmen = [];
+          var blok = badan.querySelectorAll('p, li, h2, h3, h4, blockquote, td, figcaption');
+          blok.forEach(function (b, bi) {
+            var adaInline = b.querySelector('strong, em, b, i, a, code, span, sup, sub');
+            if (!adaInline) {
+              var teks = b.textContent.trim();
+              if (!teks) return;
+              segmen.push({
+                kunci: 'isi:' + slug + ':' + bi,
+                teks: teks,
+                terapkan: function (t) { b.textContent = t; },
+                pulihkan: function () { b.textContent = teks; },
+              });
+              return;
+            }
+            var walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null);
+            var node;
+            var ni = 0;
+            while ((node = walker.nextNode())) {
+              var t = node.nodeValue;
+              if (!t || !t.trim()) continue;
+              (function (n, asli) {
+                segmen.push({
+                  kunci: 'isi:' + slug + ':' + bi + ':' + ni,
+                  teks: asli,
+                  terapkan: function (t2) { n.nodeValue = t2; },
+                  pulihkan: function () { n.nodeValue = asli; },
+                });
+              })(node, t);
+              ni++;
+            }
+          });
+          badan.__zonaSegmenIsi = segmen;
+          return { slug: slug, segmen: segmen };
+        }
+        async function mintaTerjemah(bahasaAktif, item) {
+          var hasil = {};
+          for (var i = 0; i < item.length; i += TERJEMAH_MAKS) {
+            var potong = item.slice(i, i + TERJEMAH_MAKS);
+            try {
+              var r = await fetch('/redaksi/api/terjemah', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bahasa: bahasaAktif, item: potong }),
+              });
+              var d = await r.json().catch(function () { return null; });
+              if (d && d.ok && d.hasil) {
+                Object.keys(d.hasil).forEach(function (k) { hasil[k] = d.hasil[k]; });
+              }
+            } catch (e) { /* segmen gagal: teks asli dipertahankan */ }
+          }
+          return hasil;
+        }
+        async function terjemahKonten() {
+          var bahasaAktif = bahasa();
+          var token = ++tokenTerjemah;
+          pulihkanAsli();
+          var lencana = document.querySelector('[data-lencana-terjemah]');
+          if (bahasaAktif === 'id') {
+            if (lencana) lencana.classList.add('hidden');
+            return;
+          }
+          if (lencana) {
+            lencana.classList.remove('hidden');
+            lencana.textContent = T('artikel.menerjemahkan');
+          }
+          var itemMap = {};
+          var terapkan = {};
+          function daftar(kunci, teks, fn) {
+            if (!teks || !teks.trim()) return;
+            if (!itemMap[kunci]) itemMap[kunci] = teks.trim();
+            (terapkan[kunci] = terapkan[kunci] || []).push(fn);
+          }
+          document.querySelectorAll('[data-terjemah-judul]').forEach(function (el) {
+            var slug = el.getAttribute('data-terjemah-judul') || '';
+            if (!slug) return;
+            daftar('judul:' + slug, teksAsli(el), function (t) { el.textContent = t; });
+          });
+          document.querySelectorAll('[data-terjemah-ringkas]').forEach(function (el) {
+            var slug = el.getAttribute('data-terjemah-ringkas') || '';
+            if (!slug) return;
+            daftar('ringkasan:' + slug, teksAsli(el), function (t) { el.textContent = t; });
+          });
+          document.querySelectorAll('[data-terjemah-keterangan]').forEach(function (el) {
+            var slug = el.getAttribute('data-terjemah-keterangan') || '';
+            if (!slug) return;
+            daftar('keterangan:' + slug, teksAsli(el), function (t) { el.textContent = t; });
+          });
+          var isi = kumpulkanSegmenIsi();
+          if (isi) {
+            isi.segmen.forEach(function (s) {
+              daftar(s.kunci, s.teks, s.terapkan);
+            });
+          }
+          var item = Object.keys(itemMap).map(function (k) { return { kunci: k, teks: itemMap[k] }; });
+          if (!item.length) {
+            if (lencana) lencana.classList.add('hidden');
+            return;
+          }
+          var hasil = await mintaTerjemah(bahasaAktif, item);
+          if (token !== tokenTerjemah) return; // bahasa sudah diganti lagi
+          var berhasil = 0;
+          Object.keys(hasil).forEach(function (k) {
+            (terapkan[k] || []).forEach(function (fn) { fn(hasil[k]); berhasil++; });
+          });
+          if (lencana) {
+            if (berhasil > 0) lencana.textContent = T('artikel.terjemahan_mesin');
+            else lencana.classList.add('hidden');
+          }
+        }
+        window.__zonaTerjemahKonten = terjemahKonten;
+
+        // --- Terapkan bahasa ke seluruh halaman ---
+        function terapkanBahasa(bahasaAktif, pertama) {
+          document.documentElement.lang = HTML_LANG[bahasaAktif] || 'id';
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var kunci = el.getAttribute('data-i18n');
+            var vars = {};
+            var n = el.getAttribute('data-i18n-n');
+            if (n !== null && n !== '') vars.n = n;
+            try {
+              var v = el.getAttribute('data-i18n-vars');
+              if (v) Object.assign(vars, JSON.parse(v));
+            } catch (e) {}
+            el.textContent = T(kunci, vars);
+          });
+          document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
+            el.getAttribute('data-i18n-attr').split(';').forEach(function (pas) {
+              var p = pas.split(':');
+              if (p.length < 2) return;
+              el.setAttribute(p[0], T(p.slice(1).join(':')));
+            });
+          });
+          document.querySelectorAll('[data-tanggal-iso]').forEach(function (el) {
+            el.textContent = formatTanggal(el.getAttribute('data-tanggal-iso'), el.getAttribute('data-tanggal-format') || 'short');
+          });
+          document.querySelectorAll('[data-tanggal-panjang]').forEach(function (el) {
+            el.textContent = formatTanggal(el.getAttribute('data-tanggal-panjang'), 'long');
+          });
+          document.querySelectorAll('[data-bulan]').forEach(function (el) {
+            el.textContent = formatBulan(el.getAttribute('data-bulan'));
+          });
+          document.querySelectorAll('[data-bahasa-select]').forEach(function (el) { el.value = bahasaAktif; });
+          if (bahasaAktif === 'zh') muatFontCjk();
+          if (!pertama) document.dispatchEvent(new CustomEvent('zona-bahasa', { detail: { bahasa: bahasaAktif } }));
+          terjemahKonten();
+        }
+
+        document.addEventListener('change', function (e) {
+          var sel = e.target && e.target.closest ? e.target.closest('[data-bahasa-select]') : null;
+          if (!sel) return;
+          var bahasaBaru = sel.value;
+          if (['id', 'en', 'zh'].indexOf(bahasaBaru) === -1) bahasaBaru = 'id';
+          try { localStorage.setItem(KUNCI, bahasaBaru); } catch (err) {}
+          terapkanBahasa(bahasaBaru, false);
+        });
+
+        terapkanBahasa(bahasa(), true);
       })();
     </script>
     <script is:inline>

@@ -82,22 +82,27 @@ const jsonLd = [
   <article class="mx-auto max-w-[1200px] px-4 pt-6">
     <div class="mx-auto max-w-[760px]">
       <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-        <a href="/" class="hover:underline">Beranda</a>
+        <a href="/" data-i18n="nav.beranda" class="hover:underline">Beranda</a>
         <span class="mx-1">/</span>
         {cat ? (
-          <a href={`/${cat.slug}/`} class="hover:underline">{cat.name}</a>
+          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="hover:underline">{cat.name}</a>
         ) : (
           <span>{category}</span>
         )}
         <span class="mx-1">/</span>
-        <span class="font-semibold text-slate-800 dark:text-slate-200">{title}</span>
+        <span class="font-semibold text-slate-800 dark:text-slate-200" data-terjemah-judul={slug}>{title}</span>
       </nav>
 
-      <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">{title}</h1>
+      <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl" data-terjemah-judul={slug}>{title}</h1>
+
+      {/* Lencana terjemahan mesin (Des 2026): ditampilkan mesin i18n
+          saat artikel diterjemahkan ke English/Mandarin; tersembunyi
+          bila bahasa aktif Indonesia atau terjemahan gagal. */}
+      <p data-lencana-terjemah data-i18n="artikel.terjemahan_mesin" class="mt-3 hidden w-fit rounded-full bg-[#FACC15] px-3 py-1 text-xs font-bold text-[#0A2540]">Terjemahan mesin</p>
 
       <div class="mt-4 flex flex-wrap items-center gap-2">
         {cat && (
-          <a href={`/${cat.slug}/`} class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white" style={`background:${cat.color}`}>{cat.name}</a>
+          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white" style={`background:${cat.color}`}>{cat.name}</a>
         )}
         {uptInfo && (
           <a href={`/upt/${uptInfo.slug}/`} class="rounded-full border border-[#0A2540] px-3 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-slate-400 dark:text-slate-200 dark:hover:bg-white dark:hover:text-[#0A2540]">
@@ -105,13 +110,13 @@ const jsonLd = [
           </a>
         )}
         {source === 'jurnalpas' && (
-          <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">Artikel asli JurnalPAS</span>
+          <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-i18n="artikel.artikel_asli_jurnalpas">Artikel asli JurnalPAS</span>
         )}
         {source === 'zonapas' && (
-          <span class="rounded-full bg-[#0A2540] px-3 py-1 text-xs font-bold text-white">Artikel ZonaPas</span>
+          <span class="rounded-full bg-[#0A2540] px-3 py-1 text-xs font-bold text-white" data-i18n="artikel.artikel_zonapas">Artikel ZonaPas</span>
         )}
         {source === 'contoh' && (
-          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">Artikel Contoh</span>
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" data-i18n="beranda.artikel_contoh">Artikel Contoh</span>
         )}
       </div>
 
@@ -125,9 +130,9 @@ const jsonLd = [
           <span class="block text-xs text-slate-500 dark:text-slate-400">{authorInfo.role}</span>
         </span>
         <span class="text-slate-300 dark:text-slate-600">|</span>
-        <span class="text-slate-600 dark:text-slate-300">{formatDate(publishDate)}</span>
+        <span class="text-slate-600 dark:text-slate-300" data-tanggal-panjang={publishDate.toISOString().slice(0, 10)}>{formatDate(publishDate)}</span>
         <span class="text-slate-300 dark:text-slate-600">|</span>
-        <span class="text-slate-600 dark:text-slate-300">{minutes} menit baca</span>
+        <span class="text-slate-600 dark:text-slate-300" data-i18n="artikel.menit_baca" data-i18n-n={minutes}>{minutes} menit baca</span>
         <span data-jumlah-baca class="hidden text-slate-600 dark:text-slate-300"></span>
       </div>
 
@@ -137,21 +142,21 @@ const jsonLd = [
 
       <figure class="mt-5">
         <img src={image} alt={imageCaption} width="1200" height="675" class="h-auto w-full rounded-xl" onerror="this.onerror=null;this.src='/images/cover-default.svg'" />
-        <figcaption class="mt-2 text-sm italic text-slate-500 dark:text-slate-400">{imageCaption}</figcaption>
+        <figcaption class="mt-2 text-sm italic text-slate-500 dark:text-slate-400" data-terjemah-keterangan={slug}>{imageCaption}</figcaption>
       </figure>
 
-      <div id="article-body" class="article-body mt-6 text-[17px] text-slate-800 dark:text-slate-200">
+      <div id="article-body" data-artikel-slug={slug} class="article-body mt-6 text-[17px] text-slate-800 dark:text-slate-200">
         <Content />
       </div>
 
       {source === 'jurnalpas' && sourceUrl && (
         <aside class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed dark:border-slate-800 dark:bg-slate-900" aria-label="Sumber artikel">
-          <p class="font-bold">Sumber: JurnalPAS</p>
+          <p class="font-bold" data-i18n="artikel.sumber_jurnalpas">Sumber: JurnalPAS</p>
           <p class="mt-1 text-slate-600 dark:text-slate-300">
-            Artikel ini pertama kali diterbitkan di <a href={sourceUrl} target="_blank" rel="noopener" class="font-bold text-[#0A2540] hover:underline dark:text-white">jurnalpas.wordpress.com</a> dan diterbitkan ulang di ZonaPas dengan atribusi sumber.
+            <span data-i18n="artikel.sumber_teks_awal">Artikel ini pertama kali diterbitkan di</span> <a href={sourceUrl} target="_blank" rel="noopener" class="font-bold text-[#0A2540] hover:underline dark:text-white">jurnalpas.wordpress.com</a> <span data-i18n="artikel.sumber_teks_akhir">dan diterbitkan ulang di ZonaPas dengan atribusi sumber.</span>
           </p>
           <p class="mt-2">
-            <a href={sourceUrl} target="_blank" rel="noopener" class="font-bold text-[#D9232E] hover:underline">Baca artikel asli di JurnalPAS &rarr;</a>
+            <a href={sourceUrl} target="_blank" rel="noopener" data-i18n="artikel.baca_asli" class="font-bold text-[#D9232E] hover:underline">Baca artikel asli di JurnalPAS &rarr;</a>
           </p>
         </aside>
       )}
@@ -162,8 +167,8 @@ const jsonLd = [
           class="my-6 rounded-xl border-l-4 border-[#D9232E] bg-slate-50 p-4 dark:bg-slate-900"
           aria-label="Baca juga"
         >
-          <p class="text-xs font-black uppercase tracking-wider text-[#D9232E]">Baca Juga</p>
-          <a href={`/berita/${bacaJuga.id.replace(/\.md$/, '')}/`} class="mt-1 block text-lg font-bold leading-snug hover:text-[#D9232E] hover:underline">
+          <p class="text-xs font-black uppercase tracking-wider text-[#D9232E]" data-i18n="artikel.baca_juga">Baca Juga</p>
+          <a href={`/berita/${bacaJuga.id.replace(/\.md$/, '')}/`} data-terjemah-judul={bacaJuga.id.replace(/\.md$/, '')} class="mt-1 block text-lg font-bold leading-snug hover:text-[#D9232E] hover:underline">
             {bacaJuga.data.title}
           </a>
         </aside>
@@ -171,7 +176,7 @@ const jsonLd = [
 
       <div class="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-bold">Tag:</span>
+          <span class="text-sm font-bold" data-i18n="artikel.tag">Tag:</span>
           {tags.map((tag) => (
             <a
               href={`/tag/${slugify(tag)}/`}
@@ -200,7 +205,7 @@ const jsonLd = [
 
     {related.length > 0 && (
       <section class="mx-auto mt-10 max-w-[1200px]" aria-label="Berita terkait">
-        <h2 class="mb-4 border-b-2 border-[#0A2540] pb-2 text-xl font-black uppercase dark:border-white">Berita Terkait</h2>
+        <h2 class="mb-4 border-b-2 border-[#0A2540] pb-2 text-xl font-black uppercase dark:border-white" data-i18n="artikel.berita_terkait">Berita Terkait</h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((rel) => (
             <NewsCard entry={rel} size="medium" />
@@ -238,17 +243,30 @@ const jsonLd = [
       try {
         var slug = (location.pathname.split('/').filter(Boolean).pop() || '');
         if (!slug) return;
+        // Terjemahan antarmuka (Des 2026): __zonaT/__zonaLocale dari
+        // <head> BaseLayout; bila belum ada, pakai teks Indonesia.
+        function T(k, v) { return window.__zonaT ? window.__zonaT(k, v) : k; }
+        function locale() { return window.__zonaLocale ? window.__zonaLocale() : 'id-ID'; }
         fetch('/redaksi/api/tayangan?slug=' + encodeURIComponent(slug)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
           var el = document.querySelector('[data-jumlah-baca]');
           if (!el) return;
           // Bila fetch gagal (bukan sekadar 0 tayangan), tampilkan "—"
           // supaya pembaca tetap melihat tempatnya (K26).
-          if (!d || !d.ok) { el.textContent = '| — dibaca'; el.classList.remove('hidden'); return; }
+          if (!d || !d.ok) { el.textContent = T('artikel.dibaca_kosong'); el.classList.remove('hidden'); return; }
           if (!d.total) return;
-          el.textContent = '| ' + Number(d.total).toLocaleString('id-ID') + ' dibaca'; el.classList.remove('hidden');
+          el.setAttribute('data-jumlah-baca-angka', String(d.total));
+          el.textContent = T('artikel.dibaca', { n: Number(d.total).toLocaleString(locale()) }); el.classList.remove('hidden');
         }).catch(function () {
           var el = document.querySelector('[data-jumlah-baca]');
-          if (el) { el.textContent = '| — dibaca'; el.classList.remove('hidden'); }
+          if (el) { el.textContent = T('artikel.dibaca_kosong'); el.classList.remove('hidden'); }
+        });
+        // Bahasa diganti: jumlah dibaca ikut bahasa baru (angka mentah
+        // tersimpan di atribut supaya format ribuan ikut lokal baru).
+        document.addEventListener('zona-bahasa', function () {
+          var el = document.querySelector('[data-jumlah-baca]');
+          if (!el || el.classList.contains('hidden')) return;
+          var angka = el.getAttribute('data-jumlah-baca-angka');
+          if (angka) el.textContent = T('artikel.dibaca', { n: Number(angka).toLocaleString(locale()) });
         });
         // Kunci dedup memakai tanggal WIB (bukan UTC): pembaca pukul 06.00
         // dan 08.00 WIB di hari yang sama harus dihitung sekali.

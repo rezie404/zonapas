@@ -8,11 +8,11 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
 
 <header class="sticky top-0 z-50 border-b-2 border-[#0A2540] bg-[#FFCC00]">
   <div class="mx-auto max-w-[1200px] px-4">
-    <div class="flex h-16 items-center justify-between gap-3">
+    <div class="flex h-16 items-center justify-between gap-3 lg:h-[72px]">
       <a href="/" class="flex items-center gap-2.5" aria-label="ZonaPas — Beranda">
         <span class="leading-none">
           <img src="/images/logo-zonapas-nama-v2.png" alt="Logo ZonaPas" width="720" height="153" class="h-11 w-auto shrink-0 rounded-lg bg-white px-2 py-0.5" />
-          <span class="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A2540] sm:block">Melihat Pemasyarakatan Lebih Dekat</span>
+          <span class="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A2540] sm:block" data-i18n="umum.tagline">Melihat Pemasyarakatan Lebih Dekat</span>
         </span>
       </a>
 
@@ -20,16 +20,17 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         <a
           href="/cari/"
           class="flex h-10 items-center gap-2 rounded-full border border-[#0A2540]/30 bg-white/70 px-3 text-sm font-semibold text-[#0A2540] hover:bg-white"
-          aria-label="Cari berita"
+          data-i18n-attr="aria-label:header.cari_label"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>
-          <span class="hidden md:inline">Cari berita…</span>
+          <span class="hidden md:inline" data-i18n="header.cari_berita">Cari berita…</span>
         </a>
         {!isMasukPage && (
           <div class="relative" data-menu-profil-wadah>
             <a
               href="/masuk/"
               data-header-masuk
+              data-i18n="header.masuk"
               class="flex h-10 items-center rounded-full bg-[#0A2540] px-4 text-sm font-bold text-white hover:bg-[#14365c]"
             >
               Masuk
@@ -62,7 +63,7 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
               aria-label="Pemberitahuan"
             >
               <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
-                <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Pemberitahuan</p>
+                <p class="text-sm font-bold text-slate-800 dark:text-slate-100" data-i18n="header.pemberitahuan">Pemberitahuan</p>
                 <span data-panel-notif-jumlah class="rounded-full bg-[#D9232E] px-2 py-0.5 text-[11px] font-bold text-white">0</span>
               </div>
               <div data-panel-notif-daftar class="max-h-[60vh] overflow-y-auto"></div>
@@ -77,10 +78,10 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
                 <p data-menu-nama class="truncate text-sm font-bold text-slate-800 dark:text-slate-100"></p>
                 <p data-menu-email class="truncate text-xs text-slate-500 dark:text-slate-400"></p>
               </div>
-              <a data-menu-kelola href="/portal/" class="block px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">Portal Redaksi</a>
-              <a data-menu-ajukan href="/ajukan-penulis/" class="block px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">Ajukan Jadi Penulis</a>
-              <button type="button" data-menu-keluar class="block w-full px-4 py-2 text-left text-sm font-bold text-[#D9232E] hover:bg-slate-100 dark:hover:bg-slate-800" role="menuitem">Keluar</button>
-              <button type="button" data-menu-keluar-semua class="block w-full px-4 py-2 text-left text-sm font-bold text-[#D9232E] hover:bg-slate-100 dark:hover:bg-slate-800" role="menuitem">Keluar dari semua perangkat</button>
+              <a data-menu-kelola href="/portal/" data-i18n="header.portal_redaksi" class="block px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">Portal Redaksi</a>
+              <a data-menu-ajukan href="/ajukan-penulis/" data-i18n="header.ajukan_penulis" class="block px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">Ajukan Jadi Penulis</a>
+              <button type="button" data-menu-keluar data-i18n="header.keluar" class="block w-full px-4 py-2 text-left text-sm font-bold text-[#D9232E] hover:bg-slate-100 dark:hover:bg-slate-800" role="menuitem">Keluar</button>
+              <button type="button" data-menu-keluar-semua data-i18n="header.keluar_semua" class="block w-full px-4 py-2 text-left text-sm font-bold text-[#D9232E] hover:bg-slate-100 dark:hover:bg-slate-800" role="menuitem">Keluar dari semua perangkat</button>
             </div>
           </div>
         )}
@@ -88,7 +89,7 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
           type="button"
           data-theme-toggle
           class="flex h-10 w-10 items-center justify-center rounded-full border border-[#0A2540]/30 bg-white/70 text-[#0A2540] hover:bg-white"
-          aria-label="Ganti mode gelap atau terang"
+          data-i18n-attr="aria-label:header.ganti_mode"
         >
           <span class="theme-icon-moon">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
@@ -97,26 +98,39 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.36 6.36l-.71-.71M6.34 6.34l-.71-.71m12.02 0l-.71.71M6.34 17.66l-.71.71M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
           </span>
         </button>
-        <!-- Pemilih font (Nov 2026): Roboto, Lora, Quicksand, Open Sans,
-             Bellota, Charm. Tersimpan di localStorage, berlaku di semua
-             halaman. Hanya tampil di layar besar; di HP ada di menu. -->
-        <label class="hidden items-center gap-2 text-sm font-bold text-[#0A2540] lg:flex">
-          <span class="font-bold">Font</span>
-          <select data-font-select aria-label="Ganti font" class="h-10 rounded-full border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
-            <option value="">Default</option>
-            <option value="roboto" style="font-family:'Roboto',sans-serif">Roboto</option>
-            <option value="lora" style="font-family:'Lora',serif">Lora</option>
-            <option value="quicksand" style="font-family:'Quicksand',sans-serif">Quicksand</option>
-            <option value="open-sans" style="font-family:'Open Sans',sans-serif">Open Sans</option>
-            <option value="bellota" style="font-family:'Bellota',sans-serif">Bellota</option>
-            <option value="charm" style="font-family:'Charm',sans-serif">Charm</option>
-          </select>
-        </label>
+        <!-- Pemilih font (Nov 2026) + pemilih bahasa (Des 2026, tepat di
+             bawah Font): Roboto, Lora, Quicksand, Open Sans, Bellota,
+             Charm; Bahasa Indonesia/English/中文. Keduanya tersimpan di
+             localStorage, berlaku di semua halaman. Hanya tampil di layar
+             besar; di HP ada di menu. Baris header ikut meninggi di lg
+             supaya dua baris select (h-8 + h-8) muat. -->
+        <div class="hidden flex-col justify-center gap-1 lg:flex">
+          <label class="flex items-center gap-2 text-sm font-bold text-[#0A2540]">
+            <span class="w-12 font-bold" data-i18n="header.font">Font</span>
+            <select data-font-select aria-label="Ganti font" class="h-8 rounded-full border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
+              <option value="">Default</option>
+              <option value="roboto" style="font-family:'Roboto',sans-serif">Roboto</option>
+              <option value="lora" style="font-family:'Lora',serif">Lora</option>
+              <option value="quicksand" style="font-family:'Quicksand',sans-serif">Quicksand</option>
+              <option value="open-sans" style="font-family:'Open Sans',sans-serif">Open Sans</option>
+              <option value="bellota" style="font-family:'Bellota',sans-serif">Bellota</option>
+              <option value="charm" style="font-family:'Charm',sans-serif">Charm</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2 text-sm font-bold text-[#0A2540]">
+            <span class="w-12 font-bold" data-i18n="header.bahasa">Bahasa</span>
+            <select data-bahasa-select aria-label="Ganti bahasa" class="h-8 rounded-full border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+              <option value="zh">中文</option>
+            </select>
+          </label>
+        </div>
         <button
           type="button"
           data-menu-toggle
           class="flex h-10 w-10 items-center justify-center rounded-full border border-[#0A2540]/30 bg-white/70 text-[#0A2540] hover:bg-white lg:hidden"
-          aria-label="Buka menu"
+          data-i18n-attr="aria-label:header.buka_menu"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
@@ -124,10 +138,11 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
     </div>
 
     <nav class="hidden items-center gap-1 overflow-x-auto pb-2 lg:flex" aria-label="Kategori berita">
-      <a href="/" class={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold ${currentPath === '/' ? 'bg-[#0A2540] text-white' : 'text-[#0A2540] hover:bg-white/60'}`}>Beranda</a>
+      <a href="/" data-i18n="nav.beranda" class={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold ${currentPath === '/' ? 'bg-[#0A2540] text-white' : 'text-[#0A2540] hover:bg-white/60'}`}>Beranda</a>
       {CATEGORIES.filter((cat) => cat.slug !== 'profil-upt' && cat.slug !== 'kegiatan-upt').map((cat) => (
         <a
           href={`/${cat.slug}/`}
+          data-i18n={`kategori.${cat.slug}`}
           class={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${currentPath.startsWith(`/${cat.slug}/`) ? 'bg-[#0A2540] text-white' : 'text-[#0A2540] hover:bg-white/60'}`}
         >
           {cat.name}
@@ -135,12 +150,14 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       ))}
       <a
         href="/upt/"
+        data-i18n="nav.berita_upt"
         class={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${currentPath.startsWith('/upt/') ? 'bg-[#0A2540] text-white' : 'text-[#0A2540] hover:bg-white/60'}`}
       >
         Berita UPT
       </a>
       <a
         href="/regulasi/"
+        data-i18n="nav.regulasi"
         class={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${currentPath.startsWith('/regulasi/') ? 'bg-[#0A2540] text-white' : 'text-[#0A2540] hover:bg-white/60'}`}
       >
         Regulasi Pemasyarakatan
@@ -156,26 +173,26 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
          berdiri sendiri di bawah daftar menjadi baris pertama kelompok
          Menu. Daftar kategori tidak diubah. -->
     <nav aria-label="Menu">
-      <p class="px-3 pb-1 pt-1 text-xs font-black uppercase tracking-[0.15em] text-[#0A2540]/70">Menu</p>
+      <p class="px-3 pb-1 pt-1 text-xs font-black uppercase tracking-[0.15em] text-[#0A2540]/70" data-i18n="header.menu">Menu</p>
       <div class="grid grid-cols-1 gap-1">
         {!isMasukPage && (
-          <a href="/masuk/" data-header-masuk class="rounded-lg bg-[#0A2540] px-3 py-2 text-sm font-bold text-white hover:bg-[#14365c]">Masuk</a>
+          <a href="/masuk/" data-header-masuk data-i18n="header.masuk" class="rounded-lg bg-[#0A2540] px-3 py-2 text-sm font-bold text-white hover:bg-[#14365c]">Masuk</a>
         )}
-        <a href="/" class={`rounded-lg px-3 py-2 text-sm font-bold text-[#0A2540] hover:bg-white/60 ${currentPath === '/' ? 'bg-white/60' : ''}`}>Beranda</a>
+        <a href="/" data-i18n="nav.beranda" class={`rounded-lg px-3 py-2 text-sm font-bold text-[#0A2540] hover:bg-white/60 ${currentPath === '/' ? 'bg-white/60' : ''}`}>Beranda</a>
         <a href="/video/" class={`rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60 ${currentPath.startsWith('/video/') ? 'bg-white/60' : ''}`}>ZonaPasTV</a>
-        <a href="/regulasi/" class={`rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60 ${currentPath.startsWith('/regulasi/') ? 'bg-white/60' : ''}`}>Regulasi Pemasyarakatan</a>
+        <a href="/regulasi/" data-i18n="nav.regulasi" class={`rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60 ${currentPath.startsWith('/regulasi/') ? 'bg-white/60' : ''}`}>Regulasi Pemasyarakatan</a>
       </div>
-      <p class="px-3 pb-1 pt-3 text-xs font-black uppercase tracking-[0.15em] text-[#0A2540]/70">Kategori</p>
+      <p class="px-3 pb-1 pt-3 text-xs font-black uppercase tracking-[0.15em] text-[#0A2540]/70" data-i18n="header.kategori_menu">Kategori</p>
       <div class="grid grid-cols-2 gap-1" aria-label="Kategori berita">
         {CATEGORIES.filter((cat) => cat.slug !== 'profil-upt' && cat.slug !== 'kegiatan-upt').map((cat) => (
-          <a href={`/${cat.slug}/`} class="rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60">{cat.name}</a>
+          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60">{cat.name}</a>
         ))}
-        <a href="/upt/" class="rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60">Berita UPT</a>
+        <a href="/upt/" data-i18n="nav.berita_upt" class="rounded-lg px-3 py-2 text-sm font-semibold text-[#0A2540] hover:bg-white/60">Berita UPT</a>
       </div>
     </nav>
     <!-- Pemilih font (Nov 2026): sama seperti di header desktop. -->
     <div class="mt-3 flex items-center gap-2 border-t border-[#0A2540]/20 pt-3">
-      <label for="font-select-mobile" class="text-sm font-bold text-[#0A2540]">Font</label>
+      <label for="font-select-mobile" class="text-sm font-bold text-[#0A2540]" data-i18n="header.font">Font</label>
       <select id="font-select-mobile" data-font-select aria-label="Ganti font" class="h-10 flex-1 rounded-lg border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
         <option value="">Default (Plus Jakarta Sans)</option>
         <option value="roboto" style="font-family:'Roboto',sans-serif">Roboto</option>
@@ -184,6 +201,15 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         <option value="open-sans" style="font-family:'Open Sans',sans-serif">Open Sans</option>
         <option value="bellota" style="font-family:'Bellota',sans-serif">Bellota</option>
         <option value="charm" style="font-family:'Charm',sans-serif">Charm</option>
+      </select>
+    </div>
+    <!-- Pemilih bahasa (Des 2026): tepat di bawah pemilih Font, gaya sama. -->
+    <div class="mt-2 flex items-center gap-2">
+      <label for="bahasa-select-mobile" class="text-sm font-bold text-[#0A2540]" data-i18n="header.bahasa">Bahasa</label>
+      <select id="bahasa-select-mobile" data-bahasa-select aria-label="Ganti bahasa" class="h-10 flex-1 rounded-lg border border-[#0A2540]/30 bg-white px-2 text-sm font-semibold text-[#0A2540]">
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English</option>
+        <option value="zh">中文</option>
       </select>
     </div>
   </div>
@@ -227,6 +253,10 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       tautan.forEach(function (el) {
         el.textContent = namaDepan(user.name || user.email);
         el.setAttribute('href', tujuan);
+        // Tombol kini menampilkan NAMA pengguna, bukan label "Masuk" —
+        // cabut data-i18n supaya mesin bahasa tidak menimpanya kembali
+        // jadi "Masuk" saat bahasa diganti.
+        el.removeAttribute('data-i18n');
       });
     }
     // Keluar manual dari menu profil — langkahnya sama persis dengan tombol
@@ -506,8 +536,9 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
       // terpusat oleh items-center/justify-center saat lencana tampil.
       lencana.classList.toggle('hidden', n === 0);
       lencana.classList.toggle('flex', n > 0);
-      lencana.setAttribute('aria-label', n > 0 ? (n + ' pemberitahuan menunggu') : 'Tidak ada pemberitahuan');
-      lencana.setAttribute('title', n > 0 ? (n + ' pemberitahuan menunggu — ketuk untuk melihat') : 'Tidak ada pemberitahuan');
+      var T = window.__zonaT || function (k) { return k; };
+      lencana.setAttribute('aria-label', n > 0 ? T('header.notif_menunggu', { n: n }) : T('header.notif_kosong'));
+      lencana.setAttribute('title', n > 0 ? T('header.notif_menunggu_ketuk', { n: n }) : T('header.notif_kosong'));
     }
     function perbaruiLencanaAntrean(user) {
       var lencana = document.querySelector('[data-header-lencana]');
