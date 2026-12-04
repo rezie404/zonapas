@@ -385,7 +385,15 @@ const ld = jsonLd
           badan.__zonaSegmenIsi = segmen;
           return { slug: slug, segmen: segmen };
         }
-        async function mintaTerjemah(bahasaAktif, item) {
+        // Ralat 4 Des 2026 (2): hasil tiap batch langsung diterapkan
+        // begitu batch itu selesai — sebelumnya SEMUA batch (beranda:
+        // ~10 batch, ~40 detik saat cache dingin) harus selesai dulu
+        // baru judul pertama pun berubah, sehingga dalam 30 detik
+        // pertama beranda tampak tidak diterjemahkan sama sekali.
+        // onBatch dipanggil per batch yang berhasil; pemanggil
+        // memeriksa token supaya batch dari panggilan lama yang sudah
+        // kedaluwarsa tidak diterapkan.
+        async function mintaTerjemah(bahasaAktif, item, onBatch) {
           var hasil = {};
           for (var i = 0; i < item.length; i += TERJEMAH_MAKS) {
             var potong = item.slice(i, i + TERJEMAH_MAKS);
@@ -410,6 +418,7 @@ const ld = jsonLd
             }
             if (d && d.ok && d.hasil) {
               Object.keys(d.hasil).forEach(function (k) { hasil[k] = d.hasil[k]; });
+              if (onBatch) onBatch(d.hasil);
             }
           }
           return hasil;
@@ -429,6 +438,16 @@ const ld = jsonLd
           }
           var itemMap = {};
           var terapkan = {};
+          // Ralat 4 Des 2026 (2): ringkasan kartu berita HANYA
+          // diterjemahkan di halaman artikel (kartu "Baca juga") —
+          // di laman daftar (beranda, cari, arsip, kategori, tag, UPT)
+          // ringkasan tidak dikirim sama sekali. Teks ringkasan panjang
+          // (sampai ~2000 karakter) membuat satu batch 14-20 detik,
+          // sementara satu batch 15 judul hanya 2-3 detik; beranda
+          // punya 134 judul + 15 ringkasan, jadi ringkasan menambah
+          // ~17 detik tanpa manfaat sepadan. Judul tetap diterjemahkan
+          // di semua laman; ringkasan di laman daftar tetap Indonesia.
+          var adaArtikel = !!document.getElementById('article-body');
           function daftar(kunci, teks, fn) {
             if (!teks || !teks.trim()) return;
             var t = teks.trim();
@@ -447,11 +466,13 @@ const ld = jsonLd
             if (!slug) return;
             daftar('judul:' + slug, teksAsli(el), function (t) { el.textContent = t; });
           });
-          document.querySelectorAll('[data-terjemah-ringkas]').forEach(function (el) {
-            var slug = el.getAttribute('data-terjemah-ringkas') || '';
-            if (!slug) return;
-            daftar('ringkasan:' + slug, teksAsli(el), function (t) { el.textContent = t; });
-          });
+          if (adaArtikel) {
+            document.querySelectorAll('[data-terjemah-ringkas]').forEach(function (el) {
+              var slug = el.getAttribute('data-terjemah-ringkas') || '';
+              if (!slug) return;
+              daftar('ringkasan:' + slug, teksAsli(el), function (t) { el.textContent = t; });
+            });
+          }
           document.querySelectorAll('[data-terjemah-keterangan]').forEach(function (el) {
             var slug = el.getAttribute('data-terjemah-keterangan') || '';
             if (!slug) return;
@@ -468,12 +489,16 @@ const ld = jsonLd
             if (lencana) lencana.classList.add('hidden');
             return;
           }
-          var hasil = await mintaTerjemah(bahasaAktif, item);
-          if (token !== tokenTerjemah) return; // bahasa sudah diganti lagi
           var berhasil = 0;
-          Object.keys(hasil).forEach(function (k) {
-            (terapkan[k] || []).forEach(function (fn) { fn(hasil[k]); berhasil++; });
-          });
+          function terapkanBatch(hasilBatch) {
+            if (token !== tokenTerjemah) return; // bahasa sudah diganti lagi
+            Object.keys(hasilBatch).forEach(function (k) {
+              (terapkan[k] || []).forEach(function (fn) { fn(hasilBatch[k]); berhasil++; });
+            });
+            if (lencana && berhasil > 0) lencana.textContent = T('artikel.terjemahan_mesin');
+          }
+          await mintaTerjemah(bahasaAktif, item, terapkanBatch);
+          if (token !== tokenTerjemah) return; // bahasa sudah diganti lagi
           if (lencana) {
             if (berhasil > 0) lencana.textContent = T('artikel.terjemahan_mesin');
             else lencana.classList.add('hidden');
