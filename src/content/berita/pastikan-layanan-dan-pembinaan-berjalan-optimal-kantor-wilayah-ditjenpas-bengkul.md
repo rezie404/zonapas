@@ -13,6 +13,7 @@ breakingSince: "2026-12-04T09:46:03.645Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 709
 ---
 
 **Bengkulu** – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang terdiri dari Bagian Tata Usaha dan Umum, Bidang Pelayanan dan Pembinaan, serta Bidang Pembimbing Kemasyarakatan melakukan kunjungan ke Rumah Tahanan Negara (Rutan) Kelas IIB Manna pada Jumat (04/12/2026). Kunjungan ini dilaksanakan dalam rangka mematangkan rencana kegiatan Supervisi Terpadu sebagai upaya memastikan penyelenggaraan tugas dan fungsi pemasyarakatan berjalan sesuai ketentuan.
