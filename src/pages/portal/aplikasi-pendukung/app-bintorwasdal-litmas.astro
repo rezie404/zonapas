@@ -225,6 +225,64 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
         </div>
       </section>
 
+      <!-- Data Klien (buku register PAS-147, 04 Des 2026) -->
+      <section class="mt-8" aria-label="Data Klien" id="bagian-klien">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Data Klien</h2>
+          <InfoBubble label="Data Klien">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Data klien dari buku register PAS-147. Data milik akun masing-masing — Administrator melihat semua klien, akun yang ditunjuk hanya melihat kliennya sendiri. Ralat SE: rantai Asimilasi → CMB → PB → CB BUKAN tangga wajib — tahap berikut tertahan bila rekomendasi tahap sebelumnya belum ada (SE 5.e.3). Impor berkas .xlsx/.xls/.csv: periksa dulu pratinjau sebelum menekan "Konfirmasi &amp; Simpan".</p>
+          </InfoBubble>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <p class="text-sm font-bold">Impor dari berkas</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <input id="klien-file" type="file" accept=".xlsx,.xls,.csv" class="text-sm" />
+            <button id="btn-klien-template" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Unduh Template CSV</button>
+          </div>
+          <p id="klien-impor-status" class="mt-2 text-sm font-medium" role="status"></p>
+          <div id="klien-pratinjau" class="mt-3 hidden"></div>
+          <div id="klien-hasil-impor" class="mt-3 hidden"></div>
+          <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <label class="text-sm font-bold" for="klien-filter-status">Tampilkan</label>
+            <select id="klien-filter-status" class="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+              <option value="Aktif" selected>Aktif</option>
+              <option value="Semua">Semua</option>
+            </select>
+            <span id="klien-count" class="text-sm font-bold text-slate-600 dark:text-slate-400"></span>
+          </div>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full min-w-[900px] border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800">
+                  <th class="border px-2 py-2 text-left">No. Reg</th>
+                  <th class="border px-2 py-2 text-left">Nama</th>
+                  <th class="border px-2 py-2 text-left">Jenis</th>
+                  <th class="border px-2 py-2 text-left">Tahapan Saat Ini</th>
+                  <th class="border px-2 py-2 text-left">Tahap Berikutnya</th>
+                  <th class="border px-2 py-2 text-left">Batas Siapkan Litmas</th>
+                  <th class="border px-2 py-2 text-left">Status Pengingat</th>
+                  <th class="border px-2 py-2 text-left">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-klien"><tr><td colspan="8" class="border px-2 py-3 text-slate-500">Memuat…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pengingat (04 Des 2026) -->
+      <section class="mt-8" aria-label="Pengingat" id="bagian-pengingat">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Pengingat</h2>
+          <InfoBubble label="Pengingat">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pengingat dihitung server dari tanggal pecahan dikurangi tenggang SE PAS-1736: Terlambat bila batasnya sudah lewat, Perlu disiapkan bila ≤ 30 hari, Mendekati bila 31–90 hari. Pesan harian ke Administrator dikirim tiap pagi bila ada yang Terlambat atau Perlu disiapkan.</p>
+          </InfoBubble>
+        </div>
+        <div id="pengingat-daftar" class="space-y-4">
+          <p class="text-sm text-slate-500">Memuat…</p>
+        </div>
+      </section>
+
       <!-- Wawancara Litmas (Rekam Wawancara PK–Klien, 29 Nov 2026) -->
       <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Wawancara Litmas" id="bagian-wawancara">
         <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
@@ -539,8 +597,627 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       showStatus(konteks + ': ' + pesan, false);
     }
 
+    // ---------- Data Klien (buku register PAS-147, 04 Des 2026) ----------
+    // Impor .xlsx/.xls/.csv (SheetJS dimuat malas dari cdnjs, pola sama
+    // seperti pdf.js di regulasi/index.astro) + pratinjau sebelum simpan
+    // + tabel daftar + Pengingat dari server. Server penentu akhir:
+    // hasil impor yang ditampilkan sesudah konfirmasi berasal dari
+    // respons POST klien/impor, bukan dari pratinjau lokal.
+    let klienDaftar = [];
+    let klienPengingat = null;
+    let klienPengingatPeta = {};
+    let klienPengingatPetaNoReg = {};
+    let klienPratinjau = null;
+    let klienEditId = null;
+    let klienGenerasi = 0;
+    let klienGalatMuat = '';
+    let klienSheetJsMemuat = null; // janji muat SheetJS (sekali saja)
+
+    const KLIEN_TAHAPAN = ['Belum Ada', 'Asimilasi', 'CMK', 'CDK', 'Asimilasi Rumah Antara', 'CB', 'CMB', 'PB', 'Grasi', 'Perubahan Pidana', 'Program Pembimbingan', 'Bimbingan Lanjutan'];
+    const KLIEN_ALASAN_AKHIR = ['selesai masa bimbingan', 'melanggar hukum lagi', 'pindah alamat tanpa melapor', 'meninggal dunia', 'pindah bimbingan ke Bapas lain'];
+    const KLIEN_STATUS = ['Aktif', 'Selesai'];
+    const KLIEN_KOLOM = ['no_reg', 'nama_klien', 'nik', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'kewarganegaraan', 'pendidikan', 'pekerjaan', 'alamat', 'status_pernikahan', 'telp_klien', 'telp_penanggung_jawab', 'perkara_pasal', 'lama_pidana', 'tanggal_mulai_pidana', 'tanggal_setengah', 'tanggal_dua_pertiga', 'tahapan_saat_ini', 'nama_pk', 'bapas_asal', 'status', 'alasan_pengakhiran', 'tanggal_pengakhiran'];
+    const KLIEN_KOLOM_TANGGAL = ['tanggal_lahir', 'tanggal_mulai_pidana', 'tanggal_setengah', 'tanggal_dua_pertiga', 'tanggal_pengakhiran'];
+    const KLIEN_HEADER_KANONIK = ['No Reg', 'Nama Klien', 'NIK', 'Tempat Lahir', 'Tanggal Lahir', 'Jenis Kelamin', 'Agama', 'Kewarganegaraan', 'Pendidikan', 'Pekerjaan', 'Alamat', 'Status Pernikahan', 'Telp Klien', 'Telp Penanggung Jawab', 'Perkara Pasal', 'Lama Pidana', 'Tanggal Mulai Pidana', 'Tanggal 1/2', 'Tanggal 2/3', 'Tahapan Saat Ini', 'Nama PK', 'Bapas Asal', 'Status', 'Alasan Pengakhiran', 'Tanggal Pengakhiran'];
+    // Kunci = header yang sudah dinormalisasi (huruf kecil, tanpa
+    // karakter non-alfanumerik). "Tanggal 1/2" -> "tanggal12".
+    const KLIEN_ALIAS_HEADER = {
+      noreg: 'no_reg', noregister: 'no_reg', nomorregister: 'no_reg',
+      nama: 'nama_klien', namaklien: 'nama_klien',
+      nik: 'nik',
+      tempatlahir: 'tempat_lahir',
+      tanggallahir: 'tanggal_lahir', tgllahir: 'tanggal_lahir',
+      jeniskelamin: 'jenis_kelamin',
+      agama: 'agama',
+      kewarganegaraan: 'kewarganegaraan',
+      pendidikan: 'pendidikan', pendidikanterakhir: 'pendidikan',
+      pekerjaan: 'pekerjaan',
+      alamat: 'alamat',
+      statuspernikahan: 'status_pernikahan',
+      telpklien: 'telp_klien', notelpklien: 'telp_klien', nohpklien: 'telp_klien', nohp: 'telp_klien', telp: 'telp_klien', notelp: 'telp_klien',
+      telppenanggungjawab: 'telp_penanggung_jawab', notelppenanggungjawab: 'telp_penanggung_jawab',
+      perkara: 'perkara_pasal', pasal: 'perkara_pasal', perkarapasal: 'perkara_pasal',
+      lamapidana: 'lama_pidana',
+      tanggalmulaipidana: 'tanggal_mulai_pidana', tglmulaimenjalanipidana: 'tanggal_mulai_pidana', mulaimenjalanipidana: 'tanggal_mulai_pidana', tanggalmulai: 'tanggal_mulai_pidana', tglmulaipidana: 'tanggal_mulai_pidana',
+      tanggal12: 'tanggal_setengah', tgl12: 'tanggal_setengah', tanggal12masapidana: 'tanggal_setengah', tgl12masapidana: 'tanggal_setengah', tanggalsetengah: 'tanggal_setengah', tglsetengah: 'tanggal_setengah',
+      tanggal23: 'tanggal_dua_pertiga', tgl23: 'tanggal_dua_pertiga', tanggal23masapidana: 'tanggal_dua_pertiga', tgl23masapidana: 'tanggal_dua_pertiga', tanggalduapertiga: 'tanggal_dua_pertiga', tglduapertiga: 'tanggal_dua_pertiga',
+      tahapan: 'tahapan_saat_ini', tahapansaatini: 'tahapan_saat_ini', tahap: 'tahapan_saat_ini',
+      namapk: 'nama_pk', pk: 'nama_pk',
+      bapasasal: 'bapas_asal',
+      status: 'status',
+      alasanpengakhiran: 'alasan_pengakhiran', alasanberakhir: 'alasan_pengakhiran',
+      tanggalpengakhiran: 'tanggal_pengakhiran', tglpengakhiran: 'tanggal_pengakhiran',
+    };
+
+    function klienNormalisasiHeader(h) {
+      return String(h === null || h === undefined ? '' : h).toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+    }
+
+    // Parse tanggal klien -> ISO (YYYY-MM-DD) atau '' bila kosong/tidak
+    // bisa dibaca. Menerima: Date (SheetJS cellDates), serial Excel
+    // (hari sejak 1899-12-30), DD/MM/YYYY, YYYY-MM-DD.
+    function klienParseTanggal(nilai) {
+      if (nilai === null || nilai === undefined || nilai === '') return '';
+      if (nilai instanceof Date) {
+        if (isNaN(nilai.getTime())) return '';
+        // Getter lokal: SheetJS (cellDates) membuat Date waktu lokal,
+        // jadi getter UTC bisa memundurkan tanggal di WIB (UTC+7).
+        return nilai.getFullYear() + '-' + String(nilai.getMonth() + 1).padStart(2, '0') + '-' + String(nilai.getDate()).padStart(2, '0');
+      }
+      if (typeof nilai === 'number' && isFinite(nilai)) {
+        if (nilai > 20000 && nilai < 80000) {
+          const d = new Date(Math.round((nilai - 25569) * 86400 * 1000));
+          return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        }
+        return '';
+      }
+      const s = String(nilai).trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) {
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+        return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+      }
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+      if (m) {
+        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+        return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      }
+      // Angka murni dalam rentang serial Excel (mis. dari CSV).
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        if (n > 20000 && n < 80000) {
+          const d = new Date(Math.round((n - 25569) * 86400 * 1000));
+          return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        }
+      }
+      return '';
+    }
+
+    function klienCocokDaftar(nilai, daftar) {
+      const s = String(nilai || '').trim().toLowerCase();
+      if (!s) return '';
+      const ketemu = daftar.find((v) => v.toLowerCase() === s);
+      return ketemu || '';
+    }
+
+    // Normalisasi satu baris mentah (kunci = nama kolom klien).
+    // Mengembalikan { baris, alasan } — alasan berisi penolakan bila ada.
+    function klienNormalisasiBaris(mentah) {
+      const baris = {};
+      const alasan = [];
+      KLIEN_KOLOM.forEach((k) => { baris[k] = ''; });
+      Object.keys(mentah).forEach((k) => {
+        if (KLIEN_KOLOM.indexOf(k) === -1) return;
+        const v = mentah[k];
+        if (v === null || v === undefined) baris[k] = '';
+        else if (typeof v === 'number' && KLIEN_KOLOM_TANGGAL.indexOf(k) === -1) baris[k] = String(v);
+        else baris[k] = v;
+      });
+      KLIEN_KOLOM.forEach((k) => {
+        if (typeof baris[k] === 'string') baris[k] = baris[k].trim();
+      });
+      KLIEN_KOLOM_TANGGAL.forEach((k) => {
+        const mentahNilai = baris[k];
+        const parsed = klienParseTanggal(mentahNilai);
+        if (parsed === '' && mentahNilai !== '' && mentahNilai !== null && mentahNilai !== undefined && String(mentahNilai).trim() !== '') {
+          alasan.push('Tanggal tidak bisa dibaca pada kolom ' + k + ': "' + mentahNilai + '" (isi DD/MM/YYYY atau YYYY-MM-DD)');
+        }
+        baris[k] = parsed;
+      });
+      if (!baris.no_reg) alasan.push('No Reg kosong');
+      if (!baris.nama_klien) alasan.push('Nama Klien kosong');
+      // Baris contoh template tidak boleh ikut terimpor.
+      if (baris.nama_klien.indexOf('HAPUS BARIS INI') !== -1) alasan.push('Baris contoh template — hapus baris ini sebelum mengimpor');
+      const jenis = klienCocokDaftar(baris.jenis_klien, ['Dewasa', 'Anak']);
+      if (baris.jenis_klien && !jenis) alasan.push('Jenis Klien tidak dikenal: "' + baris.jenis_klien + '" (isi Dewasa atau Anak)');
+      baris.jenis_klien = jenis || '';
+      const tahap = klienCocokDaftar(baris.tahapan_saat_ini, KLIEN_TAHAPAN);
+      if (baris.tahapan_saat_ini && !tahap) alasan.push('Tahapan Saat Ini tidak dikenal: "' + baris.tahapan_saat_ini + '"');
+      baris.tahapan_saat_ini = tahap || 'Belum Ada';
+      const status = klienCocokDaftar(baris.status, KLIEN_STATUS);
+      if (baris.status && !status) alasan.push('Status tidak dikenal: "' + baris.status + '" (isi Aktif atau Selesai)');
+      baris.status = status || 'Aktif';
+      const als = klienCocokDaftar(baris.alasan_pengakhiran, KLIEN_ALASAN_AKHIR);
+      if (baris.alasan_pengakhiran && !als) alasan.push('Alasan Pengakhiran tidak dikenal: "' + baris.alasan_pengakhiran + '"');
+      baris.alasan_pengakhiran = als || '';
+      return { baris: baris, alasan: alasan };
+    }
+
+    // Petakan array-of-array (baris pertama = header) ke pratinjau.
+    function klienPetaDariBaris(aoa) {
+      const hasil = { valid: [], ditolak: [], peringatan: [], tanpaHeader: false };
+      const barisBersih = (aoa || []).filter((b) => Array.isArray(b) && b.some((c) => c !== null && c !== undefined && String(c).trim() !== ''));
+      if (!barisBersih.length) { hasil.tanpaHeader = true; return hasil; }
+      const petaKolom = {};
+      const sudah = [];
+      barisBersih[0].forEach((h, i) => {
+        const kunci = KLIEN_ALIAS_HEADER[klienNormalisasiHeader(h)];
+        if (kunci && sudah.indexOf(kunci) === -1) { petaKolom[i] = kunci; sudah.push(kunci); }
+      });
+      if (!sudah.length || sudah.indexOf('no_reg') === -1 || sudah.indexOf('nama_klien') === -1) { hasil.tanpaHeader = true; return hasil; }
+      const noRegAda = {};
+      klienDaftar.forEach((r) => { noRegAda[String(r.no_reg || '').trim().toLowerCase()] = true; });
+      const noRegDiFile = {};
+      for (let i = 1; i < barisBersih.length; i++) {
+        const sel = barisBersih[i];
+        const mentah = {};
+        Object.keys(petaKolom).forEach((idx) => {
+          const v = sel[Number(idx)];
+          mentah[petaKolom[idx]] = v === null || v === undefined ? '' : v;
+        });
+        const noBaris = i + 1;
+        const normal = klienNormalisasiBaris(mentah);
+        if (normal.alasan.length) {
+          hasil.ditolak.push({ noBaris: noBaris, nama: normal.baris.nama_klien || '', noReg: normal.baris.no_reg || '', alasan: normal.alasan });
+          continue;
+        }
+        const kunciReg = normal.baris.no_reg.toLowerCase();
+        const aksi = (noRegAda[kunciReg] || noRegDiFile[kunciReg]) ? 'diperbarui' : 'masuk';
+        noRegDiFile[kunciReg] = true;
+        hasil.valid.push({ baris: normal.baris, aksi: aksi, noBaris: noBaris });
+        if (!/^\d{4}\/[A-Za-z]{2}\/[IVXLCDM]+\/\d{4}$/.test(normal.baris.no_reg)) {
+          hasil.peringatan.push('Baris ' + noBaris + ' (' + normal.baris.no_reg + '): No Reg tidak cocok pola 0003/DW/IX/2027.');
+        }
+      }
+      return hasil;
+    }
+
+    // Parser CSV kecil: dukung pemisah ';' (Excel Indonesia) atau ',',
+    // sel berpetik, petik ganda di dalam sel, dan baris baru di dalam sel.
+    function klienParseCsv(teks) {
+      const barisPertama = (teks.split(/\r\n|\n|\r/)[0] || '');
+      const hitung = (s, c) => s.split(c).length - 1;
+      const pemisah = hitung(barisPertama, ';') >= hitung(barisPertama, ',') ? ';' : ',';
+      const baris = [];
+      let saat = '', dalamKutip = false, sel = [], i = 0;
+      while (i < teks.length) {
+        const ch = teks[i];
+        if (dalamKutip) {
+          if (ch === '"') {
+            if (teks[i + 1] === '"') { saat += '"'; i += 2; continue; }
+            dalamKutip = false; i++; continue;
+          }
+          saat += ch; i++; continue;
+        }
+        if (ch === '"') { dalamKutip = true; i++; continue; }
+        if (ch === pemisah) { sel.push(saat); saat = ''; i++; continue; }
+        if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && teks[i + 1] === '\n') i++;
+          sel.push(saat); saat = '';
+          baris.push(sel); sel = [];
+          i++; continue;
+        }
+        saat += ch; i++;
+      }
+      if (saat !== '' || sel.length) { sel.push(saat); baris.push(sel); }
+      return baris.filter((b) => b.some((c) => String(c).trim() !== ''));
+    }
+
+    function klienSetStatusImpor(pesan, ok) {
+      const el = $('klien-impor-status');
+      if (!el) return;
+      el.textContent = pesan || '';
+      el.className = 'mt-2 text-sm font-medium ' + (pesan ? (ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300') : '');
+    }
+
+    // SheetJS dimuat malas dari cdnjs saat pertama kali ada berkas
+    // .xlsx/.xls yang dipilih (pola inject <script> seperti pdf.js di
+    // regulasi/index.astro). Bila CDN gagal, impor dibatalkan dengan
+    // pesan galat yang jelas — CSV tetap bisa diimpor tanpa SheetJS.
+    function klienMuatSheetJs() {
+      if (window.XLSX) return Promise.resolve(true);
+      if (klienSheetJsMemuat) return klienSheetJsMemuat;
+      klienSheetJsMemuat = new Promise((selesai) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload = () => selesai(!!window.XLSX);
+        s.onerror = () => selesai(false);
+        document.head.appendChild(s);
+      });
+      return klienSheetJsMemuat;
+    }
+
+    async function klienPilihFile() {
+      const input = $('klien-file');
+      const f = input && input.files && input.files[0];
+      if (!f) return;
+      klienSetStatusImpor('', true);
+      const wadahHasil = $('klien-hasil-impor');
+      wadahHasil.classList.add('hidden');
+      wadahHasil.innerHTML = '';
+      try {
+        let aoa = [];
+        const namaBawah = (f.name || '').toLowerCase();
+        if (namaBawah.endsWith('.csv')) {
+          const teks = await f.text();
+          aoa = klienParseCsv(teks.replace(/^\uFEFF/, ''));
+        } else if (namaBawah.endsWith('.xlsx') || namaBawah.endsWith('.xls')) {
+          klienSetStatusImpor('Memuat pustaka pembaca Excel…', true);
+          const ok = await klienMuatSheetJs();
+          if (!ok) throw new Error('Pustaka pembaca Excel (SheetJS) gagal dimuat dari CDN — periksa koneksi internet, lalu coba lagi. Berkas CSV tetap bisa diimpor tanpa pustaka ini.');
+          const buf = await f.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array', cellDates: true });
+          const namaSheet = wb.SheetNames[0];
+          if (!namaSheet) throw new Error('Berkas Excel tidak berisi sheet.');
+          aoa = window.XLSX.utils.sheet_to_json(wb.Sheets[namaSheet], { header: 1, defval: '', raw: true });
+        } else {
+          throw new Error('Format berkas tidak didukung — pilih .xlsx, .xls, atau .csv.');
+        }
+        const hasil = klienPetaDariBaris(aoa);
+        if (hasil.tanpaHeader) throw new Error('Berkas kosong atau kolom No Reg / Nama Klien tidak dikenali — periksa header berkas (unduh Template CSV untuk contoh header).');
+        klienPratinjau = hasil;
+        klienRenderPratinjau();
+        klienSetStatusImpor('Pratinjau siap — periksa di bawah, lalu tekan "Konfirmasi & Simpan".', true);
+      } catch (err) {
+        klienPratinjau = null;
+        klienRenderPratinjau();
+        klienSetStatusImpor('Gagal membaca berkas: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function klienRenderPratinjau() {
+      const wadah = $('klien-pratinjau');
+      const p = klienPratinjau;
+      if (!p) { wadah.classList.add('hidden'); wadah.innerHTML = ''; return; }
+      const baru = p.valid.filter((v) => v.aksi === 'masuk').length;
+      const ubah = p.valid.filter((v) => v.aksi === 'diperbarui').length;
+      let h = '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">';
+      h += '<p class="text-sm font-bold">Pratinjau impor — periksa dulu sebelum menyimpan</p>';
+      h += '<p class="mt-1 text-sm">' + p.valid.length + ' baris siap disimpan (' + baru + ' baru, ' + ubah + ' diperbarui) · ' + p.ditolak.length + ' baris ditolak.</p>';
+      if (p.ditolak.length) {
+        h += '<p class="mt-2 text-sm font-bold text-red-700 dark:text-red-300">Baris ditolak (tidak akan tersimpan):</p><ul class="mt-1 list-disc pl-5 text-sm">';
+        p.ditolak.forEach((d) => { h += '<li>Baris ' + d.noBaris + ' (' + esc(d.nama || d.noReg || '-') + '): ' + esc(d.alasan.join('; ')) + '</li>'; });
+        h += '</ul>';
+      }
+      if (p.peringatan.length) {
+        h += '<p class="mt-2 text-sm font-bold text-amber-700 dark:text-amber-300">Peringatan (tetap bisa disimpan):</p><ul class="mt-1 list-disc pl-5 text-sm">';
+        p.peringatan.forEach((w) => { h += '<li>' + esc(w) + '</li>'; });
+        h += '</ul>';
+      }
+      h += '<div class="mt-3 flex flex-wrap gap-2">';
+      h += '<button type="button" data-klien-konfirmasi class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]"' + (p.valid.length ? '' : ' disabled') + '>Konfirmasi &amp; Simpan (' + p.valid.length + ' baris)</button>';
+      h += '<button type="button" data-klien-batal-impor class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Batalkan</button>';
+      h += '</div></div>';
+      wadah.innerHTML = h;
+      wadah.classList.remove('hidden');
+    }
+
+    function klienRenderHasilImpor(res) {
+      const wadah = $('klien-hasil-impor');
+      const hasil = (res && res.hasil) || [];
+      let h = '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">';
+      h += '<p class="text-sm font-bold">Hasil impor (server): ' + (res.masuk || 0) + ' masuk · ' + (res.diperbarui || 0) + ' diperbarui · ' + (res.ditolak || 0) + ' ditolak</p>';
+      if (hasil.length) {
+        h += '<ul class="mt-2 space-y-1 text-sm">';
+        hasil.forEach((r) => {
+          const label = r.status === 'masuk' ? 'Masuk' : r.status === 'diperbarui' ? 'Diperbarui' : 'Ditolak';
+          h += '<li><strong>' + esc(r.no_reg || '–') + '</strong> — ' + esc(r.nama_klien || '') + ': ' + esc(label) + (r.alasan ? ' — ' + esc(r.alasan) : '') + (r.peringatan ? ' <span class="text-amber-700 dark:text-amber-300">(' + esc(r.peringatan) + ')</span>' : '') + '</li>';
+        });
+        h += '</ul>';
+      }
+      h += '</div>';
+      wadah.innerHTML = h;
+      wadah.classList.remove('hidden');
+    }
+
+    async function klienKonfirmasiImpor() {
+      if (!klienPratinjau || !klienPratinjau.valid.length) return;
+      const btn = document.querySelector('[data-klien-konfirmasi]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan…'; }
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/klien/impor', { baris: klienPratinjau.valid.map((v) => v.baris) });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mengimpor data klien.');
+        klienPratinjau = null;
+        klienRenderPratinjau();
+        klienRenderHasilImpor(res);
+        showStatus('Impor klien selesai: ' + (res.masuk || 0) + ' masuk, ' + (res.diperbarui || 0) + ' diperbarui, ' + (res.ditolak || 0) + ' ditolak.', (res.ditolak || 0) === 0);
+        await muatKlien();
+      } catch (err) {
+        klienSetStatusImpor('Gagal mengimpor: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+        klienRenderPratinjau();
+      }
+    }
+
+    function klienUnduhTemplate() {
+      const contoh = {
+        no_reg: '0001/DW/I/2026', nama_klien: 'CONTOH — HAPUS BARIS INI', nik: '', tempat_lahir: 'Bengkulu', tanggal_lahir: '01/01/1990', jenis_kelamin: 'Laki-laki', agama: 'Islam', kewarganegaraan: 'Indonesia', pendidikan: 'SMA', pekerjaan: 'Wiraswasta', alamat: 'Jl. Contoh No. 1, Bengkulu', status_pernikahan: 'Belum Menikah', telp_klien: '081200000001', telp_penanggung_jawab: '081200000002', perkara_pasal: 'Pasal 362 KUHP', lama_pidana: '2 tahun', tanggal_mulai_pidana: '01/02/2026', tanggal_setengah: '01/02/2027', tanggal_dua_pertiga: '01/06/2027', tahapan_saat_ini: 'Belum Ada', nama_pk: 'PK Contoh', bapas_asal: 'Bapas Kelas I Bengkulu', status: 'Aktif', alasan_pengakhiran: '', tanggal_pengakhiran: '',
+      };
+      const baris = [KLIEN_HEADER_KANONIK.map(csvEscape).join(';')];
+      baris.push(KLIEN_HEADER_KANONIK.map((h) => {
+        const kunci = KLIEN_ALIAS_HEADER[klienNormalisasiHeader(h)];
+        return csvEscape(contoh[kunci] || '');
+      }).join(';'));
+      const blob = new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Template_Data_Klien.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showStatus('Template CSV diunduh — hapus baris contoh sebelum mengimpor.', true);
+    }
+
+    async function muatKlien() {
+      const gen = ++klienGenerasi;
+      try {
+        const hasil = await Promise.all([
+          workerGet('/redaksi/api/bintorwasdal/klien/daftar'),
+          workerGet('/redaksi/api/bintorwasdal/klien/pengingat'),
+        ]);
+        if (gen !== klienGenerasi) return;
+        const daftarRes = hasil[0];
+        const ingatRes = hasil[1];
+        if (!daftarRes || !daftarRes.ok) throw new Error((daftarRes && daftarRes.error) || 'Gagal memuat daftar klien.');
+        klienDaftar = daftarRes.daftar || [];
+        klienGalatMuat = '';
+        klienPengingatPeta = {};
+        klienPengingatPetaNoReg = {};
+        if (ingatRes && ingatRes.ok) {
+          klienPengingat = ingatRes;
+          const kelompok = ingatRes.kelompok || {};
+          const catat = (it) => {
+            if (!it) return;
+            if (it.klien_id) klienPengingatPeta[it.klien_id] = it;
+            if (it.no_reg) klienPengingatPetaNoReg[String(it.no_reg).trim().toLowerCase()] = it;
+          };
+          ['terlambat', 'perlu_disiapkan', 'mendekati'].forEach((k) => { (kelompok[k] || []).forEach(catat); });
+          (ingatRes.tanpa_tanggal || []).forEach(catat);
+        } else {
+          klienPengingat = null;
+        }
+        renderTabelKlien();
+        renderPengingat();
+      } catch (err) {
+        if (gen !== klienGenerasi) return;
+        klienDaftar = [];
+        klienPengingat = null;
+        klienPengingatPeta = {};
+        klienPengingatPetaNoReg = {};
+        klienGalatMuat = (err && err.message) || 'galat tidak dikenal';
+        renderTabelKlien();
+        renderPengingat();
+        const wadah = $('pengingat-daftar');
+        if (wadah) wadah.innerHTML = '<p class="text-sm text-red-700 dark:text-red-300">Gagal memuat data klien: ' + esc(klienGalatMuat) + '</p>';
+      }
+    }
+
+    function klienItemPengingat(rec) {
+      if (!rec) return null;
+      return klienPengingatPeta[rec.id] || klienPengingatPetaNoReg[String(rec.no_reg || '').trim().toLowerCase()] || null;
+    }
+
+    function klienLabelKelompok(k) {
+      return k === 'terlambat' ? 'Terlambat' : k === 'perlu_disiapkan' ? 'Perlu disiapkan' : k === 'mendekati' ? 'Mendekati' : '';
+    }
+
+    function klienTeksSisaHari(n) {
+      if (n === null || n === undefined) return '';
+      if (n < 0) return 'lewat ' + Math.abs(n) + ' hari';
+      if (n === 0) return 'batas hari ini';
+      return 'sisa ' + n + ' hari';
+    }
+
+    // Sel "Status Pengingat" di tabel klien: lencana kelompok + sisa
+    // hari, plus catatan tertahan / selisih / tanggal pecahan belum
+    // lengkap bila ada pada item pengingat server.
+    function klienSelStatusPengingat(rec, item) {
+      if (!item) return '<span class="text-slate-500">—</span>';
+      let h = '';
+      if (item.selisih) {
+        h += '<span class="block text-xs font-bold text-amber-700 dark:text-amber-300">Selisih data</span>';
+        h += '<span class="block text-xs">Dinyatakan: ' + esc(item.tahapan_dinyatakan || '–') + ' · Menurut data Litmas: ' + esc(item.tahap_target_hitung || '–') + ' belum selesai</span>';
+      }
+      if (item.tertahan) {
+        h += '<span class="block text-xs font-bold text-amber-700 dark:text-amber-300">Tertahan</span>';
+        h += '<span class="block text-xs">Menunggu rekomendasi ' + esc(item.ditahan_oleh || 'tahap sebelumnya') + '</span>';
+      }
+      if (!item.tanggal_pecahan_lengkap) {
+        h += '<span class="block text-xs text-slate-500 dark:text-slate-400">Tanggal pecahan belum lengkap</span>';
+      }
+      if (item.kelompok) {
+        const cls = item.kelompok === 'terlambat' ? 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200' : item.kelompok === 'perlu_disiapkan' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200';
+        h += '<span class="inline-block rounded-full px-2 py-0.5 text-xs font-bold ' + cls + '">' + esc(klienLabelKelompok(item.kelompok)) + '</span>';
+        if (item.sisa_hari !== null && item.sisa_hari !== undefined) h += '<span class="block text-xs text-slate-500 dark:text-slate-400">' + esc(klienTeksSisaHari(item.sisa_hari)) + '</span>';
+      }
+      return h || '<span class="text-slate-500">—</span>';
+    }
+
+    function klienFormEdit(rec) {
+      const opsiTahap = KLIEN_TAHAPAN.map((t) => '<option value="' + esc(t) + '"' + (rec.tahapan_saat_ini === t ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+      const opsiStatus = KLIEN_STATUS.map((s) => '<option value="' + esc(s) + '"' + (rec.status === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('');
+      const opsiAlasan = '<option value="">— Pilih alasan —</option>' + KLIEN_ALASAN_AKHIR.map((a) => '<option value="' + esc(a) + '"' + (rec.alasan_pengakhiran === a ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
+      const selesai = rec.status === 'Selesai';
+      let h = '<div class="grid gap-2 sm:grid-cols-2">';
+      h += '<label><span class="block text-xs font-bold">Tahapan Saat Ini</span><select data-klien-tahapan class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' + opsiTahap + '</select></label>';
+      h += '<label><span class="block text-xs font-bold">Status</span><select data-klien-status class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' + opsiStatus + '</select></label>';
+      h += '<label class="' + (selesai ? '' : 'hidden') + '"><span class="block text-xs font-bold">Alasan Pengakhiran</span><select data-klien-alasan class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' + opsiAlasan + '</select></label>';
+      h += '<label class="' + (selesai ? '' : 'hidden') + '"><span class="block text-xs font-bold">Tanggal Pengakhiran</span><input data-klien-tgl-akhir type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" value="' + esc(tanggalIsoKeDmy(rec.tanggal_pengakhiran || '')) + '" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>';
+      h += '</div>';
+      return h;
+    }
+
+    function renderTabelKlien() {
+      const tbody = $('tabel-klien');
+      if (!tbody) return;
+      const filter = ($('klien-filter-status') && $('klien-filter-status').value) || 'Aktif';
+      const daftar = klienDaftar.filter((r) => filter === 'Semua' || r.status === 'Aktif');
+      $('klien-count').textContent = daftar.length + ' dari ' + klienDaftar.length + ' klien';
+      if (klienGalatMuat && !klienDaftar.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="border px-2 py-3 text-red-700 dark:text-red-300">Gagal memuat data klien: ' + esc(klienGalatMuat) + '</td></tr>';
+        return;
+      }
+      if (!daftar.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="border px-2 py-3 text-slate-500">' + (klienDaftar.length ? 'Tidak ada klien Aktif. Ubah saringan ke "Semua" untuk melihat klien Selesai.' : 'Belum ada data klien. Impor berkas .xlsx/.xls/.csv di atas.') + '</td></tr>';
+        return;
+      }
+      let h = '';
+      daftar.forEach((rec) => {
+        const item = klienItemPengingat(rec);
+        const sedangEdit = klienEditId === rec.id;
+        h += '<tr class="align-top">';
+        h += '<td class="border px-2 py-2 font-bold">' + esc(rec.no_reg || '–') + lencanaContoh(rec) + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.nama_klien || '–') + '</td>';
+        h += '<td class="border px-2 py-2">' + esc(rec.jenis_klien || '–') + '</td>';
+        if (sedangEdit) {
+          h += '<td class="border px-2 py-2" colspan="4">' + klienFormEdit(rec) + '</td>';
+          h += '<td class="border px-2 py-2 whitespace-nowrap"><button type="button" data-klien-simpan="' + esc(rec.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Simpan</button> <button type="button" data-klien-batal class="rounded border border-slate-300 px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Batal</button></td>';
+        } else {
+          h += '<td class="border px-2 py-2">' + esc(rec.tahapan_saat_ini || '–') + '</td>';
+          h += '<td class="border px-2 py-2">' + esc(item && item.tahap_target ? item.tahap_target : '—') + '</td>';
+          h += '<td class="border px-2 py-2">' + esc(item && item.batas ? tanggalIsoKeDmy(item.batas) : '—') + '</td>';
+          h += '<td class="border px-2 py-2">' + klienSelStatusPengingat(rec, item) + '</td>';
+          h += '<td class="border px-2 py-2 whitespace-nowrap"><button type="button" data-klien-ubah="' + esc(rec.id) + '" class="rounded bg-[#0A2540] px-2 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Ubah</button> <button type="button" data-klien-hapus="' + esc(rec.id) + '" data-klien-nama="' + esc(rec.nama_klien || rec.no_reg || '') + '" class="rounded bg-red-600 px-2 py-1 text-xs font-bold text-white hover:bg-red-700">Hapus</button></td>';
+        }
+        h += '</tr>';
+      });
+      tbody.innerHTML = h;
+      // Format ketik DD/MM/YYYY untuk tanggal pengakhiran di baris edit,
+      // dan tampil/sembunyikan alasan + tanggal saat status berubah.
+      const tglAkhir = document.querySelector('[data-klien-tgl-akhir]');
+      if (tglAkhir) tglAkhir.addEventListener('input', () => tanggalFormatKetikDmy(tglAkhir));
+      const selStatus = document.querySelector('[data-klien-status]');
+      if (selStatus) selStatus.addEventListener('change', () => {
+        const tampil = selStatus.value === 'Selesai';
+        const alasan = document.querySelector('[data-klien-alasan]');
+        const tgl = document.querySelector('[data-klien-tgl-akhir]');
+        if (alasan && alasan.closest('label')) alasan.closest('label').classList.toggle('hidden', !tampil);
+        if (tgl && tgl.closest('label')) tgl.closest('label').classList.toggle('hidden', !tampil);
+      });
+    }
+
+    async function klienSimpanUbah(id) {
+      const rec = klienDaftar.find((r) => r.id === id);
+      if (!rec) return;
+      const selTahap = document.querySelector('[data-klien-tahapan]');
+      const selStatus = document.querySelector('[data-klien-status]');
+      const selAlasan = document.querySelector('[data-klien-alasan]');
+      const inpTgl = document.querySelector('[data-klien-tgl-akhir]');
+      const patch = {};
+      const tahap = selTahap ? selTahap.value : '';
+      if (tahap !== (rec.tahapan_saat_ini || '')) patch.tahapan_saat_ini = tahap;
+      const status = selStatus ? selStatus.value : '';
+      if (status !== (rec.status || '')) patch.status = status;
+      if (status === 'Selesai') {
+        const alasan = selAlasan ? selAlasan.value : '';
+        if (alasan !== (rec.alasan_pengakhiran || '')) patch.alasan_pengakhiran = alasan;
+        const tglTxt = ((inpTgl && inpTgl.value) || '').trim();
+        const tglIso = tanggalDmyKeIso(tglTxt);
+        if (tglTxt && !tglIso) { showStatus('Tanggal Pengakhiran tidak valid — isi DD/MM/YYYY.', false); return; }
+        if ((tglIso || '') !== (rec.tanggal_pengakhiran || '')) patch.tanggal_pengakhiran = tglIso || '';
+      }
+      if (!Object.keys(patch).length) {
+        klienEditId = null;
+        renderTabelKlien();
+        showStatus('Tidak ada perubahan.', true);
+        return;
+      }
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/klien/simpan', { id: id, patch: patch });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menyimpan perubahan klien.');
+        klienEditId = null;
+        showStatus('Data klien ' + (rec.no_reg || '') + ' tersimpan.', true);
+        await muatKlien();
+      } catch (err) {
+        bintorGalat(err, 'Gagal menyimpan perubahan klien');
+      }
+    }
+
+    async function klienHapus(id, nama) {
+      if (!id) return;
+      if (!window.confirm('Hapus klien ' + (nama || id) + ' dari Data Klien? Tindakan ini tidak bisa dibatalkan.')) return;
+      try {
+        const res = await workerPost('/redaksi/api/bintorwasdal/klien/hapus', { id: id });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal menghapus klien.');
+        if (klienEditId === id) klienEditId = null;
+        showStatus('Klien dihapus.', true);
+        await muatKlien();
+      } catch (err) {
+        bintorGalat(err, 'Gagal menghapus klien');
+      }
+    }
+
+    function klienButirPengingat(item) {
+      let h = '<li class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">';
+      h += '<p class="text-sm font-bold">' + esc(item.nama_klien || '–') + ' <span class="font-normal text-slate-500 dark:text-slate-400">(' + esc(item.no_reg || '–') + ')</span></p>';
+      h += '<p class="mt-1 text-sm">Tahap target: <strong>' + esc(item.tahap_target || '–') + '</strong> · Batas: <strong>' + esc(item.batas ? tanggalIsoKeDmy(item.batas) : '–') + '</strong>' + (item.sisa_hari !== null && item.sisa_hari !== undefined ? ' · ' + esc(klienTeksSisaHari(item.sisa_hari)) : '') + '</p>';
+      if (item.tertahan) h += '<p class="mt-1 text-sm font-bold text-amber-700 dark:text-amber-300">Tertahan — menunggu rekomendasi ' + esc(item.ditahan_oleh || 'tahap sebelumnya') + '</p>';
+      if (item.selisih) h += '<p class="mt-1 text-sm">Dinyatakan: ' + esc(item.tahapan_dinyatakan || '–') + ' — menurut data Litmas: ' + esc(item.tahap_target_hitung || '–') + ' belum selesai</p>';
+      h += '</li>';
+      return h;
+    }
+
+    function renderPengingat() {
+      const wadah = $('pengingat-daftar');
+      if (!wadah) return;
+      if (!klienPengingat) {
+        wadah.innerHTML = '<p class="text-sm text-slate-500">Pengingat belum bisa dimuat.</p>';
+        return;
+      }
+      const kelompok = klienPengingat.kelompok || {};
+      const ringkasan = klienPengingat.ringkasan || {};
+      const defs = [
+        { kunci: 'terlambat', judul: 'Terlambat', cls: 'text-red-700 dark:text-red-300' },
+        { kunci: 'perlu_disiapkan', judul: 'Perlu disiapkan (≤ 30 hari)', cls: 'text-amber-700 dark:text-amber-300' },
+        { kunci: 'mendekati', judul: 'Mendekati (31–90 hari)', cls: 'text-sky-700 dark:text-sky-300' },
+      ];
+      let h = '';
+      defs.forEach((d) => {
+        const items = kelompok[d.kunci] || [];
+        const jumlah = (ringkasan[d.kunci] !== undefined && ringkasan[d.kunci] !== null) ? ringkasan[d.kunci] : items.length;
+        h += '<div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">';
+        h += '<h3 class="text-base font-black uppercase tracking-tight"><span class="mr-2 inline-block h-4 w-2 rounded-sm bg-[#FACC15] align-[-1px]" aria-hidden="true"></span>' + esc(d.judul) + ' <span class="' + d.cls + '">(' + jumlah + ')</span></h3>';
+        if (!items.length) h += '<p class="mt-2 text-sm text-slate-500">Tidak ada.</p>';
+        else {
+          h += '<ul class="mt-2 space-y-2">';
+          items.forEach((it) => { h += klienButirPengingat(it); });
+          h += '</ul>';
+        }
+        h += '</div>';
+      });
+      const tanpa = klienPengingat.tanpa_tanggal || [];
+      if (tanpa.length) {
+        h += '<div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-900/20">';
+        h += '<h3 class="text-base font-black uppercase tracking-tight">Tanggal pecahan belum lengkap (' + tanpa.length + ')</h3>';
+        h += '<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Lengkapi Tanggal 1/2 / 2/3 atau Tanggal Mulai Pidana + Lama Pidana supaya pengingat bisa dihitung.</p>';
+        h += '<ul class="mt-2 list-disc pl-5 text-sm">';
+        tanpa.forEach((it) => { h += '<li>' + esc(it.nama_klien || '–') + ' (' + esc(it.no_reg || '–') + ')</li>'; });
+        h += '</ul></div>';
+      }
+      wadah.innerHTML = h;
+    }
+
     async function muatSemua() {
       const gen = ++litmasGenerasi;
+      // Data Klien + Pengingat dimuat bersamaan dengan daftar Litmas.
+      muatKlien();
       try {
         const res = await workerGet('/redaksi/api/bintorwasdal/litmas/daftar');
         if (gen !== litmasGenerasi) return;
@@ -1409,6 +2086,47 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
     });
     on('wawn-file', 'change', wawnPilihFile);
     on('wawn-btn-proses', 'click', wawnProses);
+
+    // --- Data Klien: listener ---
+    on('klien-file', 'change', klienPilihFile);
+    on('btn-klien-template', 'click', klienUnduhTemplate);
+    on('klien-filter-status', 'change', renderTabelKlien);
+
+    document.addEventListener('click', async (e) => {
+      const konfirmasi = e.target && e.target.closest ? e.target.closest('[data-klien-konfirmasi]') : null;
+      if (konfirmasi) {
+        await klienKonfirmasiImpor();
+        return;
+      }
+      const batalImpor = e.target && e.target.closest ? e.target.closest('[data-klien-batal-impor]') : null;
+      if (batalImpor) {
+        klienPratinjau = null;
+        klienRenderPratinjau();
+        klienSetStatusImpor('', true);
+        return;
+      }
+      const ubahKlien = e.target && e.target.closest ? e.target.closest('[data-klien-ubah]') : null;
+      if (ubahKlien) {
+        klienEditId = ubahKlien.getAttribute('data-klien-ubah');
+        renderTabelKlien();
+        return;
+      }
+      const batalKlien = e.target && e.target.closest ? e.target.closest('[data-klien-batal]') : null;
+      if (batalKlien) {
+        klienEditId = null;
+        renderTabelKlien();
+        return;
+      }
+      const simpanKlien = e.target && e.target.closest ? e.target.closest('[data-klien-simpan]') : null;
+      if (simpanKlien) {
+        await klienSimpanUbah(simpanKlien.getAttribute('data-klien-simpan'));
+        return;
+      }
+      const hapusKlien = e.target && e.target.closest ? e.target.closest('[data-klien-hapus]') : null;
+      if (hapusKlien) {
+        await klienHapus(hapusKlien.getAttribute('data-klien-hapus'), hapusKlien.getAttribute('data-klien-nama'));
+      }
+    });
 
     document.addEventListener('click', async (e) => {
       const wawnBtn = e.target && e.target.closest ? e.target.closest('[data-wawancara-litmas]') : null;
