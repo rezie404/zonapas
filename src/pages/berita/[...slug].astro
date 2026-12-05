@@ -104,9 +104,9 @@ const jsonLd = [
         {cat && (
           <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white" style={`background:${cat.color}`}>{cat.name}</a>
         )}
-        {uptInfo && (
-          <a href={`/upt/${uptInfo.slug}/`} class="rounded-full border border-[#0A2540] px-3 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-slate-400 dark:text-slate-200 dark:hover:bg-white dark:hover:text-[#0A2540]">
-            {uptInfo.name}
+        {upt && (
+          <a href={`/upt/${uptInfo ? uptInfo.slug : slugify(upt)}/`} class="rounded-full border border-[#0A2540] px-3 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-slate-400 dark:text-slate-200 dark:hover:bg-white dark:hover:text-[#0A2540]">
+            {uptInfo ? uptInfo.name : upt}
           </a>
         )}
         {source === 'jurnalpas' && (

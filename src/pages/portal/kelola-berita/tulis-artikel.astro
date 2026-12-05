@@ -139,7 +139,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <select id="f-upt" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
                 <option value="">— Tanpa UPT —</option>
                 {UPTS.map((u) => <option value={u.name}>{u.name}</option>)}
+                <option value="satker-lainnya">Satker Lainnya (ketik sendiri)</option>
               </select>
+              <input id="f-upt-lain" placeholder="Ketik nama satker lain, contoh: Kantor Imigrasi Bengkulu" class="mt-2 hidden w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
             </div>
             <div>
               <div class="mb-1 flex flex-wrap items-center gap-x-2">
@@ -309,7 +311,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Pemeriksa typo (public/cek-typo.mjs) — dimuat sebagai modul terpisah
        supaya logikanya bisa diuji lewat node; diekspos ke window.__cekTypo. -->
   <script type="module" src="/cek-typo.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=24"></script>
+  <script is:inline src="/kelola-umum.js?v=25"></script>
   <script>
 
 
@@ -337,7 +339,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         $('f-tag').value = (art.tags || []).join(', ');
         $('f-penulis').value = art.author || 'Rezie';
         aturTanggalTerbit(String(art.publish_date || art.publishDate || '').slice(0, 10));
-        $('f-upt').value = art.upt || '';
+        aturUptForm(art.upt || '');
         $('f-keterangan').value = art.imageCaption || 'Dokumentasi kegiatan. (ZonaPas)';
         $('f-featured').checked = art.featured === true;
         $('f-breaking').checked = art.breaking === true;
@@ -422,6 +424,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       aturFotoIsi('');
       $('form-berita').reset();
       aturKotaForm('Bengkulu');
+      aturUptForm('');
       $('f-penulis').value = 'Rezie';
       $('f-keterangan').value = 'Dokumentasi kegiatan. (ZonaPas)';
       aturTanggalTerbit(todayISO());
@@ -454,7 +457,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       return {
         waktu: Date.now(),
         judul: $('f-judul').value, kategori: $('f-kategori').value, tag: $('f-tag').value,
-        penulis: $('f-penulis').value, tanggal: bacaTanggalTerbit(), upt: $('f-upt').value, kota: bacaKotaForm(),
+        penulis: $('f-penulis').value, tanggal: bacaTanggalTerbit(), upt: bacaUptForm(), kota: bacaKotaForm(),
         keterangan: $('f-keterangan').value, featured: $('f-featured').checked,
         breaking: $('f-breaking').checked, isi: $('f-isi').value,
       };
@@ -509,7 +512,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       $('f-tag').value = d.tag || '';
       $('f-penulis').value = d.penulis || '';
       aturTanggalTerbit(d.tanggal || '');
-      $('f-upt').value = d.upt || '';
+      aturUptForm(d.upt || '');
       aturKotaForm(d.kota === undefined ? 'Bengkulu' : d.kota);
       $('f-keterangan').value = d.keterangan || '';
       $('f-featured').checked = !!d.featured;
@@ -586,7 +589,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         // (peran apa pun); masuk lewat GitHub -> tanpa foto.
         authorImage: (editingAntrean && editingAntrean.author_picture) || (editing && editing.authorImage) || (sumberLogin === 'google' && identitas && identitas.picture ? identitas.picture : ''),
         publishDate: bacaTanggalTerbit(),
-        upt: $('f-upt').value || '',
+        upt: bacaUptForm(),
         image: pendingCover ? pendingCover.dataUrl : (editing && editing.image ? imageUrl(editing.image) : ''),
         imageCaption: $('f-keterangan').value.trim() || 'Dokumentasi kegiatan. (ZonaPas)',
         body: gabungkanFotoIsi(narasiPratinjau, fotoIsi ? fotoIsi.baris : (isiPratinjau.foto[0] || '')),
@@ -1437,6 +1440,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
 
     on('f-kota', 'change', perbaruiInputKotaLain);
+    on('f-upt', 'change', perbaruiInputUptLain);
     on('form-berita', 'submit', async (e) => {
       e.preventDefault();
       const btn = $('btn-save');
@@ -1600,7 +1604,7 @@ editing = { path: a.path, sha: a.sha, slug: a.slug, image: a.data.image || '', b
         $('f-tag').value = (a.data.tags || []).join(', ');
         $('f-penulis').value = a.data.author || 'Rezie';
         aturTanggalTerbit(String(a.data.publishDate || '').slice(0, 10));
-        $('f-upt').value = a.data.upt || '';
+        aturUptForm(a.data.upt || '');
         $('f-keterangan').value = a.data.imageCaption || 'Dokumentasi kegiatan. (ZonaPas)';
         $('f-featured').checked = a.data.featured === true;
         $('f-breaking').checked = a.data.breaking === true;

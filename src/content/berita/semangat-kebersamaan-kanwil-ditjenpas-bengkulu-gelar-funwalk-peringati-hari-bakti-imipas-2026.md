@@ -10,7 +10,7 @@ imageCaption: "Kakanwil Mengibarkan Bendera Start Sebagai Tanda Dimulainya Imipa
 featured: false
 breaking: true
 breakingSince: "2026-11-15T07:10:44.128Z"
-upt: "Semua UPT Pemasyarakatan Bengkulu"
+upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
 jurnalpas_id: 390

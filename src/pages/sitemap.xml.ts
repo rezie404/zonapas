@@ -23,6 +23,14 @@ export const GET: APIRoute = async () => {
       loc: `${SITE.url}/upt/${u.slug}/`,
       lastmod: terbaru(entries.filter((e) => e.data.upt === u.name)),
     })),
+    // Satker bebas (lewat "Satker Lainnya", 05 Des 2026): halamannya
+    // dibuat dinamis di upt/[upt].astro, jadi ikut masuk sitemap.
+    ...[...new Set(entries.map((e) => slugify((e.data.upt || '').trim())).filter(Boolean))]
+      .filter((s) => !UPTS.some((u) => u.slug === s))
+      .map((s) => ({
+        loc: `${SITE.url}/upt/${s}/`,
+        lastmod: terbaru(entries.filter((e) => slugify((e.data.upt || '').trim()) === s)),
+      })),
     { loc: `${SITE.url}/cari/`, lastmod: terbaruArtikel },
     { loc: `${SITE.url}/arsip/`, lastmod: terbaruArtikel },
     { loc: `${SITE.url}/tentang/`, lastmod: hariIni },

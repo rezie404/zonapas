@@ -692,6 +692,11 @@
       if (breakingChecked) {
         breakingSince = (editing && editing.breakingSince) || (editingAntrean && editingAntrean.breakingSince) || new Date().toISOString();
       }
+      // UPT Terkait (05 Des 2026): "Satker Lainnya" tanpa ketikan ditolak
+      // saat simpan — sama seperti Kota ("Lainnya" tanpa ketikan).
+      const upt = bacaUptForm();
+      const uptPilih = $('f-upt');
+      if (uptPilih && uptPilih.value === 'satker-lainnya' && !upt) throw new Error('Nama satker wajib diketik bila memilih "Satker Lainnya".');
       return {
         title, summary, category,
         tags: $('f-tag').value.split(',').map((t) => t.trim()).filter(Boolean),
@@ -709,7 +714,7 @@
         featured: $('f-featured').checked,
         breaking: breakingChecked,
         breakingSince,
-        upt: $('f-upt').value || '',
+        upt,
         body,
       };
     }
@@ -1285,6 +1290,39 @@
       if (DAFTAR_KOTA_BENGKULU.includes(k)) { pilih.value = k; if (lain) lain.value = ''; }
       else { pilih.value = 'lainnya'; if (lain) lain.value = k; }
       perbaruiInputKotaLain();
+    }
+
+    // UPT Terkait (05 Des 2026): pola yang sama seperti Kota — dropdown
+    // berisi daftar UPT tetap; bila satkernya tidak ada di daftar, pilih
+    // "Satker Lainnya" lalu ketik sendiri di kolom yang muncul. Nilai
+    // tersimpan = nama yang diketik (teks bebas, bukan dari daftar).
+    function bacaUptForm() {
+      const pilih = $('f-upt');
+      if (!pilih) return '';
+      if (pilih.value === 'satker-lainnya') {
+        const lain = $('f-upt-lain');
+        return lain ? lain.value.trim() : '';
+      }
+      return pilih.value.trim();
+    }
+
+    function perbaruiInputUptLain() {
+      const pilih = $('f-upt'), lain = $('f-upt-lain');
+      if (!pilih || !lain) return;
+      lain.classList.toggle('hidden', pilih.value !== 'satker-lainnya');
+    }
+
+    function aturUptForm(nama) {
+      const pilih = $('f-upt'), lain = $('f-upt-lain');
+      if (!pilih) return;
+      const n = String(nama || '').trim();
+      // Nama dari daftar tetap -> pilih opsinya; nama bebas (termasuk
+      // "Semua UPT..." lama) -> tampilkan sebagai ketikan Satker Lainnya.
+      const daftar = Array.from(pilih.options || []).map((o) => o.value);
+      if (!n) { pilih.value = ''; if (lain) lain.value = ''; }
+      else if (daftar.includes(n)) { pilih.value = n; if (lain) lain.value = ''; }
+      else { pilih.value = 'satker-lainnya'; if (lain) lain.value = n; }
+      perbaruiInputUptLain();
     }
 
     function namaDariBarisFoto(baris) {

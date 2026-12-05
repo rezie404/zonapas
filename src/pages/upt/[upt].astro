@@ -2,11 +2,25 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsCard from '../../components/NewsCard.astro';
-import { SITE } from '../../data/site';
+import { SITE, slugify } from '../../data/site';
 import { UPTS } from '../../data/upt';
 
 export async function getStaticPaths() {
-  return UPTS.map((upt) => ({ params: { upt: upt.slug }, props: { upt } }));
+  // Selain 9 UPT tetap, tiap nama satker bebas yang dipakai artikel
+  // (lewat "Satker Lainnya") juga mendapat halamannya sendiri, supaya
+  // lencana UPT di halaman artikel selalu bisa dibuka (05 Des 2026).
+  const entries = await getCollection('berita');
+  const semua = [...UPTS];
+  const dikenal = new Set(UPTS.map((u) => u.slug));
+  for (const e of entries) {
+    const nama = (e.data.upt || '').trim();
+    if (!nama) continue;
+    const slug = slugify(nama);
+    if (!slug || dikenal.has(slug)) continue;
+    dikenal.add(slug);
+    semua.push({ name: nama, slug, type: 'Satker Lainnya', description: `Berita dari ${nama}.` });
+  }
+  return semua.map((upt) => ({ params: { upt: upt.slug }, props: { upt } }));
 }
 
 const { upt } = Astro.props;

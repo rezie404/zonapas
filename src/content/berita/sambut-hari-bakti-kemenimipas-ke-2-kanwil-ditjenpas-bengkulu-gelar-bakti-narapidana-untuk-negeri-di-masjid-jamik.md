@@ -10,7 +10,7 @@ imageCaption: "Kakanwil Memberikan Briefing Sebelum Kegiatan Dimulai"
 featured: true
 breaking: true
 breakingSince: "2026-11-11T08:31:23.479Z"
-upt: "Semua UPT Pemasyarakatan Bengkulu"
+upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
 jurnalpas_id: 299
