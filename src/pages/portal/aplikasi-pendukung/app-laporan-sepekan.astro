@@ -1926,8 +1926,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const keg = h.kegiatan.map((k, ki) => {
           const fotos = k.foto.map((f, fi) => {
             if (!f) return '';
-            return '<span class="relative inline-block">' +
+            return '<span class="relative inline-block" data-foto-item="' + hi + ':' + ki + ':' + fi + '">' +
               '<img src="' + esc(f) + '" alt="Foto kegiatan" class="h-20 w-28 rounded-lg object-cover" />' +
+              // Pegangan seret (05 Des 2026): tekan-tahan lalu seret ke
+              // foto lain untuk bertukar posisi. touch-action none supaya
+              // di HP tidak bentrok dengan gulir halaman.
+              (kunci ? '' : '<button type="button" data-seret-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-[13px] font-bold leading-none text-white" style="touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="Seret untuk memindah foto" title="Seret untuk memindah foto">⋮⋮</button>') +
               (kunci ? '' : '<button type="button" data-hapus-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white" aria-label="Hapus foto">×</button>') + '</span>';
           }).join('');
           return '<div class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">' +
@@ -3059,6 +3063,90 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (t.matches('[data-tanggal-hari]')) { formatKetikDMY(t); return; }
         if (t.matches('[data-judul-kegiatan]')) { const [hi, ki] = t.dataset.judulKegiatan.split(':').map(Number); state.hari[hi].kegiatan[ki].judul = t.value; perbaruiTombolGenerate(); simpanDraf(); renderPratinjau(); return; }
         if (t.matches('[data-narasi-kegiatan]')) { const [hi, ki] = t.dataset.narasiKegiatan.split(':').map(Number); state.hari[hi].kegiatan[ki].narasi = t.value; perbaruiTombolGenerate(); simpanDraf(); renderPratinjau(); return; }
+      });
+      // ---------- Seret foto kegiatan untuk bertukar posisi ----------
+      // (05 Des 2026, perintah Bos Besar: foto di grid "Foto kegiatan"
+      // bisa digeser dan bertukar posisi.) HTML5 drag-and-drop tidak
+      // jalan di layar sentuh, jadi dipakai Pointer Events: pegangan
+      // ⋮⋮ di tiap foto (touch-action none supaya tidak bentrok dengan
+      // gulir halaman). Seret satu foto ke atas foto lain dalam kegiatan
+      // yang sama → kedua foto BERTUKAR posisi (swap). Urutan baru
+      // disimpan lewat jalur yang sama seperti tambah/hapus foto
+      // (renderHari + simpanDraf + renderPratinjau) sehingga
+      // pratinjau/PDF ikut urutan baru. Hari terkunci tidak menampilkan
+      // pegangan dan tidak bisa diseret.
+      function tukarFotoKegiatan(hi, ki, fi, ti) {
+        const h = state.hari[hi];
+        if (!h || h.kunci) return false;
+        const keg = h.kegiatan && h.kegiatan[ki];
+        if (!keg || !Array.isArray(keg.foto)) return false;
+        if (fi === ti) return false;
+        if (fi < 0 || ti < 0 || fi >= keg.foto.length || ti >= keg.foto.length) return false;
+        const tmp = keg.foto[fi];
+        keg.foto[fi] = keg.foto[ti];
+        keg.foto[ti] = tmp;
+        return true;
+      }
+      // Status seret yang sedang berjalan: { hi, ki, fi, el, target,
+      // x0, y0, aktif }. el = bungkus foto asal, target = bungkus foto
+      // tujuan yang sedang di-highlight (atau null).
+      let seretFoto = null;
+      function bersihkanSeretFoto(s) {
+        if (!s) return;
+        if (s.el) { s.el.style.opacity = ''; s.el.style.transform = ''; }
+        if (s.target) { s.target.style.outline = ''; s.target.style.transform = ''; }
+      }
+      wadah.addEventListener('pointerdown', (e) => {
+        const g = e.target && e.target.closest ? e.target.closest('[data-seret-foto]') : null;
+        if (!g) return;
+        const [hi, ki, fi] = g.dataset.seretFoto.split(':').map(Number);
+        const h = state.hari[hi];
+        if (!h || h.kunci) return;
+        e.preventDefault();
+        try { g.setPointerCapture(e.pointerId); } catch (err) {}
+        seretFoto = { hi, ki, fi, el: g.closest('[data-foto-item]'), target: null, x0: e.clientX, y0: e.clientY, aktif: false };
+      });
+      wadah.addEventListener('pointermove', (e) => {
+        if (!seretFoto) return;
+        if (!seretFoto.aktif) {
+          // Ambang gerak 8px: ketukan biasa pada pegangan bukan seretan.
+          if (Math.hypot(e.clientX - seretFoto.x0, e.clientY - seretFoto.y0) < 8) return;
+          seretFoto.aktif = true;
+          if (seretFoto.el) { seretFoto.el.style.opacity = '0.5'; seretFoto.el.style.transform = 'scale(0.95)'; }
+        }
+        const diBawah = document.elementFromPoint(e.clientX, e.clientY);
+        const item = diBawah && diBawah.closest ? diBawah.closest('[data-foto-item]') : null;
+        let targetBaru = null;
+        if (item && item !== seretFoto.el) {
+          const [thi, tki, tfi] = item.dataset.fotoItem.split(':').map(Number);
+          if (thi === seretFoto.hi && tki === seretFoto.ki && tfi !== seretFoto.fi) targetBaru = item;
+        }
+        if (targetBaru !== seretFoto.target) {
+          if (seretFoto.target) { seretFoto.target.style.outline = ''; seretFoto.target.style.transform = ''; }
+          seretFoto.target = targetBaru;
+          if (targetBaru) { targetBaru.style.outline = '3px solid #FFCC00'; targetBaru.style.transform = 'scale(1.03)'; }
+        }
+      });
+      function akhiriSeretFoto() {
+        if (!seretFoto) return;
+        const s = seretFoto;
+        seretFoto = null;
+        if (!s.aktif || !s.target) { bersihkanSeretFoto(s); return; }
+        const tfi = Number(s.target.dataset.fotoItem.split(':')[2]);
+        if (tukarFotoKegiatan(s.hi, s.ki, s.fi, tfi)) {
+          renderHari();
+          simpanDraf();
+          renderPratinjau();
+        } else {
+          bersihkanSeretFoto(s);
+        }
+      }
+      wadah.addEventListener('pointerup', akhiriSeretFoto);
+      wadah.addEventListener('pointercancel', () => {
+        if (!seretFoto) return;
+        const s = seretFoto;
+        seretFoto = null;
+        bersihkanSeretFoto(s);
       });
       // Tindak Lanjut (delegasi klik + input)
       const wadahTindak = $('sp-tindak-list');
