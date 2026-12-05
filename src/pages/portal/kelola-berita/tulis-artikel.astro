@@ -311,7 +311,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Pemeriksa typo (public/cek-typo.mjs) — dimuat sebagai modul terpisah
        supaya logikanya bisa diuji lewat node; diekspos ke window.__cekTypo. -->
   <script type="module" src="/cek-typo.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=27"></script>
+  <script is:inline src="/kelola-umum.js?v=29"></script>
   <script>
 
 
@@ -360,7 +360,6 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         $('form-title').textContent = 'Edit Berita (Antrean)';
         $('btn-save').textContent = 'Simpan Perubahan';
         $('form-section').classList.remove('hidden');
-        $('form-section').scrollIntoView({ behavior: 'smooth' });
         terapkanPenulis();
         terapkanHeadline();
         tawarkanDraf();
@@ -1645,7 +1644,6 @@ editing = { path: a.path, sha: a.sha, slug: a.slug, image: a.data.image || '', b
         $('form-title').textContent = 'Ubah Berita';
         $('btn-save').textContent = 'Simpan Perubahan';
         $('form-section').classList.remove('hidden');
-        $('form-section').scrollIntoView({ behavior: 'smooth' });
         terapkanPenulis();
         terapkanHeadline();
         tawarkanDraf();

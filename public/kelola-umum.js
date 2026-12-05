@@ -94,11 +94,68 @@
     }
 
 
+    // Toast melayang (05 Des 2026; GLOBAL sejak perluasan 05 Des 2026,
+    // perintah Bosque): SEMUA pengumuman hasil aksi di portal tampil
+    // sebagai toast fixed di bawah layar, bukan spanduk di atas halaman
+    // — layar tidak lagi meloncat ke atas saat aksi. Dipakai showStatus
+    // di bawah untuk semua halaman yang memuat kelola-umum.js. Satu
+    // pengecualian: Laporan Sepekan mendefinisikan showStatus sendiri
+    // (toast-nya sendiri) di berkasnya, jadi tidak terganggu.
+    let toastEl = null;
+    let toastTimer = null;
+    let toastSeq = 0;
+    function tampilToast(msg, ok) {
+      if (!document.body) return;
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.id = 'zona-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        toastEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(20px + env(safe-area-inset-bottom, 0px));z-index:9999;display:none;max-width:min(92vw,560px);width:max-content;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:#0A2540;color:#fff;font-size:14px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .18s ease,transform .18s ease;';
+        toastEl.innerHTML = '<span id="zona-toast-teks" style="flex:1;min-width:0;"></span><button type="button" id="zona-toast-tutup" aria-label="Tutup pemberitahuan" style="flex:none;border:0;background:transparent;color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;">×</button>';
+        document.body.appendChild(toastEl);
+        toastEl.querySelector('#zona-toast-tutup').addEventListener('click', () => { sembunyikanToast(); });
+      }
+      const teks = toastEl.querySelector('#zona-toast-teks');
+      if (teks) teks.textContent = msg;
+      toastEl.style.borderLeft = '4px solid ' + (ok ? '#10B981' : '#EF4444');
+      toastEl.style.display = 'flex';
+      toastSeq++;
+      const seq = toastSeq;
+      requestAnimationFrame(() => { if (seq !== toastSeq || !toastEl) return; toastEl.style.opacity = '1'; toastEl.style.transform = 'translateX(-50%) translateY(0)'; });
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      // Sukses hilang sendiri ~4 detik; galat menetap sampai ditutup
+      // (tombol ×) supaya tidak terlewat — spanduk lama juga menetap.
+      if (ok) toastTimer = setTimeout(() => { sembunyikanToast(); }, 4000);
+    }
+    function sembunyikanToast() {
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      if (!toastEl) return;
+      toastSeq++;
+      const seq = toastSeq;
+      toastEl.style.opacity = '0';
+      toastEl.style.transform = 'translateX(-50%) translateY(16px)';
+      setTimeout(() => { if (seq === toastSeq && toastEl) toastEl.style.display = 'none'; }, 200);
+    }
+
+    // Kembalikan posisi scroll sesudah render ulang (05 Des 2026):
+    // render ulang yang mengubah tinggi halaman bisa membuat browser
+    // menjepit scroll ke atas; kembalikan sedekat mungkin dengan posisi
+    // semula (dijepit ke batas bawah yang baru bila konten memendek).
+    function kembalikanScroll(yAwal) {
+      const maks = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (window.scrollY !== yAwal) window.scrollTo(0, Math.min(yAwal, maks));
+    }
+
+
+    // showStatus kini SELALU toast melayang (05 Des 2026, perintah
+    // Bosque: "Berlakukan pengumuman melayang untuk semua lini") —
+    // spanduk #status di atas halaman dan scrollIntoView-nya DIHAPUS.
+    // Semua pemakai showStatus (Kelola Berita, Kelola Pengguna,
+    // Regulasi, Domain, hub Aplikasi Pendukung, Rekap, Bintorwasdal,
+    // antrean, login) ikut berubah tanpa diubah satu per satu.
     function showStatus(msg, ok) {
-      statusEl.textContent = msg;
-      statusEl.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-100', 'text-red-900', 'dark:bg-emerald-900/40', 'dark:text-emerald-100', 'dark:bg-red-900/40', 'dark:text-red-100');
-      statusEl.classList.add(ok ? 'bg-emerald-100' : 'bg-red-100', ok ? 'text-emerald-900' : 'text-red-900', ok ? 'dark:bg-emerald-900/40' : 'dark:bg-red-900/40', ok ? 'dark:text-emerald-100' : 'dark:text-red-100');
-      statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      tampilToast(msg, ok);
     }
 
 
@@ -920,6 +977,10 @@
 
 
     function renderLists() {
+      // Jaga posisi scroll (05 Des 2026): render ulang mengganti
+      // innerHTML daftar — bila tinggi halaman berubah, kembalikan
+      // posisi scroll sedekat mungkin (lihat kembalikanScroll).
+      const yAwalRender = window.scrollY;
       const list = filteredArticles();
       const countEl = $('count');
       if (countEl) countEl.textContent = list.length + ' dari ' + articles.length + ' berita';
@@ -945,6 +1006,7 @@
       if (latestEl) latestEl.innerHTML = list.length ? list.map(rowHtml).join('') : '<p class="py-3 text-sm text-slate-500">Tidak ada berita yang cocok dengan pencarian.</p>';
       terapkanStatistik();
       if (!statistikDimuat) muatStatistik();
+      kembalikanScroll(yAwalRender);
     }
 
 

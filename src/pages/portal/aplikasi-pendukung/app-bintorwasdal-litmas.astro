@@ -518,7 +518,7 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=27"></script>
+  <script is:inline src="/kelola-umum.js?v=29"></script>
   <script type="module">
     // BINTORWASDAL Litmas — logika halaman.
     // Helper & API berasal dari kelola-umum.js (script klasik di atas):
@@ -1558,7 +1558,8 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       $('f-kendala').value = rec.kendala || '';
       $('f-catatan').value = rec.catatan || '';
       $('btn-batal-ubah').classList.remove('hidden');
-      $('form-litmas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // (05 Des 2026) Tanpa scrollIntoView — viewport tetap di tempat
+      // saat formulir terisi; admin menggulir sendiri ke formulir.
     }
 
     function resetForm() {
@@ -1743,7 +1744,8 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       isiPilihWawancara();
       $('wawn-pilih-litmas').value = id;
       wawnLitmasId = id;
-      $('bagian-wawancara').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // (05 Des 2026) Tanpa scrollIntoView — viewport tetap di tempat
+      // saat bagian wawancara terisi; admin menggulir sendiri ke sana.
       muatWawancara();
     }
 

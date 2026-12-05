@@ -170,7 +170,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Olah video ZonaPasTV (public/olah-video.mjs) — trim + intro/outro via
        ffmpeg.wasm; diekspos ke window.__olahVideo. -->
   <script type="module" src="/olah-video.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=27"></script>
+  <script is:inline src="/kelola-umum.js?v=29"></script>
   <script>
 
     // Hook: dimuat setelah login (dipanggil setLoggedIn di kelola-umum.js).
@@ -295,8 +295,13 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     function renderVideoList() {
       const el = $('video-list');
       if (!el) return;
+      // Jaga posisi scroll (05 Des 2026): lihat kembalikanScroll di
+      // kelola-umum.js — render ulang daftar tidak boleh menggerakkan
+      // layar.
+      const yAwalRender = window.scrollY;
       if (!videos.length) {
         el.innerHTML = '<p class="py-3 text-sm text-slate-500">Belum ada video di ZonaPasTV.</p>';
+        kembalikanScroll(yAwalRender);
         return;
       }
       el.innerHTML = videos.map((v) => {
@@ -316,6 +321,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           '<div class="mt-2 flex gap-2"><button type="button" data-video-hapus="' + esc(v.slug) + '" class="rounded-md border border-[#D9232E] px-2.5 py-1 text-xs font-bold text-[#D9232E] hover:bg-[#D9232E] hover:text-white">Hapus</button></div>' +
           '</div></article>';
       }).join('');
+      kembalikanScroll(yAwalRender);
     }
 
     on('btn-tv-refresh', 'click', () => {

@@ -149,7 +149,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=27"></script>
+  <script is:inline src="/kelola-umum.js?v=29"></script>
   <script>
 
 
@@ -244,8 +244,13 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     function renderVideoEditList() {
       const el = $('video-edit-list');
       if (!el) return;
+      // Jaga posisi scroll (05 Des 2026): lihat kembalikanScroll di
+      // kelola-umum.js — render ulang daftar tidak boleh menggerakkan
+      // layar.
+      const yAwalRender = window.scrollY;
       if (!videos.length) {
         el.innerHTML = '<p class="py-3 text-sm text-slate-500">Belum ada video di ZonaPasTV.</p>';
+        kembalikanScroll(yAwalRender);
         return;
       }
       el.innerHTML = videos.map((v) => {
@@ -264,6 +269,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           '<div class="mt-2 flex gap-2"><button type="button" data-video-edit="' + esc(v.slug) + '" class="rounded-md bg-[#0A2540] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#123a66]">Edit</button></div>' +
           '</div></article>';
       }).join('');
+      kembalikanScroll(yAwalRender);
     }
 
     // Pilihan sampul: gambar mini default YouTube + 3 scene otomatis
@@ -334,8 +340,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       const desEl = $('ev-deskripsi'); if (desEl) desEl.value = d.description || '';
       const nama = $('edit-video-nama'); if (nama) nama.textContent = 'Mengedit: ' + (d.title || slug) + ' · ' + formatDateShort(d.publishDate || '');
       renderPilihanSampul(v);
+      // Form muncul di atas daftar (05 Des 2026): tanpa scrollIntoView
+      // — viewport tetap di tempat; scroll anchoring peramban menjaga
+      // isi yang sedang dilihat tetap di tempat.
       const form = $('form-edit-video'); if (form) form.classList.remove('hidden');
-      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function tutupEditVideo() {
