@@ -352,6 +352,16 @@
     }
 
 
+    // Pesan galat ramah untuk kegagalan muat lewat Worker (05 Des 2026):
+    // pesan mentah GitHub ("API rate limit exceeded for ...") tidak boleh
+    // tampil ke pengguna — ganti dengan pesan Indonesia yang bisa ditindak.
+    function pesanMuatRamah(err) {
+      const m = String((err && err.message) || '');
+      if (/rate limit|api\.github|github mengembalikan|failed to fetch/i.test(m)) return 'Tidak bisa memuat data — periksa koneksi lalu coba lagi.';
+      return m || 'Tidak bisa memuat data — periksa koneksi lalu coba lagi.';
+    }
+
+
     // Kirim FormData (multipart) ke Worker — untuk unggah audio wawancara
     // Litmas. Beda dengan workerApi: header Content-Type TIDAK dipasang
     // (peramban yang menetapkan boundary multipart-nya), dan batas waktu
@@ -789,54 +799,34 @@
 
 
     async function loadArticles() {
-      // Muat daftar lewat Worker dulu (same-origin). Memanggil api.github.com
-      // langsung dari browser sering gagal total di HP Bos Besar
-      // ("Failed to fetch") sehingga daftar berita tidak pernah tampil.
-      // Bila Worker gagal, kembali ke gh() langsung (perilaku lama).
+      // Muat daftar HANYA lewat Worker (same-origin, 05 Des 2026).
+      // Fallback gh() langsung ke api.github.com DIHAPUS: tanpa token
+      // (login Google) panggilan itu tanpa autentikasi dan kena batas
+      // GitHub 60/jam/IP bersama — persis penyebab spanduk "API rate
+      // limit exceeded" di Tulis Artikel — dan memuat 121 berkas satu
+      // per satu akan menghabiskan sendiri batas itu. Bila Worker gagal,
+      // galat ramah yang tampil (pesan mentah GitHub disaring).
       let viaWorker = null;
-      let halamanLolos = 0;
       try {
         viaWorker = await gabungHalamanDaftar(async (offset, batas) => {
           const d = await workerGet('/redaksi/api/artikel-terbit?limit=' + batas + '&offset=' + offset);
           if (!d || !d.ok || !Array.isArray(d.articles)) throw new Error((d && d.error) || 'Worker mengembalikan daftar yang tidak sah.');
-          halamanLolos++;
           return { items: d.articles, total: d.total };
         }, 40);
       } catch (e) {
-        console.warn('Daftar berita via Worker gagal, coba GitHub langsung:', e);
-        // Halaman pertama gagal -> fallback gh() seperti dulu. Halaman
-        // lanjut gagal -> daftar sebagian TIDAK dipakai: lempar supaya
-        // galat tampil, jangan biarkan artikel hilang diam-diam.
-        if (halamanLolos > 0) throw e;
+        console.warn('Daftar berita via Worker gagal:', e);
+        throw new Error(pesanMuatRamah(e));
       }
       const loaded = [];
-      if (viaWorker) {
-        for (const f of viaWorker) {
-          try {
-            const parsed = parseFrontmatter(f.content || '');
-            // bolehEdit dari Worker (15 Nov 2026): Penyunting hanya untuk
-            // miliknya sendiri dan milik Penulis; tanpa nilai ini tombol
-            // Ubah tidak tampil.
-            loaded.push({ slug: f.slug, path: f.path, sha: f.sha, data: parsed.data, body: parsed.body, bolehEdit: f.bolehEdit === true });
-          } catch (e) {
-            console.warn('Gagal memuat ' + f.slug, e);
-          }
-        }
-      } else {
-        const list = await gh('/contents/src/content/berita?ref=main');
-        const files = (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && f.name.endsWith('.md'));
-        for (const f of files) {
-          try {
-            const file = await gh('/contents/src/content/berita/' + encodeURIComponent(f.name) + '?ref=main');
-            const text = b64decodeUnicode(file.content || '');
-            const parsed = parseFrontmatter(text);
-            const slug = f.name.replace(/\.md$/, '');
-            // Jalur darurat GitHub langsung: tanpa data kepemilikan dari
-            // Worker, hanya Administrator yang boleh mengubah (gagal tertutup).
-            loaded.push({ slug, path: f.path, sha: file.sha, data: parsed.data, body: parsed.body, bolehEdit: peran === 'admin' });
-          } catch (e) {
-            console.warn('Gagal memuat ' + f.name, e);
-          }
+      for (const f of viaWorker) {
+        try {
+          const parsed = parseFrontmatter(f.content || '');
+          // bolehEdit dari Worker (15 Nov 2026): Penyunting hanya untuk
+          // miliknya sendiri dan milik Penulis; tanpa nilai ini tombol
+          // Ubah tidak tampil.
+          loaded.push({ slug: f.slug, path: f.path, sha: f.sha, data: parsed.data, body: parsed.body, bolehEdit: f.bolehEdit === true });
+        } catch (e) {
+          console.warn('Gagal memuat ' + f.slug, e);
         }
       }
       loaded.sort((a, b) => String(b.data.publishDate || '').localeCompare(String(a.data.publishDate || '')));

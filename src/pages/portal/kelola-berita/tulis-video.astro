@@ -170,7 +170,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Olah video ZonaPasTV (public/olah-video.mjs) — trim + intro/outro via
        ffmpeg.wasm; diekspos ke window.__olahVideo. -->
   <script type="module" src="/olah-video.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=24"></script>
+  <script is:inline src="/kelola-umum.js?v=26"></script>
   <script>
 
     // Hook: dimuat setelah login (dipanggil setLoggedIn di kelola-umum.js).
@@ -253,17 +253,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
 
     async function muatVideo() {
-      // Daftar video lewat Worker dulu (GET /redaksi/api/video-terbit):
-      // di HP Bos Besar api.github.com sering tidak terjangkau sehingga
-      // muat langsung (gh) gagal total dan daftar video tidak pernah
-      // tampil. Fallback gh() bila Worker gagal — pola yang sama seperti
-      // muatVideoEdit di Edit Video dan loadArticles untuk artikel.
-      let halamanLolos = 0;
+      // Daftar video HANYA lewat Worker (GET /redaksi/api/video-terbit,
+      // 05 Des 2026): di HP Bos Besar api.github.com sering tidak
+      // terjangkau sehingga muat langsung (gh) gagal total dan daftar
+      // video tidak pernah tampil. Fallback gh() DIHAPUS — pola yang sama
+      // seperti muatVideoEdit di Edit Video dan loadArticles untuk artikel.
       try {
         const semua = await gabungHalamanDaftar(async (offset, batas) => {
           const r = await workerGet('/redaksi/api/video-terbit?limit=' + batas + '&offset=' + offset);
           if (!r || !r.ok || !Array.isArray(r.videos)) throw new Error((r && r.error) || 'Worker mengembalikan daftar yang tidak sah.');
-          halamanLolos++;
           return { items: r.videos, total: r.total };
         }, 40);
         const loaded = [];
@@ -280,34 +278,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         renderVideoList();
         return;
       } catch (e) {
-        console.warn('Daftar video via Worker gagal, coba langsung.', e);
-        // Halaman lanjut gagal -> jangan tampilkan daftar sebagian.
-        if (halamanLolos > 0) throw e;
-      }
-      let list;
-      try {
-        list = await gh('/contents/src/content/video?ref=main');
-      } catch (e) {
+        console.warn('Daftar video via Worker gagal:', e);
         // Folder belum ada (belum pernah ada video): anggap kosong.
         if (e && e.status === 404) { videos = []; renderVideoList(); return; }
-        throw e;
+        throw new Error(pesanMuatRamah(e));
       }
-      const files = (Array.isArray(list) ? list : []).filter((f) => f.type === 'file' && f.name.endsWith('.md'));
-      const loaded = [];
-      for (const f of files) {
-        try {
-          const file = await gh('/contents/src/content/video/' + encodeURIComponent(f.name) + '?ref=main');
-          const text = b64decodeUnicode(file.content || '');
-          const parsed = parseFrontmatter(text);
-          const slug = f.name.replace(/\.md$/, '');
-          loaded.push({ slug, path: f.path, sha: file.sha, data: parsed.data });
-        } catch (e) {
-          console.warn('Gagal memuat video ' + f.name, e);
-        }
-      }
-      loaded.sort((a, b) => String(b.data.publishDate || '').localeCompare(String(a.data.publishDate || '')));
-      videos = loaded;
-      renderVideoList();
     }
 
 

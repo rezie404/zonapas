@@ -311,7 +311,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Pemeriksa typo (public/cek-typo.mjs) — dimuat sebagai modul terpisah
        supaya logikanya bisa diuji lewat node; diekspos ke window.__cekTypo. -->
   <script type="module" src="/cek-typo.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=25"></script>
+  <script is:inline src="/kelola-umum.js?v=26"></script>
   <script>
 
 
@@ -1566,38 +1566,40 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     async function muatUntukEdit(slug) {
       // Mengubah artikel yang sudah publish (15 Nov 2026): Administrator
       // boleh semua; Penyunting hanya beritanya sendiri dan berita Penulis
-      // (bolehEdit dari daftar Worker). Jalur darurat GitHub langsung tanpa
-      // data kepemilikan: khusus Administrator (gagal tertutup).
+      // (bolehEdit dari Worker). Artikel dimuat lewat endpoint satu-artikel
+      // Worker (05 Des 2026, artikel-terbit?slug=...): mengambil langsung
+      // berkas .md-nya via GITHUB_TOKEN Worker. Jalur lama memanggil
+      // daftar halaman pertama (maks 40 berkas) lalu mencari slug di situ
+      // — artikel di luar 40 pertama tidak ketemu — lalu jatuh ke gh()
+      // langsung ke api.github.com, yang tanpa token (login Google) kena
+      // batas GitHub 60/jam/IP dan gagal "API rate limit exceeded".
+      // Fallback gh() DIHAPUS; galat tampil ramah, tanpa teks mentah GitHub.
       try {
-        // Muat lewat Worker dulu (same-origin). Memanggil api.github.com
-        // langsung dari browser sering gagal total di HP Bos Besar
-        // ("Failed to fetch") sehingga artikel tidak bisa dibuka untuk
-        // diedit. Bila Worker gagal, kembali ke gh() langsung.
-        let a = null;
-        let bolehEdit = peran === 'admin';
+        let art = null;
         try {
-          const d = await workerGet('/redaksi/api/artikel-terbit');
-          const daftar = (d && d.ok && Array.isArray(d.articles)) ? d.articles : [];
-          const ketemu = daftar.find((x) => x.slug === slug);
-          if (ketemu) {
-            bolehEdit = ketemu.bolehEdit === true || peran === 'admin';
-            const parsed = parseFrontmatter(ketemu.content || '');
-            a = { slug, path: ketemu.path, sha: ketemu.sha, data: parsed.data, body: parsed.body };
-          }
+          const d = await workerGet('/redaksi/api/artikel-terbit?slug=' + encodeURIComponent(slug));
+          art = (d && d.ok && d.article) ? d.article : null;
         } catch (e) {
-          console.warn('Muat artikel via Worker gagal, coba GitHub langsung:', e);
+          if (e && e.status === 404) {
+            showStatus('Artikel tidak ditemukan.', false);
+          } else {
+            showStatus('Tidak bisa memuat artikel — periksa koneksi lalu coba lagi.', false);
+          }
+          setTimeout(() => { window.location.href = '/portal/kelola-berita/edit-artikel/'; }, 2000);
+          return;
         }
-        if (!bolehEdit) {
+        if (!art) {
+          showStatus('Artikel tidak ditemukan.', false);
+          setTimeout(() => { window.location.href = '/portal/kelola-berita/edit-artikel/'; }, 2000);
+          return;
+        }
+        if (art.bolehEdit !== true && peran !== 'admin') {
           showStatus('Anda hanya bisa mengedit berita yang Anda tulis sendiri atau berita Penulis.', false);
           setTimeout(() => { window.location.href = '/portal/kelola-berita/edit-artikel/'; }, 2000);
           return;
         }
-        if (!a) {
-          const file = await gh('/contents/src/content/berita/' + encodeURIComponent(slug) + '.md?ref=main');
-          const text = b64decodeUnicode(file.content || '');
-          const parsed = parseFrontmatter(text);
-          a = { slug, path: file.path, sha: file.sha, data: parsed.data, body: parsed.body };
-        }
+        const parsed = parseFrontmatter(art.content || '');
+        const a = { slug, path: art.path, sha: art.sha, data: parsed.data, body: parsed.body };
 editing = { path: a.path, sha: a.sha, slug: a.slug, image: a.data.image || '', breakingSince: a.data.breakingSince || '', authorImage: a.data.authorImage || '', featured: a.data.featured === true };
         $('f-judul').value = normalisasiJudul(a.data.title || '');
         $('f-kategori').value = a.data.category || '';
@@ -1629,7 +1631,7 @@ editing = { path: a.path, sha: a.sha, slug: a.slug, image: a.data.image || '', b
         terapkanHeadline();
         tawarkanDraf();
       } catch (err) {
-        showStatus('Artikel tidak ditemukan: ' + err.message, false);
+        showStatus('Tidak bisa memuat artikel — periksa koneksi lalu coba lagi.', false);
         setTimeout(() => { window.location.href = '/portal/kelola-berita/edit-artikel/'; }, 2000);
       }
     }
