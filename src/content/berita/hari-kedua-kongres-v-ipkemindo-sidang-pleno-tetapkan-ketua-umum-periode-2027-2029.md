@@ -12,6 +12,7 @@ breaking: true
 breakingSince: "2026-12-04T10:03:47.514Z"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 711
 ---
 
 **Jakarta** – Memasuki hari kedua, Rabu, 2 Desember 2026, Kongres ke V Ikatan Pembimbing Kemasyarakatan Indonesia (IPKEMINDO) resmi dibuka di Hotel Luminor Pecenongan, Jakarta Pusat. Pembukaan diawali menyanyikan Lagu Indonesia Raya dan pembacaan doa, dilanjutkan laporan kegiatan dari Ketua Umum DPP, sambutan Direktur Pembimbingan Kemasyarakatan, serta dilanjutkan sambutan Direktur Jenderal Pemasyarakatan.
