@@ -7,12 +7,11 @@ author: "Rezie Novian Putra"
 publishDate: 2026-12-02
 image: "/images/cover-hari-kedua-kongres-v-ipkemindo-sidang-pleno-tetapkan-ketua-umum-periode-2027-2029-20261204170347517489.jpg"
 imageCaption: "Pengurus DPW Bengkulu bersama Ketua DPP IPKEMINDO terpilih dan PK Ahli Utama"
-featured: false
+featured: true
 breaking: true
 breakingSince: "2026-12-04T10:03:47.514Z"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
-jurnalpas_id: 711
 ---
 
 **Jakarta** – Memasuki hari kedua, Rabu, 2 Desember 2026, Kongres ke V Ikatan Pembimbing Kemasyarakatan Indonesia (IPKEMINDO) resmi dibuka di Hotel Luminor Pecenongan, Jakarta Pusat. Pembukaan diawali menyanyikan Lagu Indonesia Raya dan pembacaan doa, dilanjutkan laporan kegiatan dari Ketua Umum DPP, sambutan Direktur Pembimbingan Kemasyarakatan, serta dilanjutkan sambutan Direktur Jenderal Pemasyarakatan.
