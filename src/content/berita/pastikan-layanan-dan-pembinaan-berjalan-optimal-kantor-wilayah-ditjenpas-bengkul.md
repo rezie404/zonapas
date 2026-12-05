@@ -1,6 +1,6 @@
 ---
 title: "Pastikan Layanan Dan Pembinaan Berjalan Optimal, Kantor Wilayah Ditjenpas Bengkulu Lakukan Supervisi Ke Rutan Kelas IIB Manna"
-summary: "Bengkulu Selatan – ))Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang terdiri dari Bagian Tata Usaha dan Umum, Bidang Pelayanan dan…"
+summary: "Bengkulu Selatan – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang terdiri dari Bagian Tata Usaha dan Umum, Bidang Pelayanan dan…"
 category: "Pembimbingan"
 tags: ["Pembimbingan", "Kanwil"]
 author: "Miko Andriansyah"
@@ -15,7 +15,7 @@ authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsv
 source: "zonapas"
 ---
 
-**Bengkulu Selatan** – ))Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang terdiri dari Bagian Tata Usaha dan Umum, Bidang Pelayanan dan Pembinaan, serta Bidang Pembimbing Kemasyarakatan melaksanakan kegiatan Supervisi Terpadu di Rumah Tahanan Negara (Rutan) Kelas IIB Manna pada Sabtu (05/12/2026). Kegiatan ini bertujuan untuk memastikan pelaksanaan tugas dan fungsi Rutan Kelas IIB Manna berjalan sesuai dengan ketentuan yang berlaku.
+**Bengkulu Selatan** – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang terdiri dari Bagian Tata Usaha dan Umum, Bidang Pelayanan dan Pembinaan, serta Bidang Pembimbing Kemasyarakatan melaksanakan kegiatan Supervisi Terpadu di Rumah Tahanan Negara (Rutan) Kelas IIB Manna pada Sabtu (05/12/2026). Kegiatan ini bertujuan untuk memastikan pelaksanaan tugas dan fungsi Rutan Kelas IIB Manna berjalan sesuai dengan ketentuan yang berlaku.
 
 Dalam pelaksanaannya, masing-masing bidang memberikan pembinaan teknis secara langsung kepada jajaran Rutan Kelas IIB Manna sesuai dengan lingkup tugas dan fungsinya. Kegiatan ini juga menjadi sarana untuk melakukan pemantauan dan evaluasi terhadap penyelenggaraan tugas, pelayanan, serta pembinaan di lingkungan Rutan.
 
