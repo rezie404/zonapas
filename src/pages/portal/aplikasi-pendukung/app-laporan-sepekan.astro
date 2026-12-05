@@ -32,7 +32,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       </p>
     </div>
 
-    <div id="status" class="mt-4 hidden rounded-lg px-4 py-3 text-sm font-medium" role="status"></div>
+    <!-- Toast melayang (05 Des 2026): SEMUA pengumuman hasil aksi tampil di sini — fixed di bawah-tengah layar, tidak menggerakkan halaman, tidak mencuri fokus, hilang sendiri ~4 detik. Menggantikan #status di atas halaman yang dulu memaksa scrollIntoView ke atas tiap aksi. -->
+    <div id="sp-toast" class="pointer-events-none fixed inset-x-0 bottom-5 z-[80] hidden justify-center px-4" aria-live="polite">
+      <div id="sp-toast-isi" class="max-w-md rounded-full px-5 py-3 text-center text-sm font-medium shadow-lg" role="status"></div>
+    </div>
 
     <!-- Login -->
     <section id="login-box" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
@@ -608,6 +611,23 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // tanggal ISO (mis. "2026-11-10"): tarik HARI ITU SAJA — hanya kegiatan
     // hari itu yang diganti, hari lain dan foto sampul tidak disentuh
     // (Nov 2026, atas permintaan Bos Besar: editan hari lain aman).
+    // Gabung tarikan dengan kegiatan terkunci (05 Des 2026, kunci per
+    // kegiatan): kegiatan terkunci dipertahankan pada posisinya; slot
+    // tidak terkunci diisi berita segar sesuai urutan; kegiatan tidak
+    // terkunci yang berlebih (tanpa pengganti segar) dihapus; berita
+    // segar yang tersisa (lebih banyak dari slot lama) ditambahkan di
+    // akhir. Dipakai tarik harian + tarik mingguan.
+    function gabungKegiatanTerkunci(lama, baru) {
+      const hasil = [];
+      let bi = 0;
+      const maks = Math.max((lama || []).length, (baru || []).length);
+      for (let i = 0; i < maks; i++) {
+        if (lama[i] && lama[i].kunci) { hasil.push(lama[i]); continue; }
+        if (bi < baru.length) { hasil.push(baru[bi++]); }
+      }
+      while (bi < baru.length) hasil.push(baru[bi++]);
+      return hasil;
+    }
     async function tarikBeritaMingguIni(hanyaTanggal) {
       if (sedangTarik) return;
       // K21: argumen string yang bukan tanggal ISO kalender yang sah
@@ -691,6 +711,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             state.hari[idx] = hariBaru;
             if (lama.tutup !== undefined) state.hari[idx].tutup = lama.tutup;
             if (lama.kunci !== undefined) state.hari[idx].kunci = lama.kunci;
+            // 05 Des 2026: kegiatan terkunci bertahan saat tarik harian —
+            // digabung pada posisinya, hanya yang tidak terkunci diganti.
+            if (Array.isArray(lama.kegiatan) && lama.kegiatan.some((k) => k && k.kunci)) {
+              state.hari[idx].kegiatan = gabungKegiatanTerkunci(lama.kegiatan, hariBaru.kegiatan || []);
+            }
           } else { state.hari.push(hariBaru); state.hari.sort((x, y) => String(x.tanggal || '').localeCompare(String(y.tanggal || ''))); }
           // Tindak lanjut HAPUS-SAJA (22 Nov 2026, RALAT Bos Besar):
           // kegiatan baru yang masuk lewat tarikan hari ini TIDAK
@@ -707,15 +732,34 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           // masih di dalam periode ini yang dipertahankan; hari terkunci
           // di luar periode ikut berganti saat periode diubah.
           const terkunci = {};
+          const kunciKegiatanHari = {};
           state.hari.forEach((h) => {
-            if (h && h.kunci && h.tanggal) {
+            if (h && h.tanggal) {
               const d = parseTgl(h.tanggal);
-              if (d && d >= mulai && d <= akhir) terkunci[h.tanggal] = h;
+              if (d && d >= mulai && d <= akhir) {
+                if (h.kunci) terkunci[h.tanggal] = h;
+                else if (Array.isArray(h.kegiatan) && h.kegiatan.some((k) => k && k.kunci)) kunciKegiatanHari[h.tanggal] = h;
+              }
             }
           });
           const semuaTgl = new Set(Object.keys(perHari));
           Object.keys(terkunci).forEach((t) => semuaTgl.add(t));
-          state.hari = Array.from(semuaTgl).sort().map((k) => terkunci[k] || perHari[k]);
+          Object.keys(kunciKegiatanHari).forEach((t) => semuaTgl.add(t));
+          state.hari = Array.from(semuaTgl).sort().map((k) => {
+            if (terkunci[k]) return terkunci[k];
+            if (kunciKegiatanHari[k]) {
+              const lama = kunciKegiatanHari[k];
+              const segar = perHari[k];
+              // Tanpa berita segar: hari dipertahankan utuh (yang tidak
+              // terkunci tidak dihapus tanpa pengganti). Ada berita segar:
+              // gabung pada posisi — terkunci bertahan, sisanya diganti.
+              if (!segar) return lama;
+              const gabung = { tanggal: segar.tanggal, kegiatan: gabungKegiatanTerkunci(lama.kegiatan || [], segar.kegiatan || []) };
+              if (lama.tutup !== undefined) gabung.tutup = lama.tutup;
+              return gabung;
+            }
+            return perHari[k];
+          });
           // Tindak lanjut TIDAK disentuh tarikan mingguan (22 Nov
           // 2026, RALAT Bos Besar): daftar mulai kosong dan hanya
           // terisi lewat tombol "✨ Generate Tindak Lanjut" setelah
@@ -1302,7 +1346,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       state.tindakLanjutAsal = simpanAsal;
       state.tindakLanjutTerkunci = simpanTerkunci;
     }
-    function infoDraf(pesan) { const info = $('sp-draf-info'); if (info) info.textContent = pesan; }
+    // 05 Des 2026: info draf kini lewat toast melayang yang sama —
+    // dulu teks kecil di atas halaman (#sp-draf-info) sehingga hasil
+    // simpan hanya terlihat bila menggulir ke atas. Elemen itu kini
+    // dibiarkan menampilkan teks bantuan Model Word-nya saja.
+    function infoDraf(pesan, ok) { tampilToast(pesan, ok !== false); }
     let timerSimpan = null;
     // Server saja (27 Nov 2026, perintah Bos Besar): draf HANYA di
     // server — tidak ada salinan di peramban. Bila laporan berisi tapi
@@ -1322,7 +1370,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         // Server saja (27 Nov 2026): ketikan langsung dikirim ke
         // server (debounce) — laporan kosong tidak membuat berkas.
         if (!pastikanDrafTerbuka()) {
-          infoDraf('Perubahan belum disimpan — ketuk 💾 Simpan Draft untuk menyimpan ke server.');
+          infoDraf('Perubahan belum disimpan — ketuk 💾 Simpan Draft untuk menyimpan ke server.', false);
           return;
         }
         infoDraf('Menyimpan ke server…');
@@ -1465,10 +1513,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           // drafnya.
           sinkronGagalUlang++;
           if (sinkronGagalUlang <= 3) {
-            infoDraf('Server belum terjangkau — perubahan belum tersimpan; mencoba lagi otomatis…');
+            infoDraf('Server belum terjangkau — perubahan belum tersimpan; mencoba lagi otomatis…', false);
             setTimeout(jadwalSinkronServer, 5000);
           } else {
-            infoDraf('Server belum terjangkau — perubahan belum tersimpan; akan dikirim lagi saat ada perubahan berikutnya.');
+            infoDraf('Server belum terjangkau — perubahan belum tersimpan; akan dikirim lagi saat ada perubahan berikutnya.', false);
           }
         }
       } finally {
@@ -1485,7 +1533,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       try {
         const r = await workerGet('/redaksi/api/sepekan/draf/daftar', { timeoutMs: 15000 });
         if (!r || !r.ok || !Array.isArray(r.daftar)) {
-          infoDraf('Server belum terjangkau — daftar draf belum bisa dimuat.');
+          infoDraf('Server belum terjangkau — daftar draf belum bisa dimuat.', false);
           return false;
         }
         daftarDraf = r.daftar;
@@ -1499,7 +1547,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         bersihkanSalinanLokal();
         return true;
       } catch {
-        infoDraf('Server belum terjangkau — daftar draf belum bisa dimuat.');
+        infoDraf('Server belum terjangkau — daftar draf belum bisa dimuat.', false);
         return false;
       }
     }
@@ -1645,20 +1693,41 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       const panel = $('sp-panel-buka');
       if (panel) panel.classList.add('hidden');
     }
-    function showStatus(pesan, ok) {
-      const el = $('status');
-      if (!el) return;
-      el.classList.remove('hidden');
-      el.textContent = pesan;
-      el.style.background = ok ? '#dcfce7' : '#fee2e2';
-      el.style.color = ok ? '#166534' : '#991b1b';
-      el.style.border = '1px solid ' + (ok ? '#86efac' : '#fca5a5');
-      // 21 Nov 2026: gulir pesan ke tampilan bila sedang di luar layar
-      // (pesan ada di atas halaman; pengguna yang sedang di bagian bawah
-      // — mis. menekan "✨ Generate Tindak Lanjut" — tidak melihatnya,
-      // sehingga tombol terasa "tidak ada respon"). block:'nearest'
-      // hanya menggulir bila pesannya memang di luar tampilan.
-      try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+    // ---------- Toast melayang + jaga scroll (05 Des 2026) ----------
+    // SATU mekanisme pengumuman untuk seluruh aplikasi: hasil tiap aksi
+    // (simpan, tarik berita, kunci hari, Generate TL, Unduh PDF, hapus,
+    // buka draf, ganti foto, ...) tampil sebagai toast fixed di
+    // bawah-tengah layar, hilang sendiri ~4 detik, tanpa mencuri fokus
+    // dan tanpa menggerakkan halaman. PENYEBAB layar meloncat ke atas
+    // dulu: showStatus lama menampilkan #status di atas halaman lalu
+    // scrollIntoView ke sana — tiap Simpan Draft / aksi lain yang
+    // mengumumkan langsung menggulir viewport ke atas. Elemen #status
+    // dan scrollIntoView itu DIHAPUS; showStatus/infoDraf kini hanya
+    // meneruskan ke tampilToast supaya semua titik pengumuman yang
+    // sudah ada langsung ikut tanpa diubah satu per satu.
+    let spToastTimer = null;
+    function tampilToast(pesan, ok) {
+      const wadah = $('sp-toast'), isi = $('sp-toast-isi');
+      if (!wadah || !isi) return;
+      isi.textContent = pesan;
+      isi.style.background = ok ? '#dcfce7' : '#fee2e2';
+      isi.style.color = ok ? '#166534' : '#991b1b';
+      isi.style.border = '1px solid ' + (ok ? '#86efac' : '#fca5a5');
+      wadah.classList.remove('hidden');
+      wadah.classList.add('flex');
+      clearTimeout(spToastTimer);
+      spToastTimer = setTimeout(() => { wadah.classList.add('hidden'); wadah.classList.remove('flex'); }, 4000);
+    }
+    function showStatus(pesan, ok) { tampilToast(pesan, ok); }
+    // Render ulang tidak boleh menggerakkan viewport: simpan posisi
+    // scroll sebelum innerHTML diganti, kembalikan sesudahnya (clamp
+    // ke batas bawah baru bila konten memendek — mis. hapus hari di
+    // atas posisi layar). Dipakai renderHari + renderTindakLanjut.
+    function jagaScroll(fn) {
+      const y = window.scrollY || 0;
+      fn();
+      const maks = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo(0, Math.min(y, maks));
     }
 
     // ---------- Potong foto (crop) ----------
@@ -1912,7 +1981,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       btn.textContent = semuaTutup ? 'Buka semua' : 'Tutup semua';
       btn.disabled = !ada;
     }
-    function renderHari() {
+    function renderHari() { jagaScroll(renderHariIsi); }
+    function renderHariIsi() {
       perbaruiTombolTutupSemua();
       const wadah = $('sp-hari-list');
       if (!wadah) return;
@@ -1924,6 +1994,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const tutup = !!h.tutup;
         const jmlKeg = h.kegiatan.length;
         const keg = h.kegiatan.map((k, ki) => {
+          // Kunci per kegiatan (05 Des 2026): hari terkunci berarti
+          // semua kegiatannya efektif terkunci; kunci kegiatan sendiri
+          // (k.kunci) hanya mengunci kegiatan itu.
+          const kunciKeg = kunci || !!k.kunci;
           const fotos = k.foto.map((f, fi) => {
             if (!f) return '';
             return '<span class="relative inline-block" data-foto-item="' + hi + ':' + ki + ':' + fi + '">' +
@@ -1931,21 +2005,28 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               // Pegangan seret (05 Des 2026): tekan-tahan lalu seret ke
               // foto lain untuk bertukar posisi. touch-action none supaya
               // di HP tidak bentrok dengan gulir halaman.
-              (kunci ? '' : '<button type="button" data-seret-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-[13px] font-bold leading-none text-white" style="touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="Seret untuk memindah foto" title="Seret untuk memindah foto">⋮⋮</button>') +
-              (kunci ? '' : '<button type="button" data-hapus-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white" aria-label="Hapus foto">×</button>') + '</span>';
+              (kunciKeg ? '' : '<button type="button" data-seret-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-[13px] font-bold leading-none text-white" style="touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none" aria-label="Seret untuk memindah foto" title="Seret untuk memindah foto">⋮⋮</button>') +
+              (kunciKeg ? '' : '<button type="button" data-hapus-foto="' + hi + ':' + ki + ':' + fi + '" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white" aria-label="Hapus foto">×</button>') + '</span>';
           }).join('');
           return '<div class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<span class="text-sm font-bold">Kegiatan ' + (ki + 1) + '</span>' +
-              (kunci ? '' : '<button type="button" data-hapus-kegiatan="' + hi + ':' + ki + '" class="text-xs font-bold text-red-600 hover:underline">Hapus kegiatan</button>') +
+              '<span class="flex items-center gap-2">' +
+              // Gembok per kegiatan (05 Des 2026): bila hari terkunci,
+              // gembok hari yang memerintah sehingga tombol ini tidak
+              // ditampilkan; bila kegiatan sendiri terkunci, tombol tetap
+              // tampil supaya bisa dibuka lagi.
+              (kunci ? '' : '<button type="button" data-kunci-kegiatan="' + hi + ':' + ki + '" class="shrink-0 rounded-lg border px-2 py-0.5 text-[11px] font-bold ' + (k.kunci ? 'border-transparent bg-[#FACC15] text-[#0A2540]' : 'border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800') + '" aria-label="' + (k.kunci ? 'Buka kunci kegiatan ini' : 'Kunci kegiatan ini') + '">' + (k.kunci ? '🔒 Terkunci' : '🔓 Kunci') + '</button>') +
+              (kunciKeg ? '' : '<button type="button" data-hapus-kegiatan="' + hi + ':' + ki + '" class="text-xs font-bold text-red-600 hover:underline">Hapus kegiatan</button>') +
+              '</span>' +
             '</div>' +
             '<label class="mt-2 block"><span class="block text-xs font-bold">Judul kegiatan</span>' +
-              '<input type="text" data-judul-kegiatan="' + hi + ':' + ki + '" value="' + esc(k.judul) + '" placeholder="Contoh: Apel Pagi Kanwil Ditjenpas Bengkulu" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"' + (kunci ? ' disabled' : '') + ' /></label>' +
+              '<input type="text" data-judul-kegiatan="' + hi + ':' + ki + '" value="' + esc(k.judul) + '" placeholder="Contoh: Apel Pagi Kanwil Ditjenpas Bengkulu" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"' + (kunciKeg ? ' disabled' : '') + ' /></label>' +
             '<label class="mt-2 block"><span class="block text-xs font-bold">Narasi</span>' +
-              '<textarea rows="5" data-narasi-kegiatan="' + hi + ':' + ki + '" placeholder="Tulis narasi kegiatan…" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed dark:border-slate-700 dark:bg-slate-900"' + (kunci ? ' disabled' : '') + '>' + esc(k.narasi) + '</textarea></label>' +
+              '<textarea rows="5" data-narasi-kegiatan="' + hi + ':' + ki + '" placeholder="Tulis narasi kegiatan…" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed dark:border-slate-700 dark:bg-slate-900"' + (kunciKeg ? ' disabled' : '') + '>' + esc(k.narasi) + '</textarea></label>' +
             '<div class="mt-2"><span class="block text-xs font-bold">Foto kegiatan (maks 6)</span>' +
               '<div class="mt-1 flex flex-wrap items-center gap-2">' + fotos +
-              (!kunci && k.foto.filter(Boolean).length < 6 ? '<label class="flex h-20 w-28 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 hover:border-[#0A2540] dark:border-slate-700">+ Tambah foto<input type="file" accept="image/*" data-tambah-foto="' + hi + ':' + ki + '" class="hidden" /></label>' : '') +
+              (!kunciKeg && k.foto.filter(Boolean).length < 6 ? '<label class="flex h-20 w-28 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 hover:border-[#0A2540] dark:border-slate-700">+ Tambah foto<input type="file" accept="image/*" data-tambah-foto="' + hi + ':' + ki + '" class="hidden" /></label>' : '') +
               '</div></div></div>';
         }).join('');
         return '<article class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">' +
@@ -1974,7 +2055,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // kotak teks yang langsung tersimpan ke draf + pratinjau. Daftar
     // mulai kosong (22 Nov 2026, RALAT Bos Besar) — petunjuk di bawah
     // mengarahkan ke tombol "✨ Generate Tindak Lanjut".
-    function renderTindakLanjut() {
+    function renderTindakLanjut() { jagaScroll(renderTindakLanjutIsi); }
+    function renderTindakLanjutIsi() {
       const wadah = $('sp-tindak-list');
       if (!wadah) return;
       pastikanAsalTindakLanjut();
@@ -3008,6 +3090,28 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           }
           return;
         }
+        // Kunci per kegiatan (05 Des 2026): gembok sendiri di kepala
+        // kegiatan — hari terkunci berarti semua kegiatannya efektif
+        // terkunci; membuka gembok hari TIDAK membuka gembok kegiatan
+        // yang dikunci sendiri. Tombol tidak dirender bila hari
+        // terkunci (gembok hari yang memerintah); penjaga !h.kunci di
+        // sini pertahanan tambahan.
+        const kunciKeg = t.closest('[data-kunci-kegiatan]');
+        if (kunciKeg) {
+          const [hi, ki] = kunciKeg.dataset.kunciKegiatan.split(':').map(Number);
+          const h = state.hari[hi];
+          const keg = h && h.kegiatan && h.kegiatan[ki];
+          if (keg && !h.kunci) {
+            keg.kunci = !keg.kunci;
+            simpanDraf();
+            renderHari();
+            renderPratinjau();
+            showStatus(keg.kunci
+              ? 'Kegiatan ' + (ki + 1) + ' dikunci — tidak akan tertimpa tarikan dan tidak bisa diedit sampai gembok dibuka.'
+              : 'Kunci kegiatan ' + (ki + 1) + ' dibuka — kegiatan bisa diedit dan ditarik ulang lagi.', true);
+          }
+          return;
+        }
         const tarikHari = t.closest('[data-tarik-hari]');
         if (tarikHari) {
           // K21: pertahanan kedua — tanggal kosong/tak valid ditolak
@@ -3079,7 +3183,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const h = state.hari[hi];
         if (!h || h.kunci) return false;
         const keg = h.kegiatan && h.kegiatan[ki];
-        if (!keg || !Array.isArray(keg.foto)) return false;
+        if (!keg || keg.kunci || !Array.isArray(keg.foto)) return false;
         if (fi === ti) return false;
         if (fi < 0 || ti < 0 || fi >= keg.foto.length || ti >= keg.foto.length) return false;
         const tmp = keg.foto[fi];
