@@ -18,6 +18,16 @@ export const GET: APIRoute = async () => {
     tanggal: e.data.publishDate.toISOString().slice(0, 10),
     image: e.data.image,
     thumb: thumbCover(e.data.image, 640),
+    // Kolom tampilan untuk daftar Kelola Berita (05 Des 2026): daftar
+    // kini dimuat klien langsung dari indeks ini (bukan dari Worker yang
+    // mengunduh semua .md lewat GitHub API) — jadi kolom yang dipakai
+    // loadArticles harus ada di sini: featured (hero Pilihan Redaksi),
+    // source (lencana Artikel ZonaPas/JurnalPAS/Contoh), imageCaption
+    // (teks alt sampul). Isi badan narasi SENGAJA tidak ikut (indeks
+    // tetap ringan; penjaga sampul K18 kini memeriksa frontmatter saja).
+    featured: e.data.featured ?? false,
+    source: e.data.source ?? null,
+    imageCaption: e.data.imageCaption ?? null,
   }));
   return new Response(JSON.stringify(index), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },

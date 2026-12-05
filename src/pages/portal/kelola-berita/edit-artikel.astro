@@ -126,7 +126,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=26"></script>
+  <script is:inline src="/kelola-umum.js?v=27"></script>
   <script>
 
 
@@ -159,7 +159,16 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             }
           }
           showStatus('Berita "' + (a.data.title || a.slug) + '" dihapus.' + catatanSampul + ' Situs diperbarui setelah rebuild sekitar 1–2 menit.', true);
-          await loadArticles();
+          // Hapus dari daftar di memori (05 Des 2026) — muat ulang
+          // penuh tidak diperlukan; indeks baru memuat perubahan
+          // setelah rebuild. Bila yang dihapus adalah artikel yang
+          // dititipkan di sesi ini, hapus juga titipannya.
+          articles = articles.filter((x) => x.slug !== a.slug);
+          try {
+            const mentah = sessionStorage.getItem('zonapas-artikel-baru');
+            if (mentah && JSON.parse(mentah).slug === a.slug) sessionStorage.removeItem('zonapas-artikel-baru');
+          } catch {}
+          renderLists();
         } catch (err) {
           showStatus('Gagal menghapus: ' + err.message, false);
         }

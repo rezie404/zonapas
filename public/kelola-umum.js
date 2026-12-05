@@ -770,65 +770,108 @@
     }
 
 
-    // ---------- Gabung halaman daftar (24 Nov 2026) ----------
-    // Endpoint daftar di Worker kini berhalaman (maks 40 berkas per
-    // panggilan) karena Worker paket gratis hanya mengizinkan 50
-    // subrequest eksternal per invocation — 61 artikel = 62 subrequest,
-    // sehingga artikel berawalan huruf akhir alfabet hilang diam-diam
-    // dari Edit Berita. muatHalaman(offset, batas) mengembalikan
-    // { items, total }. Berhenti bila halaman pendek (< batas) atau
-    // total tercapai; pengaman maks 25 halaman. Halaman yang gagal
-    // dilempar pemanggil (jangan tampilkan daftar sebagian).
-    // [AWAL] Fungsi murni gabung halaman daftar
-    async function gabungHalamanDaftar(muatHalaman, batas) {
-      const semua = [];
-      let offset = 0;
-      let total = null;
-      for (let halaman = 0; halaman < 25; halaman++) {
-        const d = await muatHalaman(offset, batas);
-        if (!d || !Array.isArray(d.items)) throw new Error('Daftar berhalaman tidak sah.');
-        semua.push(...d.items);
-        total = (typeof d.total === 'number') ? d.total : semua.length;
-        if (d.items.length < batas) break;
-        if (semua.length >= total) break;
-        offset += batas;
-      }
-      return semua;
-    }
-    // [AKHIR] Fungsi murni gabung halaman daftar
-
-
     async function loadArticles() {
-      // Muat daftar HANYA lewat Worker (same-origin, 05 Des 2026).
-      // Fallback gh() langsung ke api.github.com DIHAPUS: tanpa token
-      // (login Google) panggilan itu tanpa autentikasi dan kena batas
-      // GitHub 60/jam/IP bersama — persis penyebab spanduk "API rate
-      // limit exceeded" di Tulis Artikel — dan memuat 121 berkas satu
-      // per satu akan menghabiskan sendiri batas itu. Bila Worker gagal,
-      // galat ramah yang tampil (pesan mentah GitHub disaring).
-      let viaWorker = null;
+      // Daftar dari search-index.json situs tayang (05 Des 2026).
+      // SATU fetch same-origin tanpa autentikasi, NOL panggilan GitHub
+      // API: memuat daftar lewat Worker (1 listing + 121 isi ≈ 164
+      // request per muat penuh) telah menghabiskan batas GitHub 5000/jam
+      // milik Worker (05 Des 2026 siang). Cache-buster supaya tidak
+      // kena salinan usang dari edge cache.
+      // Kolom yang dipakai daftar (judul, ringkasan, kategori, UPT,
+      // tag, penulis, tanggal, gambar, keterangan gambar, featured,
+      // source) semuanya ada di indeks; yang TIDAK ada di indeks:
+      // - sha: hanya dibutuhkan saat SIMPAN edit, dan itu didapat lewat
+      //   ?slug= (muatUntukEdit) — daftar tidak memakainya. Jalur hapus
+      //   (githubHapus) menerima sha kosong: Worker mengambil sha
+      //   sendiri dari GitHub (1 panggilan per hapus).
+      // - body: hanya dipakai penjaga sampul K18 (sampul yang dikutip
+      //   di badan artikel lain). Tanpa body, penjaga itu memeriksa
+      //   frontmatter saja — sampul yang dipakai sebagai gambar sampul
+      //   artikel lain tetap terlindungi; yang dikutip di dalam badan
+      //   narasi saja tidak terdeteksi (kasus langka).
+      // - bolehEdit: dilengkapi dari Worker /artikel-izin (DO saja,
+      //   tanpa GitHub). Bila peta izin gagal dimuat, daftar tetap
+      //   tampil dengan bolehEdit=false (admin tetap melihat tombol
+      //   Ubah lewat peran==='admin').
+      // Kesegaran: indeks dibangun ulang tiap deploy — artikel yang
+      // baru disimpan/diedit mungkin belum ada di indeks sampai rebuild
+      // selesai. Artikel yang baru saja disimpan/diedit di sesi ini
+      // dititipkan lewat sessionStorage ('zonapas-artikel-baru', ditulis
+      // Tulis Artikel saat simpan berhasil) dan digabungkan di sini.
+      let entri = null;
       try {
-        viaWorker = await gabungHalamanDaftar(async (offset, batas) => {
-          const d = await workerGet('/redaksi/api/artikel-terbit?limit=' + batas + '&offset=' + offset);
-          if (!d || !d.ok || !Array.isArray(d.articles)) throw new Error((d && d.error) || 'Worker mengembalikan daftar yang tidak sah.');
-          return { items: d.articles, total: d.total };
-        }, 40);
+        const res = await fetch('/search-index.json?v=' + Date.now(), { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('Indeks berita tidak bisa dimuat (HTTP ' + res.status + ').');
+        entri = await res.json();
+        if (!Array.isArray(entri)) throw new Error('Indeks berita tidak sah.');
       } catch (e) {
-        console.warn('Daftar berita via Worker gagal:', e);
+        console.warn('Daftar berita via search-index gagal:', e);
         throw new Error(pesanMuatRamah(e));
       }
       const loaded = [];
-      for (const f of viaWorker) {
-        try {
-          const parsed = parseFrontmatter(f.content || '');
-          // bolehEdit dari Worker (15 Nov 2026): Penyunting hanya untuk
-          // miliknya sendiri dan milik Penulis; tanpa nilai ini tombol
-          // Ubah tidak tampil.
-          loaded.push({ slug: f.slug, path: f.path, sha: f.sha, data: parsed.data, body: parsed.body, bolehEdit: f.bolehEdit === true });
-        } catch (e) {
-          console.warn('Gagal memuat ' + f.slug, e);
-        }
+      for (const f of entri) {
+        if (!f || !f.slug) continue;
+        loaded.push({
+          slug: f.slug,
+          path: 'src/content/berita/' + f.slug + '.md',
+          sha: '',
+          data: {
+            title: f.title || '',
+            summary: f.summary || '',
+            category: f.category || '',
+            tags: Array.isArray(f.tags) ? f.tags : [],
+            author: f.author || '',
+            publishDate: f.tanggal || '',
+            image: f.image || '',
+            imageCaption: f.imageCaption || '',
+            featured: f.featured === true,
+            source: f.source || '',
+            upt: f.upt || '',
+          },
+          body: '',
+          bolehEdit: false,
+        });
       }
+      // Peta izin edit (DO saja, tanpa GitHub) — gagal dimuat tidak
+      // menggagalkan daftar (lihat komentar di atas).
+      try {
+        const izin = await workerGet('/redaksi/api/artikel-izin');
+        const peta = (izin && izin.izin) || {};
+        for (const a of loaded) {
+          if (peta[a.slug] && peta[a.slug].bolehEdit === true) a.bolehEdit = true;
+        }
+      } catch (e) {
+        console.warn('Peta izin edit gagal dimuat (daftar tetap tampil):', e);
+      }
+      // Artikel yang baru disimpan/diedit di sesi ini (lihat atas).
+      try {
+        const mentah = sessionStorage.getItem('zonapas-artikel-baru');
+        if (mentah) {
+          const baru = JSON.parse(mentah);
+          if (baru && baru.slug && baru.data) {
+            const sudah = loaded.find((x) => x.slug === baru.slug);
+            if (sudah) {
+              // Indeks sudah memuatnya: bandingkan judul — bila sama,
+              // rebuild sudah menangkap simpanannya, titipan boleh dihapus.
+              if ((sudah.data.title || '') === (baru.data.title || '')) {
+                sessionStorage.removeItem('zonapas-artikel-baru');
+              } else {
+                sudah.data = { ...sudah.data, ...baru.data };
+                sudah.bolehEdit = true;
+              }
+            } else {
+              loaded.unshift({
+                slug: baru.slug,
+                path: 'src/content/berita/' + baru.slug + '.md',
+                sha: '',
+                data: baru.data,
+                body: '',
+                bolehEdit: true,
+              });
+            }
+          }
+        }
+      } catch (e) { /* titipan rusak: abaikan */ }
       loaded.sort((a, b) => String(b.data.publishDate || '').localeCompare(String(a.data.publishDate || '')));
       articles = loaded;
       renderLists();

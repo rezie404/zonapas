@@ -311,7 +311,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Pemeriksa typo (public/cek-typo.mjs) — dimuat sebagai modul terpisah
        supaya logikanya bisa diuji lewat node; diekspos ke window.__cekTypo. -->
   <script type="module" src="/cek-typo.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=26"></script>
+  <script is:inline src="/kelola-umum.js?v=27"></script>
   <script>
 
 
@@ -1515,6 +1515,25 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           teksKonfirmasi += ' Perhatian: sapuan Headline gagal memeriksa berita lain — periksa daftar Headline di Kelola Berita sebelum menerbitkan berita berikutnya.';
         }
         try { sessionStorage.setItem('zonapas-konfirmasi-berita', JSON.stringify({ teks: teksKonfirmasi })); } catch {}
+        // Titipan untuk daftar Edit Artikel (05 Des 2026): daftar kini
+        // dimuat dari search-index.json yang baru diperbarui saat
+        // rebuild — artikel yang baru disimpan/diedit belum ada di
+        // indeks sampai rebuild selesai. Titipkan datanya di
+        // sessionStorage supaya loadArticles langsung menampilkannya;
+        // loadArticles menghapus titipan ini begitu indeks sudah
+        // menangkap simpanannya (judul sama).
+        try {
+          sessionStorage.setItem('zonapas-artikel-baru', JSON.stringify({
+            slug: finalSlug,
+            data: {
+              title, summary: data.summary, category: data.category,
+              tags: data.tags, author: data.author,
+              publishDate: data.publishDate, image,
+              imageCaption: data.imageCaption, featured: !!data.featured,
+              source: 'zonapas', upt: data.upt || '',
+            },
+          }));
+        } catch {}
         window.location.href = '/portal/kelola-berita/edit-artikel/';
       } catch (err) {
         // 403 dari aturan peran/Headline: tampilkan pesan aslinya, bukan

@@ -170,7 +170,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Olah video ZonaPasTV (public/olah-video.mjs) — trim + intro/outro via
        ffmpeg.wasm; diekspos ke window.__olahVideo. -->
   <script type="module" src="/olah-video.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=26"></script>
+  <script is:inline src="/kelola-umum.js?v=27"></script>
   <script>
 
     // Hook: dimuat setelah login (dipanggil setLoggedIn di kelola-umum.js).
@@ -253,34 +253,40 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
 
     async function muatVideo() {
-      // Daftar video HANYA lewat Worker (GET /redaksi/api/video-terbit,
-      // 05 Des 2026): di HP Bos Besar api.github.com sering tidak
-      // terjangkau sehingga muat langsung (gh) gagal total dan daftar
-      // video tidak pernah tampil. Fallback gh() DIHAPUS — pola yang sama
-      // seperti muatVideoEdit di Edit Video dan loadArticles untuk artikel.
+      // Daftar video dari video-index.json situs tayang (05 Des 2026).
+      // SATU fetch same-origin, NOL panggilan GitHub API: daftar lewat
+      // Worker (1 listing + isi tiap .md) ikut menghabiskan batas
+      // GitHub 5000/jam milik Worker, pola yang sama dengan daftar
+      // artikel. sha TIDAK ada di indeks — hapus video tidak butuh sha
+      // (githubHapus mengambilnya sendiri dari GitHub, 1 panggilan).
       try {
-        const semua = await gabungHalamanDaftar(async (offset, batas) => {
-          const r = await workerGet('/redaksi/api/video-terbit?limit=' + batas + '&offset=' + offset);
-          if (!r || !r.ok || !Array.isArray(r.videos)) throw new Error((r && r.error) || 'Worker mengembalikan daftar yang tidak sah.');
-          return { items: r.videos, total: r.total };
-        }, 40);
+        const res = await fetch('/video-index.json?v=' + Date.now(), { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('Indeks video tidak bisa dimuat (HTTP ' + res.status + ').');
+        const entri = await res.json();
+        if (!Array.isArray(entri)) throw new Error('Indeks video tidak sah.');
         const loaded = [];
-        for (const v of semua) {
-          try {
-            const parsed = parseFrontmatter(v.content || '');
-            loaded.push({ slug: v.slug, path: v.path, sha: v.sha, data: parsed.data });
-          } catch (e) {
-            console.warn('Gagal memuat video ' + v.slug, e);
-          }
+        for (const f of entri) {
+          if (!f || !f.slug) continue;
+          loaded.push({
+            slug: f.slug,
+            path: 'src/content/video/' + f.slug + '.md',
+            sha: '',
+            data: {
+              title: f.title || '',
+              description: f.description || '',
+              video: f.video || '',
+              poster: f.poster || '',
+              publishDate: f.publishDate || '',
+              author: f.author || 'Rezie',
+            },
+          });
         }
         loaded.sort((a, b) => String(b.data.publishDate || '').localeCompare(String(a.data.publishDate || '')));
         videos = loaded;
         renderVideoList();
         return;
       } catch (e) {
-        console.warn('Daftar video via Worker gagal:', e);
-        // Folder belum ada (belum pernah ada video): anggap kosong.
-        if (e && e.status === 404) { videos = []; renderVideoList(); return; }
+        console.warn('Daftar video via video-index gagal:', e);
         throw new Error(pesanMuatRamah(e));
       }
     }
@@ -706,7 +712,17 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         resetTrim();
         resetSampul();
         const wrap = $('yt-progress-wrap'); if (wrap) wrap.classList.add('hidden');
-        await muatVideo();
+        // Video baru masuk daftar di memori — indeks video baru
+        // memuatnya setelah rebuild (05 Des 2026).
+        if (!videos.some((x) => x.slug === finalSlug)) {
+          videos.unshift({
+            slug: finalSlug,
+            path: 'src/content/video/' + finalSlug + '.md',
+            sha: '',
+            data: { title: judul, description: deskripsi, video: 'https://www.youtube.com/watch?v=' + ytId, poster: posterPath, publishDate: tanggal, author: (identitas && identitas.nama) || 'Rezie' },
+          });
+          renderVideoList();
+        }
       } catch (err) {
         // Bila YouTube sudah berhasil (ytId terisi), pesan galat sudah
         // menyebut itu secara lengkap (lihat blok tulis .md di atas) —
@@ -743,7 +759,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             }
           }
           showStatus('Video "' + (v.data.title || v.slug) + '" dihapus.' + catatanSampul + ' Situs diperbarui setelah rebuild sekitar 1–2 menit.', true);
-          await muatVideo();
+          // Hapus dari daftar di memori (05 Des 2026) — indeks video
+          // baru memuat perubahan setelah rebuild.
+          videos = videos.filter((x) => x.slug !== v.slug);
+          renderVideoList();
         } catch (err) {
           showStatus('Gagal menghapus video: ' + err.message, false);
         }
