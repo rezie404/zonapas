@@ -9,7 +9,7 @@ image: "/images/optimalkan-kesiapan-nataru-2026-2027-kantor-wilayah-ditjenpas-be
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
 featured: false
 breaking: true
-breakingSince: "2026-12-07T08:37:32.663Z"
+breakingSince: "2026-12-07T08:37:43.773Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
