@@ -13,6 +13,7 @@ breakingSince: "2026-12-07T08:37:43.773Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 729
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti rapat virtual Pengarahan Direktur Jenderal Pemasyarakatan kepada jajaran Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan tentang Persiapan Hari Raya Natal 2026 dan Tahun Baru 2027 secara daring. Kegiatan ini diselenggarakan oleh Direktorat Jenderal Pemasyarakatan Kementerian Imigrasi dan Pemasyarakatan dan diikuti oleh jajaran Kepala Kantor Wilayah Ditjenpas.
