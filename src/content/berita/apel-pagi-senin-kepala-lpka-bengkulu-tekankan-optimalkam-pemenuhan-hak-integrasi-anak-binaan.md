@@ -13,6 +13,7 @@ breakingSince: "2026-12-07T05:17:45.025Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 721
 ---
 
 **Bengkulu** – Mengawali pelaksanaan tugas dengan semangat dan komitmen bersama, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu menggelar apel pagi yang dipimpin langsung oleh Kepala LPKA Bengkulu, Elizama Gori, di Lapangan Apel LPKA Bengkulu, Senin (7/12/2026).
