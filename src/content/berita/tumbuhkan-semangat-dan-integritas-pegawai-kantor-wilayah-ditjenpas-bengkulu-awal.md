@@ -13,6 +13,7 @@ breakingSince: "2026-12-07T08:07:28.947Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 726
 ---
 
 **Bengkulu** – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengawali aktivitas kerja dengan melaksanakan apel pagi yang diikuti oleh seluruh pegawai dan peserta magang pada Senin (07/12/2026). Kegiatan ini menjadi bagian dari upaya menanamkan kedisiplinan sekaligus membangun kesiapan seluruh jajaran dalam menjalankan tugas dan tanggung jawab.
