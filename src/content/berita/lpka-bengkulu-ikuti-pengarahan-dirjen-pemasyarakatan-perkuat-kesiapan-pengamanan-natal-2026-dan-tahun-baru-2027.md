@@ -13,6 +13,7 @@ breakingSince: "2026-12-07T06:17:47.526Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 723
 ---
 
 **Bengkulu** – Kepala LPKA Bengkulu, Elizama Gori, bersama jajaran pejabat struktural mengikuti pengarahan Direktur Jenderal Pemasyarakatan, Mashudi, secara virtual sebagai langkah memperkuat kesiapan pelaksanaan tugas dan pengamanan menjelang Natal dan Tahun Baru.
