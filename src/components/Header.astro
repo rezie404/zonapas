@@ -657,7 +657,11 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
           if (d && d.ok && d.user) {
             sedangMasuk = true;
             penggunaSaatIni = d.user;
-            if (!diKelola) { perbaruiHeader(d.user); pasangMenuProfil(d.user); perbaruiLencanaAntrean(d.user); }
+            if (!diKelola) { perbaruiHeader(d.user); pasangMenuProfil(d.user); }
+            // Lencana TIDAK ikut gerbang diKelola (7 Des 2026): login
+            // mendarat di /portal/ (diKelola) — lencana harus langsung
+            // muncul saat login, bukan baru saat masuk antrean.
+            perbaruiLencanaAntrean(d.user);
             catatAktivitas();
             cekIdle();
             return true;
@@ -667,8 +671,12 @@ const isMasukPage = currentPath === '/masuk' || currentPath === '/masuk/';
         .catch(function () { return false; });
     }
     // Dipanggil kelola-umum.js setelah login berhasil di halaman Portal,
-    // supaya header ikut berubah tanpa menunggu muat ulang.
-    window.__segarkanHeaderLogin = function () { if (!diKelola) cekLoginHeader(); };
+    // supaya header ikut berubah tanpa menunggu muat ulang. Sengaja TIDAK
+    // digerbang diKelola (7 Des 2026): cekLoginHeader sendiri yang
+    // menggerbang perbaruiHeader/pasangMenuProfil di /portal/, sementara
+    // lencana harus ikut tersegar — login lewat popup di /portal/ tanpa
+    // muat ulang pun harus langsung memunculkan lencana.
+    window.__segarkanHeaderLogin = function () { cekLoginHeader(); };
     pasangPanelNotif();
     cekLoginHeader().then(function (ok) {
       // Bila cookie belum ada saat header dicek (kelola-umum.js baru menukar
