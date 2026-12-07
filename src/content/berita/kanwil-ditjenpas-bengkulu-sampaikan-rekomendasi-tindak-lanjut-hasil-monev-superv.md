@@ -13,6 +13,7 @@ breakingSince: "2026-12-07T08:37:28.562Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 727
 ---
 
 **Bengkulu** – Jajaran Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menyampaikan rekomendasi tindak lanjut hasil Monitoring dan Evaluasi (Monev) atas pelaksanaan Supervisi Terpadu di Rumah Tahanan Negara (Rutan) Kelas IIB Manna pada Senin (07/12/2026). Penyampaian rekomendasi ini merupakan bagian dari upaya memastikan hasil supervisi dapat ditindaklanjuti secara optimal sesuai dengan tugas dan fungsi masing-masing bidang.
