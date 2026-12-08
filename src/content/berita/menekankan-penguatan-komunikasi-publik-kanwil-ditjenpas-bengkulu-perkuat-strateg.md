@@ -9,7 +9,7 @@ image: "/images/menekankan-penguatan-komunikasi-publik-kanwil-ditjenpas-bengkulu
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
 featured: false
 breaking: true
-breakingSince: "2026-12-08T08:07:50.697Z"
+breakingSince: "2026-12-08T08:08:11.911Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
