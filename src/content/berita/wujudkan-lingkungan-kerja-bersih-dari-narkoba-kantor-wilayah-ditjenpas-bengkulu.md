@@ -13,6 +13,7 @@ breakingSince: "2026-12-08T08:08:29.441Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 738
 ---
 
 **Bengkulu** – Dalam rangka mewujudkan lingkungan kerja yang bersih dari penyalahgunaan narkoba, seluruh pegawai Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu melaksanakan tes urine pada Selasa (08/12/2026). Kegiatan ini merupakan bentuk komitmen jajaran Kanwil Ditjenpas Bengkulu dalam mendukung upaya pencegahan dan pemberantasan penyalahgunaan serta peredaran gelap narkotika.
