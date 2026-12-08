@@ -13,6 +13,7 @@ breakingSince: "2026-12-08T05:47:05.608Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 731
 ---
 
 **Bengkulu** – Pembinaan karakter menjadi salah satu aspek penting dalam membentuk pribadi yang lebih baik. Melalui kegiatan Zoom Moralitas, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus berupaya menanamkan nilai-nilai moral dan memperkuat kepribadian Anak Binaan sebagai bekal dalam menjalani kehidupan bermasyarakat.
