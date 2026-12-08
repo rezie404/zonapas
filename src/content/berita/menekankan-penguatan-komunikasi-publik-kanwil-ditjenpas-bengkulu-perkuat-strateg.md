@@ -13,6 +13,7 @@ breakingSince: "2026-12-08T08:08:11.911Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 735
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti rapat koordinasi daring Pembahasan Rencana Produksi Konten Kreatif Kementerian Imigrasi dan Pemasyarakatan (Kemenimipas) pada Selasa, 8 Desember 2026. Kegiatan ini diselenggarakan oleh Pusat Data, Informasi, dan Komunikasi Publik Kemenimipas dan diikuti oleh jajaran pimpinan wilayah, pengampu fungsi kehumasan, serta unsur terkait di lingkungan Kemenimipas. 
