@@ -13,6 +13,7 @@ breakingSince: "2026-12-08T06:25:27.366Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 733
 ---
 
 **Bengkulu** – Pemenuhan hak pendidikan bagi Anak Binaan terus menjadi perhatian Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu. Komitmen tersebut diwujudkan melalui fasilitasi pelaksanaan Ujian Susulan tingkat SMA Negeri 01 Kota Bengkulu bagi Anak Binaan kelas X dan XI, Selasa (8/12/2026).
