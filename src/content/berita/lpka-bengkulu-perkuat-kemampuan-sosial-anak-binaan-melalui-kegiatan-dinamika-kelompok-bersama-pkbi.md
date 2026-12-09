@@ -13,6 +13,7 @@ breakingSince: "2026-12-09T04:48:37.640Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 740
 ---
 
 **Bengkulu** – LPKA Bengkulu Perkuat Kemampuan Sosial Anak Binaan melalui Kegiatan Dinamika Kelompok Bersama PKBI
