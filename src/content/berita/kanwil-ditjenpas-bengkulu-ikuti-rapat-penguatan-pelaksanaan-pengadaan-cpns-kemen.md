@@ -13,6 +13,7 @@ breakingSince: "2026-12-09T10:23:08.798Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 741
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti Rapat Penguatan Pelaksanaan Pengadaan Calon Pegawai Negeri Sipil (CPNS) Kementerian Imigrasi dan Pemasyarakatan Tahun Anggaran 2026 pada Rabu (9/12/2026), secara virtual melalui Zoom Meeting. Kegiatan ini diselenggarakan oleh Sekretariat Jenderal Kemenimipas sebagai upaya mendukung kelancaran dan optimalisasi proses pengadaan CPNS di lingkungan kementerian.
