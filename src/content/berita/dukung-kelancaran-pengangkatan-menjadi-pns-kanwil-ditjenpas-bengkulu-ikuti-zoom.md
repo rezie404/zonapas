@@ -13,6 +13,7 @@ breakingSince: "2026-12-10T08:50:35.427Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 742
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti kegiatan Zoom pemberitahuan pemberkasan pengangkatan menjadi Pegawai Negeri Sipil (PNS) bagi Calon Pegawai Negeri Sipil (CPNS) Alumni Politeknik Pengayoman Indonesia (Poltekpin) Tahun 2025 yang diselenggarakan oleh Biro Sumber Daya Manusia Sekretariat Jenderal Kementerian Imigrasi dan Pemasyarakatan pada Kamis (10/12/2026). Kegiatan ini bertujuan memberikan informasi dan pemahaman terkait tahapan serta persyaratan administrasi pengangkatan CPNS menjadi PNS.
