@@ -13,6 +13,7 @@ breakingSince: "2026-12-11T11:22:51.874Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 744
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menggelar Uji Kompetensi dalam rangka Program Kebijakan Profiling ASN (ProASN) Tahun Anggaran 2026 yang dilaksanakan di UPT BKN Bengkulu pada Jumat (11/12/2026). Kegiatan ini diselenggarakan merujuk pada Surat Perintah Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu Nomor: WP.8/UM.02.07/211/2026 tanggal 07 Desember 2026, yang didasarkan pada arahan Biro Sumber Daya Manusia Aparatur, Organisasi, dan Ketatalaksanaan Kementerian Imigrasi dan Pemasyarakatan.
