@@ -24,12 +24,19 @@ const APLIKASI = [
     ikon: '📄',
     href: '/portal/aplikasi-pendukung/app-laporan-sepekan/',
   },
+  {
+    slug: 'poster',
+    nama: 'Buat Poster',
+    deskripsi: 'Buat poster Pelantikan, Ulang Tahun, dan Pengumuman Senam Bersama, lalu unduh sebagai JPG/PNG.',
+    ikon: '🖼️',
+    href: '/portal/aplikasi-pendukung/app-buat-poster/',
+  },
 ];
 ---
 
 <BaseLayout
   title="Humas"
-  description="Menu Humas Aplikasi Pendukung — Laporan Publikasi Harian dan Laporan Sepekan Kanwil Ditjenpas Bengkulu."
+  description="Menu Humas Aplikasi Pendukung — Laporan Publikasi Harian, Laporan Sepekan, dan Buat Poster Kanwil Ditjenpas Bengkulu."
 >
   <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
        ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
@@ -41,7 +48,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Humas</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menu Humas — Laporan Publikasi Harian dan Laporan Sepekan Kanwil Ditjenpas Bengkulu.
+        Menu Humas — Laporan Publikasi Harian, Laporan Sepekan, dan Buat Poster Kanwil Ditjenpas Bengkulu.
       </p>
     </div>
 
@@ -121,7 +128,7 @@ const APLIKASI = [
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=29"></script>
+  <script is:inline src="/kelola-umum.js?v=30"></script>
   <script>
     // Filter kartu menu Humas per aplikasi (29 Nov 2026): hanya kartu
     // aplikasi yang diizinkan untuk akun ini yang tampil.

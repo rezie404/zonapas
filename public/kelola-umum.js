@@ -74,6 +74,7 @@
       { slug: 'rekap', label: 'Laporan Harian' },
       { slug: 'sepekan', label: 'Laporan Sepekan' },
       { slug: 'bintorwasdal', label: 'BINTORWASDAL Litmas' },
+      { slug: 'poster', label: 'Buat Poster' },
     ];
     let aksesAplikasi = [];
     let sumberLogin = null;
@@ -1138,6 +1139,7 @@
         '/portal/aplikasi-pendukung/app-rekap-publish': ['rekap', 'Rekap Laporan Publikasi Harian'],
         '/portal/aplikasi-pendukung/app-laporan-sepekan': ['sepekan', 'Laporan Sepekan'],
         '/portal/aplikasi-pendukung/app-bintorwasdal-litmas': ['bintorwasdal', 'Dashboard BINTORWASDAL Litmas'],
+        '/portal/aplikasi-pendukung/app-buat-poster': ['poster', 'Buat Poster'],
       };
       const appHalaman = APLIKASI_HALAMAN[pathHalaman];
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {
