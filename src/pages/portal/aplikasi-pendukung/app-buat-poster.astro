@@ -2148,16 +2148,6 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       teksEmas3D(ctx, b, cx, yNama + i * namaFit.ukuran * 1.14, namaFit.ukuran, 'center');
     });
     var ySetelahNama = yNama + (namaFit.baris.length - 1) * namaFit.ukuran * 1.14;
-    // tepi kiri tulisan nama hari (baris terlebar) — narasi di bawah
-    // diluruskan menjorok ke tepi ini (perintah Bosque 12 Des 2026
-    // 20:29 WIB: "Narasinya buat lurus dengan tulisan hari
-    // pancasila, buat menjorok ke kiri")
-    ctx.font = '900 ' + namaFit.ukuran + 'px Montserrat, sans-serif';
-    var lebarNama = 0;
-    namaFit.baris.forEach(function (b) {
-      lebarNama = Math.max(lebarNama, ctx.measureText(b).width);
-    });
-    var tepiKiriNama = cx - lebarNama / 2;
 
     // pemisah garis emas utuh (tanpa logo di tengah, perintah Bosque 12 Des 2026)
     var yPisah = ySetelahNama + 52 * s;
@@ -2202,8 +2192,13 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // kanan (justify): font diperkecil bertahap agar narasi panjang
     // tetap maks 5 baris tanpa memotong teks dan baris terakhirnya
     // tidak turun menabrak kain/footer. Tepi kiri blok narasi
-    // lurus dengan tepi kiri tulisan nama hari, menjorok ke kiri
-    // (perintah Bosque 12 Des 2026 20:29 WIB); tepi kanan tetap
+    // mengikuti garis emas di bawah nama hari (tepi kiri kolom
+    // tulisan), menjorok ke kiri — narasi yang ikut garis hari,
+    // bukan sebaliknya (koreksi Bosque 12 Des 2026 20:45 WIB:
+    // "harusnya narasi yang ikut garis hari, bkn hari yang ikut
+    // narasi"); posisi Selamat/nama hari/garis/tanggal/tema
+    // tidak berubah dari sebelumnya, dan tepi kiri narasi tidak
+    // bergantung pada panjang nama hari. Tepi kanan tetap
     // seperti sebelumnya agar bebas foto. Narasi berada jauh di
     // atas maskot kecil kiri bawah (tinggi 165), jadi menjorok ke
     // kiri tidak menabrak maskot. Tahap pertama font 30 -> 18;
@@ -2211,7 +2206,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // geometri yang sama; bila tetap lebih, ditampilkan apa
     // adanya pada font terkecil, tidak terpotong.
     if ((d.narasi || '').trim()) {
-      var narKiri = tepiKiriNama;
+      var narKiri = cx - lebarTeks / 2;
       var narKanan = adaFoto ? 624 : (d.maskot ? 970 : 980);
       var narLebar = narKanan - narKiri;
       var narCx = narKiri + narLebar / 2;
