@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -2537,7 +2537,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // tercentang (cutout berjalan), kata pengantar Atas dilantiknya,
       // asal Bengkulu (Rafflesia). Nama/jabatan/UPT/foto dan doa
       // ubahan pengguna tidak direset.
-      // Ulang Tahun/Hari Penting: Header 1, Footer 1, maskot sembunyi
+      // Ulang Tahun: Header 1, Footer 1, maskot tampil, foto asli
+      // tidak tercentang (cutout berjalan). Nama/jabatan/foto dan doa
+      // ubahan pengguna tidak direset.
+      // Hari Penting: Header 1, Footer 1, maskot sembunyi
       // — jadi header/footer/maskot jenis lain tidak ikut berubah hanya
       // karena Senam/Pelantikan pernah dibuka.
       // Pengguna tetap bisa mengubah semuanya sesudah jenis dipilih;
@@ -2574,6 +2577,17 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           $('p-kata').value = 'ATAS DILANTIKNYA';
           $('p-kata-sendiri').classList.add('hidden');
           pilihRadio('p-asal', 'bengkulu');
+          return;
+        }
+        if (jenis === 'ulang-tahun') {
+          pilihRadio('pilihan-header', 'header1');
+          pilihRadio('pilihan-footer', 'footer1');
+          $('cek-maskot').checked = true;
+          if ($('u-foto-asli').checked) {
+            $('u-foto-asli').checked = false;
+            // Picu alur cutout bila foto asli sedang dipakai.
+            $('u-foto-asli').dispatchEvent(new Event('change'));
+          }
           return;
         }
         pilihRadio('pilihan-header', 'header1');
