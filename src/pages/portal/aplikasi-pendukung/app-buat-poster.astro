@@ -1328,13 +1328,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     });
     var ySetelahNama = yNama + (namaFit.baris.length - 1) * namaFit.ukuran * 1.14;
 
-    // pemisah garis + lambang kecil
+    // pemisah garis emas utuh (tanpa logo di tengah, perintah Bosque 12 Des 2026)
     var yPisah = ySetelahNama + 52 * s;
     ctx.save();
     ctx.strokeStyle = EMAS; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(cx - lebarTeks / 2, yPisah); ctx.lineTo(cx - 42, yPisah); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 42, yPisah); ctx.lineTo(cx + lebarTeks / 2, yPisah); ctx.stroke();
-    if (aset.lambang) ctx.drawImage(aset.lambang, cx - 30, yPisah - 30, 60, 60);
+    ctx.beginPath(); ctx.moveTo(cx - lebarTeks / 2, yPisah); ctx.lineTo(cx + lebarTeks / 2, yPisah); ctx.stroke();
     ctx.restore();
 
     // tanggal peringatan
