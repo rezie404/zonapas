@@ -1312,6 +1312,27 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ctx.restore();
     return w;
   }
+  // latar kuning di belakang isi info senam (tanggal/pukul/tempat),
+  // bentuk pita miring senada labelKuning, lebar mengikuti teks terpanjang
+  // (perintah Bosque 12 Des 2026). baris: array teks, x: tepi kiri teks,
+  // yAtas: tepi atas pita, ukuran: ukuran font isi, jarakBaris: tinggi baris.
+  function latarKuningIsi(ctx, baris, x, yAtas, ukuran, jarakBaris) {
+    if (!baris.length || !baris.join('').trim()) return;
+    var lebarTeks = 0;
+    baris.forEach(function (b) { lebarTeks = Math.max(lebarTeks, ctx.measureText(b).width); });
+    var padKiri = 16, padKanan = 22, miring = 16;
+    var x0 = x - padKiri, x1 = x + lebarTeks + padKanan;
+    var tinggi = (baris.length - 1) * jarakBaris + ukuran * 1.34;
+    ctx.save();
+    ctx.shadowColor = 'rgba(3,18,43,0.28)';
+    ctx.shadowBlur = 10 * SKALA; ctx.shadowOffsetY = 4 * SKALA;
+    ctx.fillStyle = KUNING;
+    ctx.beginPath();
+    ctx.moveTo(x0, yAtas); ctx.lineTo(x1, yAtas);
+    ctx.lineTo(x1 - miring, yAtas + tinggi); ctx.lineTo(x0 - 8, yAtas + tinggi);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
 
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
@@ -1415,20 +1436,22 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var infoY = Y(362);
     ikonKalender(ctx, 142, infoY + 38, 46);
     labelKuning(ctx, tgl.hari, 212, infoY);
-    ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     var ukTgl = fitUkuran(ctx, tgl.tanggal, 318, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
+    ctx.save();
     ctx.font = '800 ' + ukTgl + 'px Montserrat, sans-serif';
+    latarKuningIsi(ctx, [tgl.tanggal], 212, infoY + 40, ukTgl, ukTgl * 1.24);
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(tgl.tanggal, 212, infoY + 42 + ukTgl * 0.82);
     ctx.strokeStyle = '#9DB8D2'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(556, infoY); ctx.lineTo(556, infoY + 84); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(556, infoY); ctx.lineTo(556, infoY + 96); ctx.stroke();
     ctx.restore();
     ikonJam(ctx, 634, infoY + 38, 46);
     labelKuning(ctx, 'Pukul', 704, infoY);
-    ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     var ukPukul = fitUkuran(ctx, d.pukul || '', 330, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
+    ctx.save();
     ctx.font = '800 ' + ukPukul + 'px Montserrat, sans-serif';
+    latarKuningIsi(ctx, [d.pukul || ''], 704, infoY + 40, ukPukul, ukPukul * 1.24);
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(d.pukul || '', 704, infoY + 42 + ukPukul * 0.82);
     ctx.restore();
 
@@ -1439,8 +1462,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var tempat = bungkusFit(ctx, d.tempat || '', 500, 34,
       function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; }, 2);
     ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     ctx.font = '800 ' + tempat.ukuran + 'px Montserrat, sans-serif';
+    latarKuningIsi(ctx, tempat.baris, 212, tempatY + 40, tempat.ukuran, tempat.ukuran * 1.24);
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     tempat.baris.forEach(function (b, i) { ctx.fillText(b, 212, tempatY + 42 + tempat.ukuran * 0.82 + i * tempat.ukuran * 1.24); });
     ctx.restore();
 
