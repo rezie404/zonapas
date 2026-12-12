@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, bawaannya Header 1, Footer 2, maskot tampil, dan tanpa foto orang; foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa (hasilnya narasi singkat maksimal 5 baris di poster dan tidak bertabrakan dengan maskot), lalu tetap bisa diedit; background-nya juga bisa di-generate gambar AI sesuai hari peringatan lewat tombol Generate Background (latar resmi dongker-emas tanpa teks/wajah menggantikan latar bawaan, generate ulang mengganti gambarnya, tombol Kembali ke Background Bawaan mengembalikan latar bawaan, dan bila AI gagal background yang tampil tidak berubah). Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, bawaannya Header 1, Footer 2, maskot tampil, dan tanpa foto orang; foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa (hasilnya narasi singkat maksimal 5 baris di poster dan tidak bertabrakan dengan maskot), lalu tetap bisa diedit; background-nya juga bisa di-generate gambar AI sesuai hari peringatan lewat tombol Generate Background (gambar resmi dongker-emas tanpa teks/wajah hanya tampil di bagian tengah poster di belakang tulisan/foto dengan tepi memudar, ornamen sudut seperti kain bendera merah-putih, diagonal emas, header, footer, dan maskot tetap seperti latar bawaan; generate ulang mengganti gambar tengahnya, tombol Kembali ke Background Bawaan mengembalikan latar bawaan, dan bila AI gagal background yang tampil tidak berubah). Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -2107,27 +2107,58 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // Background hasil generate gambar AI sesuai hari peringatan
     // (perintah Bosque 12 Des 2026 21:04 WIB: "Hapus background
     // gambar lilin, ganti dengan background sesuai dengan hari apa,
-    // pakai sistem generate gambar background"). Bila ada, gambar
-    // itu menjadi latar penuh menggantikan siluet Monas (yang
-    // terbaca seperti lilin), lambang samar, dan kain merah-putih;
-    // lapisan dongker di atasnya (lebih pekat di kiri/bawah) menjaga
+    // pakai sistem generate gambar background"; dipertegas 21:37
+    // WIB: "Background generate itu cuma foto untuk ditengah saja,
+    // jangan ganggu ornamen disudut seperti bendera dan lain
+    // lain"). Jadi gambar generate HANYA tampil di area tengah
+    // poster (di belakang tulisan/foto, tepi-tepinya memudar
+    // menyatu ke latar dongker), TIDAK memenuhi poster dan tidak
+    // menutupi ornamen sudut: kain bendera merah-putih sudut
+    // atas/bawah, diagonal emas header, header, footer, serta
+    // maskot + bangga/BerAKHLAK tetap digambar seperti latar
+    // bawaan (kain digambar sesudah gambar ini, jadi selalu di
+    // atasnya). Siluet Monas (yang terbaca seperti lilin) dan
+    // lambang samar tetap tidak tampil bila ada gambar generate,
+    // supaya tidak bertabrakan dengan gambar tengah. Lapisan
+    // dongker di atas gambar (lebih pekat di kiri/bawah) menjaga
     // tulisan emas/putih tetap terbaca. Tanpa gambar generate,
     // latar bawaan tampil seperti sebelumnya.
     var adaBgGenerate = !!(d.bgGenerate && d.bgGenerate.width);
     if (adaBgGenerate) {
-      var bg = d.bgGenerate;
-      var skalaBg = Math.max(W / bg.width, H / bg.height);
-      var lebarBg = bg.width * skalaBg, tinggiBg = bg.height * skalaBg;
-      ctx.drawImage(bg, (W - lebarBg) / 2, (H - tinggiBg) / 2, lebarBg, tinggiBg);
-      var gLapisan = ctx.createLinearGradient(0, 0, W, 0);
-      gLapisan.addColorStop(0, 'rgba(4,20,42,0.82)');
-      gLapisan.addColorStop(0.55, 'rgba(4,20,42,0.55)');
-      gLapisan.addColorStop(1, 'rgba(4,20,42,0.38)');
-      ctx.fillStyle = gLapisan; ctx.fillRect(0, 0, W, H);
-      var gBawah = ctx.createLinearGradient(0, H * 0.45, 0, H);
+      var bgX = 54, bgY = top + 14, bgW = W - 108;
+      var bgH = (H - FOOTER_H - 186) - bgY;
+      var offBg = document.createElement('canvas');
+      offBg.width = Math.round(bgW * SKALA); offBg.height = Math.round(bgH * SKALA);
+      var oBg = offBg.getContext('2d');
+      oBg.scale(SKALA, SKALA);
+      cover(oBg, d.bgGenerate, 0, 0, bgW, bgH, 0.5);
+      var gLapisan = oBg.createLinearGradient(0, 0, bgW, 0);
+      gLapisan.addColorStop(0, 'rgba(4,20,42,0.80)');
+      gLapisan.addColorStop(0.55, 'rgba(4,20,42,0.54)');
+      gLapisan.addColorStop(1, 'rgba(4,20,42,0.36)');
+      oBg.fillStyle = gLapisan; oBg.fillRect(0, 0, bgW, bgH);
+      var gBawah = oBg.createLinearGradient(0, bgH * 0.45, 0, bgH);
       gBawah.addColorStop(0, 'rgba(4,20,42,0)');
-      gBawah.addColorStop(1, 'rgba(4,20,42,0.72)');
-      ctx.fillStyle = gBawah; ctx.fillRect(0, 0, W, H);
+      gBawah.addColorStop(1, 'rgba(4,20,42,0.70)');
+      oBg.fillStyle = gBawah; oBg.fillRect(0, 0, bgW, bgH);
+      // tepi gambar memudar ke latar dongker di keempat sisi,
+      // supaya gambar benar-benar hanya terasa di tengah dan
+      // sudut-sudut poster tetap bersih untuk ornamen bawaan
+      oBg.globalCompositeOperation = 'destination-out';
+      var pudarSisi = 170, pudarUjung = 140;
+      var gKiri = oBg.createLinearGradient(0, 0, pudarSisi, 0);
+      gKiri.addColorStop(0, 'rgba(0,0,0,1)'); gKiri.addColorStop(1, 'rgba(0,0,0,0)');
+      oBg.fillStyle = gKiri; oBg.fillRect(0, 0, pudarSisi, bgH);
+      var gKanan = oBg.createLinearGradient(bgW - pudarSisi, 0, bgW, 0);
+      gKanan.addColorStop(0, 'rgba(0,0,0,0)'); gKanan.addColorStop(1, 'rgba(0,0,0,1)');
+      oBg.fillStyle = gKanan; oBg.fillRect(bgW - pudarSisi, 0, pudarSisi, bgH);
+      var gAtasBg = oBg.createLinearGradient(0, 0, 0, pudarUjung);
+      gAtasBg.addColorStop(0, 'rgba(0,0,0,1)'); gAtasBg.addColorStop(1, 'rgba(0,0,0,0)');
+      oBg.fillStyle = gAtasBg; oBg.fillRect(0, 0, bgW, pudarUjung);
+      var gBawahBg = oBg.createLinearGradient(0, bgH - pudarUjung, 0, bgH);
+      gBawahBg.addColorStop(0, 'rgba(0,0,0,0)'); gBawahBg.addColorStop(1, 'rgba(0,0,0,1)');
+      oBg.fillStyle = gBawahBg; oBg.fillRect(0, bgH - pudarUjung, bgW, pudarUjung);
+      ctx.drawImage(offBg, bgX, bgY, bgW, bgH);
     }
 
     var tepi = warnaTepiHeader(d) || '#04142A';
@@ -2145,9 +2176,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       ctx.fillStyle = 'rgba(10,35,65,0.55)';
       ctx.beginPath(); ctx.ellipse(70, Y(640), 95, 42, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(205, Y(650), 80, 36, 0, 0, Math.PI * 2); ctx.fill();
-
-      kain(ctx, [-40, -170, 130, -70, 290, -170, 440, -95], 100);
     }
+
+    // kain bendera sudut atas selalu tampil (juga di atas gambar
+    // background generate — ornamen sudut tidak diganggu)
+    kain(ctx, [-40, -170, 130, -70, 290, -170, 440, -95], 100);
 
     // foto opsional kanan, tepi kiri memudar
     if (adaFoto) {
@@ -2222,9 +2255,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       yKini += 44 * s + (tema.baris.length - 1) * tema.ukuran * 1.32 + 26 * s;
     }
 
-    if (!adaBgGenerate) {
-      kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
-    }
+    // kain bendera sudut bawah selalu tampil (juga di atas gambar
+    // background generate — ornamen sudut tidak diganggu)
+    kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
 
     // narasi/doa maks 5 baris (perintah Bosque 12 Des 2026), kini
     // dinaikkan mendekati tema/tanggal di atasnya dan rata kiri
@@ -2685,8 +2718,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
       // Generate background Hari Penting dengan AI sesuai nama hari
       // peringatan (12 Des 2026, perintah Bosque: background sesuai
-      // hari apa, bukan gambar lilin/Monas). Hasilnya menggantikan
-      // latar bawaan; generate ulang mengganti gambarnya; tombol
+      // hari apa, bukan gambar lilin/Monas; gambarnya hanya untuk
+      // di tengah saja, ornamen sudut tidak diganggu). Generate
+      // ulang mengganti gambar tengahnya; tombol
       // Kembali ke Background Bawaan mengembalikan latar bawaan;
       // bila gagal background yang tampil tidak berubah.
       $('h-generate-background').addEventListener('click', async function () {
