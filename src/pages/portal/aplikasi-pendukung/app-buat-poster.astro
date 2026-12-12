@@ -2118,21 +2118,32 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       fotoPudarKiri(ctx, d.foto, fotoX, fotoY, W - fotoX, (H - FOOTER_H) - fotoY);
     }
 
+    // Blok tulisan dinaikkan mengisi ruang kosong di atas "Selamat"
+    // (perintah Bosque 12 Des 2026): Selamat s.d. narasi geser naik
+    // bersama, jarak antar elemen tetap lega seperti sebelumnya,
+    // ruang kosong berpindah ke bawah narasi. Puncak "Selamat"
+    // tetap aman di bawah header/tepi atas dan tidak menutup wajah
+    // foto (blok teks di kiri, foto di kanan).
+    // Tanpa header gesernya lebih sedikit agar puncak "Selamat"
+    // tidak menyentuh kain merah-putih di sudut atas.
+    var naik = pilihanHeader(d) === 'tanpa' ? 64 : 88;
+    var ySelamat = Y(196 - naik);
+
     // SELAMAT script emas
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     var ukSelamat = fitUkuran(ctx, 'Selamat', lebarTeks, 104, function (u) { return u + 'px "Great Vibes", cursive'; });
     ctx.font = ukSelamat + 'px "Great Vibes", cursive';
     ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10 * SKALA; ctx.shadowOffsetY = 5 * SKALA;
-    ctx.fillStyle = gradienEmas(ctx, Y(196) - ukSelamat, Y(196));
-    ctx.fillText('Selamat', cx, Y(196));
+    ctx.fillStyle = gradienEmas(ctx, ySelamat - ukSelamat, ySelamat);
+    ctx.fillText('Selamat', cx, ySelamat);
     ctx.restore();
 
     // nama hari penting emas 3D (bungkus maks 3 baris)
     var nama = (d.namaHari || 'Hari Penting').toUpperCase();
     var namaFit = bungkusFit(ctx, nama, lebarTeks, adaFoto ? 96 : 112,
       function (u) { return '900 ' + u + 'px Montserrat, sans-serif'; }, 3);
-    var yNama = Y(196) + namaFit.ukuran * 1.28;
+    var yNama = ySelamat + namaFit.ukuran * 1.28;
     namaFit.baris.forEach(function (b, i) {
       teksEmas3D(ctx, b, cx, yNama + i * namaFit.ukuran * 1.14, namaFit.ukuran, 'center');
     });
@@ -2209,7 +2220,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         for (var ukNar = tahap.dari; ukNar >= tahap.sampai; ukNar--) {
           ctx.font = buatFontNarasi(ukNar);
           var barisNar = bungkus(ctx, d.narasi.trim(), tahap.lebar);
-          var yJangkar = Y(806) - (barisNar.length - 1) * ukNar * 1.34;
+          var yJangkar = Y(806 - naik) - (barisNar.length - 1) * ukNar * 1.34;
           narasi = { ukuran: ukNar, baris: barisNar };
           narCx = tahap.cx;
           yNarasi = Math.max(yKini + 58 * s, yJangkar);
