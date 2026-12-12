@@ -2187,26 +2187,34 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
     kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
 
-    // narasi/doa di zona bawah (di atas kain + footer), maks 5 baris
-    // (perintah Bosque 12 Des 2026): font diperkecil bertahap agar
-    // narasi panjang tetap maks 5 baris tanpa memotong teks dan tanpa
-    // menabrak tema di atasnya; bila maskot tampil, tepi kiri blok
-    // narasi dijaga bebas dari area maskot kiri bawah. Tahap pertama
-    // geometri biasa (font 30 -> 18); bila masih lebih dari 5 baris
-    // (mode foto + maskot yang sempit), blok dilebarkan ke kanan
-    // tetap bebas maskot dan font turun sampai 14; bila tetap lebih,
+    // narasi/doa maks 5 baris (perintah Bosque 12 Des 2026), kini
+    // dinaikkan mendekati tema/tanggal di atasnya dan rata kiri
+    // kanan (justify): font diperkecil bertahap agar narasi panjang
+    // tetap maks 5 baris tanpa memotong teks dan baris terakhirnya
+    // tidak turun menabrak kain/footer; bila maskot tampil, tepi
+    // kiri blok narasi dijaga bebas dari area maskot kiri bawah
+    // (maskot Hari Penting dikecilkan sedikit, 202 -> 165, perintah
+    // Bosque 12 Des 2026 20:22 WIB). Tahap pertama geometri biasa
+    // (font 30 -> 18); bila masih lebih dari 5 baris (mode foto +
+    // maskot yang sempit), blok dilebarkan ke kanan tetap bebas
+    // maskot dan font turun sampai 14; bila tetap lebih,
     // ditampilkan apa adanya pada font terkecil, tidak terpotong.
     if ((d.narasi || '').trim()) {
+      var tinggiMaskot = 165;
       var narCx = d.maskot && !adaFoto ? 590 : cx;
       var narLebar = adaFoto ? 566 : (d.maskot ? 760 : 880);
       if (adaFoto && d.maskot) { narCx = 398; narLebar = 452; }
       var maskotKanan = 0;
       if (d.maskot && aset.maskot) {
-        maskotKanan = 14 + 202 * aset.maskot.width / aset.maskot.height + 18;
+        maskotKanan = 14 + tinggiMaskot * aset.maskot.width / aset.maskot.height + 18;
         if (narCx - narLebar / 2 < maskotKanan) narLebar = Math.max(300, 2 * (narCx - maskotKanan));
       }
       var buatFontNarasi = function (u) { return 'italic 500 ' + u + 'px "Playfair Display", serif'; };
-      var narasi = null, yNarasi = 0;
+      // narasi dinaikkan: jangkar atas rapat di bawah tema/tanggal
+      // (jarak tetap bernapas), ruang kosong berpindah ke bawahnya
+      var yNarasi = yKini + 34 * s;
+      var batasBawahNarasi = Y(812 - naik);
+      var narasi = null, lebarNarasi = narLebar;
       var tahapNarasi = [{ cx: narCx, lebar: narLebar, dari: 30, sampai: 18 }];
       if (adaFoto && d.maskot) {
         var lebarLebar = 560;
@@ -2220,24 +2228,48 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         for (var ukNar = tahap.dari; ukNar >= tahap.sampai; ukNar--) {
           ctx.font = buatFontNarasi(ukNar);
           var barisNar = bungkus(ctx, d.narasi.trim(), tahap.lebar);
-          var yJangkar = Y(806 - naik) - (barisNar.length - 1) * ukNar * 1.34;
           narasi = { ukuran: ukNar, baris: barisNar };
           narCx = tahap.cx;
-          yNarasi = Math.max(yKini + 58 * s, yJangkar);
-          if (barisNar.length <= 5 && yJangkar >= yKini + 44 * s) { pas = true; break; }
+          lebarNarasi = tahap.lebar;
+          var yAkhirNarasi = yNarasi + (barisNar.length - 1) * ukNar * 1.34;
+          if (barisNar.length <= 5 && yAkhirNarasi <= batasBawahNarasi) { pas = true; break; }
         }
         if (pas) break;
       }
+      if (narasi.baris.length > 1) {
+        // bungkus ulang seimbang (jumlah baris sama) agar rata
+        // kiri-kanan spasinya merata, seperti doa pelantikan
+        ctx.font = buatFontNarasi(narasi.ukuran);
+        var seimbangNar = bungkusSeimbang(ctx, d.narasi.trim(), lebarNarasi, narasi.baris.length);
+        if (seimbangNar) narasi.baris = seimbangNar;
+      }
       ctx.save();
-      ctx.fillStyle = '#F4F8FF'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#F4F8FF'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.shadowColor = 'rgba(2,16,38,0.85)'; ctx.shadowBlur = 6 * SKALA; ctx.shadowOffsetY = 2 * SKALA;
-      ctx.font = 'italic 500 ' + narasi.ukuran + 'px "Playfair Display", serif';
-      narasi.baris.forEach(function (b, i) { ctx.fillText(b, narCx, yNarasi + i * narasi.ukuran * 1.34); });
+      ctx.font = buatFontNarasi(narasi.ukuran);
+      var xNarasi = narCx - lebarNarasi / 2;
+      var lebarSpasiNar = ctx.measureText(' ').width;
+      narasi.baris.forEach(function (b, i) {
+        var yBaris = yNarasi + i * narasi.ukuran * 1.34;
+        var kataBaris = b.split(' ');
+        var sisaLebar = lebarNarasi - ctx.measureText(b).width;
+        if (i === narasi.baris.length - 1 || kataBaris.length < 2 || sisaLebar <= 0) {
+          ctx.fillText(b, xNarasi, yBaris);
+          return;
+        }
+        var tambahSpasi = Math.min(sisaLebar / (kataBaris.length - 1),
+          narasi.ukuran * 1.15);
+        var xKata = xNarasi;
+        kataBaris.forEach(function (k) {
+          ctx.fillText(k, xKata, yBaris);
+          xKata += ctx.measureText(k).width + lebarSpasiNar + tambahSpasi;
+        });
+      });
       ctx.restore();
     }
 
     gambarHeaderFooter(ctx, d, aset, 'hari-penting');
-    if (d.maskot) gambarMaskot(ctx, aset, 14, 202);
+    if (d.maskot) gambarMaskot(ctx, aset, 14, 165);
   }
 
   // skala > 1 untuk unduhan HD: kanvas tujuan harus W*skala x H*skala.
