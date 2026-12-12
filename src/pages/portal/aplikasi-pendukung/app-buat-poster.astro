@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -1067,6 +1067,71 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ctx.restore();
   }
 
+  // RNG berbenih tetap: dekorasi confetti/kilau deterministik, jadi
+  // pratinjau dan unduhan HD sama persis (tidak acak tiap render).
+  function rngBenih(benih) {
+    var a = benih >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Confetti beterbangan: potongan persegi berputar, lingkaran, dan
+  // pita keriting. Zona hindar (polaroid, kotak nama/jabatan, doa)
+  // dihitung dari Y() agar mengikuti header terpilih.
+  function confettiUltah(ctx, Y) {
+    var rnd = rngBenih(1201);
+    var warna = ['#F6D365', '#E5BF50', '#FFC400', '#7FC4FF', '#FFFFFF'];
+    var area = [8, Y(-6), W - 8, H - FOOTER_H - 13];
+    ctx.save();
+    for (var i = 0; i < 150; i++) {
+      var x = area[0] + rnd() * (area[2] - area[0]);
+      var y = area[1] + rnd() * (area[3] - area[1]);
+      // hindari polaroid tengah + kotak nama/jabatan + doa
+      if (x > 290 && x < 790 && y > Y(4) && y < Y(438)) continue;
+      if (y > Y(574) && y < Y(774) && x > 110 && x < 970) continue;
+      if (y > Y(730) && x > 60 && x < 1020) continue;
+      ctx.fillStyle = warna[(rnd() * warna.length) | 0];
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.globalAlpha = 0.55 + rnd() * 0.45;
+      var jenis = rnd();
+      if (jenis < 0.55) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rnd() * Math.PI);
+        ctx.fillRect(-9, -3.5, 18, 7); ctx.restore();
+      } else if (jenis < 0.8) {
+        ctx.beginPath(); ctx.arc(x, y, 4 + rnd() * 4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 14, y + 10, x - 12, y + 22, x + 4, y + 36);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Kilau bintang emas empat sudut.
+  function kilauUltah(ctx, Y) {
+    var rnd = rngBenih(1202);
+    var area = [16, Y(4), W - 16, Y(621)];
+    ctx.save(); ctx.fillStyle = '#FFE9A8';
+    for (var i = 0; i < 26; i++) {
+      var x = area[0] + rnd() * (area[2] - area[0]);
+      var y = area[1] + rnd() * (area[3] - area[1]);
+      if (x > 300 && x < 780 && y > Y(12) && y < Y(429)) continue;
+      var r = 7 + rnd() * 13;
+      ctx.globalAlpha = 0.5 + rnd() * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y);
+      ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Sapuan kuas: persegi dengan tepi kasar (beberapa elips di tepi).
   function sapuan(ctx, x, y, w, h, warna) {
     ctx.save(); ctx.fillStyle = warna;
@@ -1526,6 +1591,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     }
     ctx.restore();
 
+    // confetti emas/biru/putih beterbangan (background "Confetti
+    // Emas" pilihan Bosque 12 Des 2026, deterministik)
+    confettiUltah(ctx, Y);
+
     // balon kiri-kanan
     balon(ctx, 152, Y(196), 96, '#1E88E5', 0.96);
     balon(ctx, 84, Y(372), 78, '#42A5F5', 0.55);
@@ -1536,31 +1605,33 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // pita emas melengkung
     pitaEmas(ctx, [-30, Y(760), 150, Y(560), 60, Y(430), 210, Y(330)], 24);
     pitaEmas(ctx, [W + 30, Y(760), W - 150, Y(560), W - 60, Y(430), W - 210, Y(330)], 24);
+    // kilau bintang emas di atas balon/pita, di bawah foto/teks
+    kilauUltah(ctx, Y);
 
-    // polaroid foto tengah miring
-    var polW = 472, polH = 408 * Math.min(s, 1.18);
-    ctx.save();
-    ctx.translate(W / 2, Y(14) + polH / 2);
-    ctx.rotate(-0.032);
-    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 34 * SKALA; ctx.shadowOffsetY = 14 * SKALA;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(-polW / 2, -polH / 2, polW, polH);
-    ctx.shadowColor = 'transparent';
-    var pad = 24;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(-polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2); ctx.clip();
+    // Foto tanpa frame (perintah Bosque 12 Des 2026): cutout orang
+    // berdiri menyatu langsung dengan background Confetti Emas,
+    // bagian bawahnya sedikit di belakang judul; foto asli tampil
+    // apa adanya dengan sudut membulat halus, bukan polaroid.
     if (d.foto && d.foto.__cutout) {
-      // Cutout orang di dalam polaroid, di atas latar lembut.
-      var gPol = ctx.createLinearGradient(0, -polH / 2, 0, polH / 2);
-      gPol.addColorStop(0, '#DCEEFF'); gPol.addColorStop(1, '#9CC8EE');
-      ctx.fillStyle = gPol;
-      ctx.fillRect(-polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2);
-      gambarCutout(ctx, d.foto, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, false);
+      ctx.save();
+      ctx.shadowColor = 'rgba(2,16,38,0.40)';
+      ctx.shadowBlur = 26 * SKALA; ctx.shadowOffsetY = 10 * SKALA;
+      gambarCutout(ctx, d.foto, W / 2 - 320, Y(-2), 640, Y(458) - Y(-2), false);
+      ctx.restore();
+    } else {
+      var fotoW = 500, fotoX = W / 2 - fotoW / 2;
+      var fotoY = Y(6), fotoH = Y(448) - Y(6);
+      ctx.save();
+      ctx.shadowColor = 'rgba(2,16,38,0.45)';
+      ctx.shadowBlur = 30 * SKALA; ctx.shadowOffsetY = 12 * SKALA;
+      ctx.fillStyle = '#123A66';
+      rr(ctx, fotoX, fotoY, fotoW, fotoH, 30); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      rr(ctx, fotoX, fotoY, fotoW, fotoH, 30); ctx.clip();
+      if (d.foto) cover(ctx, d.foto, fotoX, fotoY, fotoW, fotoH, 0.06);
+      else placeholderFoto(ctx, fotoX, fotoY, fotoW, fotoH, 'Foto');
+      ctx.restore();
     }
-    else if (d.foto) cover(ctx, d.foto, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, 0.06);
-    else placeholderFoto(ctx, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, 'Foto');
-    ctx.restore();
-    ctx.restore();
 
     // judul SELAMAT ULANG TAHUN (tanpa umur)
     function judulBiru(teks, y, ukuran) {
