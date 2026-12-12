@@ -855,6 +855,51 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     return { ukuran: u, baris: baris };
   }
 
+  // Bungkus seimbang tepat sejumlah baris tertentu: memilih titik
+  // potong yang meminimalkan sisa ruang baris-baris bukan terakhir,
+  // agar teks rata kiri-kanan (justify) spasinya merata dan tidak
+  // renggang aneh. Mengembalikan null bila tidak muat.
+  function bungkusSeimbang(ctx, teks, maksLebar, jumlahBaris) {
+    var kata = String(teks || '').split(/\s+/).filter(Boolean);
+    var n = kata.length;
+    if (!n || jumlahBaris < 1 || jumlahBaris > n) return null;
+    var lebarKata = kata.map(function (k) { return ctx.measureText(k).width; });
+    var lebarSpasi = ctx.measureText(' ').width;
+    function lebarBaris(i, j) { // kata i..j-1
+      var w = lebarSpasi * (j - i - 1);
+      for (var t = i; t < j; t++) w += lebarKata[t];
+      return w;
+    }
+    // dp[l][i] = biaya terkecil membungkus kata i..akhir dalam l baris
+    var dp = [], pilih = [];
+    for (var l = 0; l <= jumlahBaris; l++) { dp.push([]); pilih.push([]); }
+    for (var i0 = 0; i0 <= n; i0++) dp[0][i0] = i0 === n ? 0 : Infinity;
+    for (var ll = 1; ll <= jumlahBaris; ll++) {
+      for (var i = n - 1; i >= 0; i--) {
+        var terbaik = Infinity, potong = -1;
+        for (var j = i + 1; j <= n - (ll - 1); j++) {
+          var w = lebarBaris(i, j);
+          if (w > maksLebar && j > i + 1) break;
+          if (dp[ll - 1][j] === Infinity) continue;
+          var sisa = Math.max(0, maksLebar - w);
+          // baris terakhir tidak direntangkan, biayanya kecil saja
+          var biaya = (ll === 1 ? sisa * sisa * 0.01 : sisa * sisa) + dp[ll - 1][j];
+          if (biaya < terbaik) { terbaik = biaya; potong = j; }
+        }
+        dp[ll][i] = terbaik; pilih[ll][i] = potong;
+      }
+    }
+    if (!isFinite(dp[jumlahBaris][0])) return null;
+    var baris = [], pos = 0;
+    for (var l2 = jumlahBaris; l2 >= 1; l2--) {
+      var berikut = pilih[l2][pos];
+      if (berikut < 0) return null;
+      baris.push(kata.slice(pos, berikut).join(' '));
+      pos = berikut;
+    }
+    return pos === n ? baris : null;
+  }
+
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -1355,6 +1400,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         function (u) { return '700 ' + u + 'px Montserrat, sans-serif'; }, 2) : null;
       var doa = teksDoa ? bungkusFit(ctx, teksDoa, 556, Math.round(23 * k),
         function (u) { return '500 ' + u + 'px Montserrat, sans-serif'; }, 5) : null;
+      if (doa && doa.baris.length > 1) {
+        // bungkus ulang seimbang (jumlah baris sama) agar rata
+        // kiri-kanan spasinya merata (perintah Bosque 12 Des 2026
+        // 18:14 WIB: "Buat doa rata kiri kanan")
+        ctx.font = '500 ' + doa.ukuran + 'px Montserrat, sans-serif';
+        var seimbang = bungkusSeimbang(ctx, teksDoa, 556, doa.baris.length);
+        if (seimbang) doa.baris = seimbang;
+      }
       var yJab = ySebagai + 86 * s * k;
       var yAkhir = yJab + (jab.baris.length - 1) * jab.ukuran * 1.24;
       var yUpt = 0;
@@ -1402,16 +1455,33 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       ctx.restore();
     }
 
-    // doa kapital dalam tanda kutip, rata kiri, berjarak lega dari
-    // jabatan/UPT dan di atas diagonal (tidak bold, font lebih
-    // kecil, perintah Bosque 12 Des 2026)
+    // doa kapital dalam tanda kutip, rata kiri-kanan (justify),
+    // berjarak lega dari jabatan/UPT dan di atas diagonal (tidak
+    // bold, font lebih kecil; rata kiri-kanan atas perintah Bosque
+    // 12 Des 2026 18:14 WIB). Baris terakhir rata kiri seperti
+    // lazimnya; tambahan spasi antar kata dibatasi agar baris
+    // pendek tidak renggang ekstrem.
     if (tata.doa) {
       ctx.save();
       ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.shadowColor = 'rgba(3,18,43,0.55)'; ctx.shadowBlur = 7 * SKALA; ctx.shadowOffsetY = 3 * SKALA;
       ctx.font = '500 ' + tata.doa.ukuran + 'px Montserrat, sans-serif';
+      var lebarSpasiDoa = ctx.measureText(' ').width;
       tata.doa.baris.forEach(function (b, i) {
-        ctx.fillText(b, 34, tata.yDoa + i * tata.doa.ukuran * 1.30);
+        var yBaris = tata.yDoa + i * tata.doa.ukuran * 1.30;
+        var kataBaris = b.split(' ');
+        var sisaLebar = 556 - ctx.measureText(b).width;
+        if (i === tata.doa.baris.length - 1 || kataBaris.length < 2 || sisaLebar <= 0) {
+          ctx.fillText(b, 34, yBaris);
+          return;
+        }
+        var tambahSpasi = Math.min(sisaLebar / (kataBaris.length - 1),
+          tata.doa.ukuran * 1.15);
+        var xKata = 34;
+        kataBaris.forEach(function (k) {
+          ctx.fillText(k, xKata, yBaris);
+          xKata += ctx.measureText(k).width + lebarSpasiDoa + tambahSpasi;
+        });
       });
       ctx.restore();
     }
