@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa (hasilnya narasi singkat maksimal 5 baris di poster dan tidak bertabrakan dengan maskot), lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -2174,22 +2174,56 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       yKini += 44 * s + (tema.baris.length - 1) * tema.ukuran * 1.32 + 26 * s;
     }
 
-    // narasi/doa di zona bawah (di atas kain + footer)
+    kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
+
+    // narasi/doa di zona bawah (di atas kain + footer), maks 5 baris
+    // (perintah Bosque 12 Des 2026): font diperkecil bertahap agar
+    // narasi panjang tetap maks 5 baris tanpa memotong teks dan tanpa
+    // menabrak tema di atasnya; bila maskot tampil, tepi kiri blok
+    // narasi dijaga bebas dari area maskot kiri bawah. Tahap pertama
+    // geometri biasa (font 30 -> 18); bila masih lebih dari 5 baris
+    // (mode foto + maskot yang sempit), blok dilebarkan ke kanan
+    // tetap bebas maskot dan font turun sampai 14; bila tetap lebih,
+    // ditampilkan apa adanya pada font terkecil, tidak terpotong.
     if ((d.narasi || '').trim()) {
       var narCx = d.maskot && !adaFoto ? 590 : cx;
       var narLebar = adaFoto ? 566 : (d.maskot ? 760 : 880);
       if (adaFoto && d.maskot) { narCx = 398; narLebar = 452; }
-      var narasi = bungkusFit(ctx, d.narasi.trim(), narLebar, 30,
-        function (u) { return 'italic 500 ' + u + 'px "Playfair Display", serif'; }, 4);
-      var yNarasi = Math.max(yKini + 58 * s, Y(806) - (narasi.baris.length - 1) * narasi.ukuran * 1.34);
+      var maskotKanan = 0;
+      if (d.maskot && aset.maskot) {
+        maskotKanan = 14 + 202 * aset.maskot.width / aset.maskot.height + 18;
+        if (narCx - narLebar / 2 < maskotKanan) narLebar = Math.max(300, 2 * (narCx - maskotKanan));
+      }
+      var buatFontNarasi = function (u) { return 'italic 500 ' + u + 'px "Playfair Display", serif'; };
+      var narasi = null, yNarasi = 0;
+      var tahapNarasi = [{ cx: narCx, lebar: narLebar, dari: 30, sampai: 18 }];
+      if (adaFoto && d.maskot) {
+        var lebarLebar = 560;
+        tahapNarasi.push({ cx: maskotKanan + lebarLebar / 2, lebar: lebarLebar, dari: 24, sampai: 14 });
+      } else {
+        tahapNarasi.push({ cx: narCx, lebar: narLebar, dari: 17, sampai: 14 });
+      }
+      for (var tNar = 0; tNar < tahapNarasi.length; tNar++) {
+        var tahap = tahapNarasi[tNar];
+        var pas = false;
+        for (var ukNar = tahap.dari; ukNar >= tahap.sampai; ukNar--) {
+          ctx.font = buatFontNarasi(ukNar);
+          var barisNar = bungkus(ctx, d.narasi.trim(), tahap.lebar);
+          var yJangkar = Y(806) - (barisNar.length - 1) * ukNar * 1.34;
+          narasi = { ukuran: ukNar, baris: barisNar };
+          narCx = tahap.cx;
+          yNarasi = Math.max(yKini + 58 * s, yJangkar);
+          if (barisNar.length <= 5 && yJangkar >= yKini + 44 * s) { pas = true; break; }
+        }
+        if (pas) break;
+      }
       ctx.save();
       ctx.fillStyle = '#F4F8FF'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.shadowColor = 'rgba(2,16,38,0.85)'; ctx.shadowBlur = 6 * SKALA; ctx.shadowOffsetY = 2 * SKALA;
       ctx.font = 'italic 500 ' + narasi.ukuran + 'px "Playfair Display", serif';
       narasi.baris.forEach(function (b, i) { ctx.fillText(b, narCx, yNarasi + i * narasi.ukuran * 1.34); });
       ctx.restore();
     }
-
-    kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
 
     gambarHeaderFooter(ctx, d, aset, 'hari-penting');
     if (d.maskot) gambarMaskot(ctx, aset, 14, 202);
@@ -2518,7 +2552,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           var data = await res.json().catch(function () { return null; });
           if (!res.ok || !data || !data.ok || !data.narasi) throw new Error((data && data.error) || 'gagal');
           $('h-narasi').value = data.narasi;
-          status.textContent = 'Narasi terisi — silakan edit bila perlu.';
+          status.textContent = 'Narasi terisi (singkat, maks 5 baris di poster) — silakan edit bila perlu.';
           render();
         } catch (e) {
           status.textContent = 'AI belum bisa menulis narasi — narasi lama tidak berubah, coba tekan Generate lagi.';
