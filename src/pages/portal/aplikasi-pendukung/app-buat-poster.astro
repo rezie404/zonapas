@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa (hasilnya narasi singkat maksimal 5 baris di poster dan tidak bertabrakan dengan maskot), lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, maskot tampil, kata pengantar Atas dilantiknya, dan asal Bengkulu (Rafflesia); kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Ulang Tahun, bawaannya Header 1, Footer 1, maskot tampil, dan foto asli tidak tercentang (background foto terhapus otomatis); background-nya Confetti Emas yang meriah (confetti emas/biru/putih dan kilau bintang emas di atas latar dongker-biru berbalon biru) dan foto tampil tanpa frame menyatu dengan background. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa (hasilnya narasi singkat maksimal 5 baris di poster dan tidak bertabrakan dengan maskot), lalu tetap bisa diedit; background-nya juga bisa di-generate gambar AI sesuai hari peringatan lewat tombol Generate Background (latar resmi dongker-emas tanpa teks/wajah menggantikan latar bawaan, generate ulang mengganti gambarnya, tombol Kembali ke Background Bawaan mengembalikan latar bawaan, dan bila AI gagal background yang tampil tidak berubah). Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -339,6 +339,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
               <button id="h-generate-narasi" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66] disabled:cursor-wait disabled:opacity-60">✨ Generate Narasi/Doa</button>
               <span id="h-narasi-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+            </div>
+            <div>
+              <span class="block text-sm font-bold">Background poster</span>
+              <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button id="h-generate-background" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66] disabled:cursor-wait disabled:opacity-60">✨ Generate Background</button>
+                <button id="h-background-bawaan" type="button" class="hidden rounded-lg border border-[#0A2540] px-4 py-2 text-sm font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">Kembali ke Background Bawaan</button>
+                <span id="h-background-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+              </div>
             </div>
           </div>
         </section>
@@ -2095,22 +2103,51 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var g = ctx.createRadialGradient(780, 430, 80, 780, 430, 980);
     g.addColorStop(0, '#17457A'); g.addColorStop(0.55, '#0A2A52'); g.addColorStop(1, '#04162E');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Background hasil generate gambar AI sesuai hari peringatan
+    // (perintah Bosque 12 Des 2026 21:04 WIB: "Hapus background
+    // gambar lilin, ganti dengan background sesuai dengan hari apa,
+    // pakai sistem generate gambar background"). Bila ada, gambar
+    // itu menjadi latar penuh menggantikan siluet Monas (yang
+    // terbaca seperti lilin), lambang samar, dan kain merah-putih;
+    // lapisan dongker di atasnya (lebih pekat di kiri/bawah) menjaga
+    // tulisan emas/putih tetap terbaca. Tanpa gambar generate,
+    // latar bawaan tampil seperti sebelumnya.
+    var adaBgGenerate = !!(d.bgGenerate && d.bgGenerate.width);
+    if (adaBgGenerate) {
+      var bg = d.bgGenerate;
+      var skalaBg = Math.max(W / bg.width, H / bg.height);
+      var lebarBg = bg.width * skalaBg, tinggiBg = bg.height * skalaBg;
+      ctx.drawImage(bg, (W - lebarBg) / 2, (H - tinggiBg) / 2, lebarBg, tinggiBg);
+      var gLapisan = ctx.createLinearGradient(0, 0, W, 0);
+      gLapisan.addColorStop(0, 'rgba(4,20,42,0.82)');
+      gLapisan.addColorStop(0.55, 'rgba(4,20,42,0.55)');
+      gLapisan.addColorStop(1, 'rgba(4,20,42,0.38)');
+      ctx.fillStyle = gLapisan; ctx.fillRect(0, 0, W, H);
+      var gBawah = ctx.createLinearGradient(0, H * 0.45, 0, H);
+      gBawah.addColorStop(0, 'rgba(4,20,42,0)');
+      gBawah.addColorStop(1, 'rgba(4,20,42,0.72)');
+      ctx.fillStyle = gBawah; ctx.fillRect(0, 0, W, H);
+    }
+
     var tepi = warnaTepiHeader(d) || '#04142A';
     var gAtas = ctx.createLinearGradient(0, 0, 0, top + 200);
     gAtas.addColorStop(0, hexKeRgba(tepi, 0.96)); gAtas.addColorStop(1, hexKeRgba(tepi, 0));
     ctx.fillStyle = gAtas; ctx.fillRect(0, 0, W, top + 200);
 
-    if (aset.lambang) {
-      ctx.save(); ctx.globalAlpha = 0.12;
-      ctx.drawImage(aset.lambang, adaFoto ? 700 : 760, Y(-6), 440, 440);
-      ctx.restore();
-    }
-    monas(ctx, 18, Y(120), 560 * s, 'rgba(125,175,225,0.40)');
-    ctx.fillStyle = 'rgba(10,35,65,0.55)';
-    ctx.beginPath(); ctx.ellipse(70, Y(640), 95, 42, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(205, Y(650), 80, 36, 0, 0, Math.PI * 2); ctx.fill();
+    if (!adaBgGenerate) {
+      if (aset.lambang) {
+        ctx.save(); ctx.globalAlpha = 0.12;
+        ctx.drawImage(aset.lambang, adaFoto ? 700 : 760, Y(-6), 440, 440);
+        ctx.restore();
+      }
+      monas(ctx, 18, Y(120), 560 * s, 'rgba(125,175,225,0.40)');
+      ctx.fillStyle = 'rgba(10,35,65,0.55)';
+      ctx.beginPath(); ctx.ellipse(70, Y(640), 95, 42, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(205, Y(650), 80, 36, 0, 0, Math.PI * 2); ctx.fill();
 
-    kain(ctx, [-40, -170, 130, -70, 290, -170, 440, -95], 100);
+      kain(ctx, [-40, -170, 130, -70, 290, -170, 440, -95], 100);
+    }
 
     // foto opsional kanan, tepi kiri memudar
     if (adaFoto) {
@@ -2185,7 +2222,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       yKini += 44 * s + (tema.baris.length - 1) * tema.ukuran * 1.32 + 26 * s;
     }
 
-    kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
+    if (!adaBgGenerate) {
+      kain(ctx, [452, H - FOOTER_H + 66, 720, H - FOOTER_H - 128, 920, H - FOOTER_H - 36, 1110, H - FOOTER_H - 268], 132);
+    }
 
     // narasi/doa maks 5 baris (perintah Bosque 12 Des 2026), kini
     // dinaikkan mendekati tema/tanggal di atasnya dan rata kiri
@@ -2343,6 +2382,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       ];
       var arsipTerpilih = ARSIP_KAKANWIL[0].id;
       var foto = { pelantikan: null, ultah: null, senamLatar: null, senamInstruktur: null, hariPenting: null };
+      var bgHariPenting = null; // gambar background hasil generate AI Hari Penting
       var siap = false;
 
       function nilai(id) { var el = $(id); return el ? el.value.trim() : ''; }
@@ -2369,7 +2409,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           }
           return Object.assign(bersama, {
             foto: fotoHari, namaHari: nilai('h-nama'), tanggal: nilai('h-tanggal'),
-            tema: nilai('h-tema'), narasi: nilai('h-narasi')
+            tema: nilai('h-tema'), narasi: nilai('h-narasi'), bgGenerate: bgHariPenting
           });
         }
         if (jenis === 'senam') {
@@ -2621,6 +2661,48 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           tombol.disabled = false;
           tombol.textContent = '✨ Generate Narasi/Doa';
         }
+      });
+
+      // Generate background Hari Penting dengan AI sesuai nama hari
+      // peringatan (12 Des 2026, perintah Bosque: background sesuai
+      // hari apa, bukan gambar lilin/Monas). Hasilnya menggantikan
+      // latar bawaan; generate ulang mengganti gambarnya; tombol
+      // Kembali ke Background Bawaan mengembalikan latar bawaan;
+      // bila gagal background yang tampil tidak berubah.
+      $('h-generate-background').addEventListener('click', async function () {
+        var tombol = this;
+        var status = $('h-background-status');
+        var namaHari = nilai('h-nama');
+        if (!namaHari) { status.textContent = 'Isi nama hari penting dulu.'; $('h-nama').focus(); return; }
+        tombol.disabled = true;
+        tombol.textContent = '✨ Membuat background…';
+        status.textContent = '';
+        try {
+          var res = await fetch('/redaksi/api/poster/background-hari-penting', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ namaHari: namaHari, tema: nilai('h-tema') })
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.ok || !data.gambar) throw new Error((data && data.error) || 'gagal');
+          var gambar = await window.PosterCore.muatGambar(data.gambar);
+          if (!gambar) throw new Error('gambar tidak terbaca');
+          bgHariPenting = gambar;
+          $('h-background-bawaan').classList.remove('hidden');
+          status.textContent = 'Background terpasang sesuai hari peringatan — tekan Generate lagi untuk gambar lain.';
+          render();
+        } catch (e) {
+          status.textContent = 'AI belum bisa membuat background — background yang tampil tidak berubah, coba tekan Generate lagi.';
+        } finally {
+          tombol.disabled = false;
+          tombol.textContent = '✨ Generate Background';
+        }
+      });
+      $('h-background-bawaan').addEventListener('click', function () {
+        bgHariPenting = null;
+        this.classList.add('hidden');
+        $('h-background-status').textContent = 'Background bawaan dipakai lagi.';
+        render();
       });
 
       // Bawaan per jenis diterapkan setiap jenis dipilih (12 Des 2026).
