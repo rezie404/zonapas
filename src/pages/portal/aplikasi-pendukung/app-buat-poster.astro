@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) otomatis ter-crop dan background-nya terhapus di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -152,6 +152,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
                 <input id="p-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
               </label>
+              <button id="p-crop-ulang" type="button" class="hidden rounded-md border border-[#0A2540] px-2.5 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">✂️ Crop ulang</button>
               <span id="p-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
             </div>
             <label class="block">
@@ -199,6 +200,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
                 <input id="u-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
               </label>
+              <button id="u-crop-ulang" type="button" class="hidden rounded-md border border-[#0A2540] px-2.5 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">✂️ Crop ulang</button>
               <span id="u-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
             </div>
             <label class="block">
@@ -221,6 +223,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <span class="block text-sm font-bold">Background foto orang senam</span>
               <input id="s-foto-latar" type="file" accept="image/*" class="mt-1 w-full text-sm" />
             </label>
+            <div>
+              <button id="s-latar-crop-ulang" type="button" class="hidden rounded-md border border-[#0A2540] px-2.5 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">✂️ Crop ulang</button>
+            </div>
             <fieldset>
               <legend class="text-sm font-bold">Ada instruktur?</legend>
               <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2">
@@ -241,6 +246,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
                 <input id="s-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
               </label>
+              <button id="s-crop-ulang" type="button" class="hidden rounded-md border border-[#0A2540] px-2.5 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">✂️ Crop ulang</button>
               <span id="s-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
             </div>
             <label class="mt-3 block">
@@ -317,7 +323,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
                 <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
                   <input id="h-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
                 </label>
-                <span id="h-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+                <button id="h-crop-ulang" type="button" class="hidden rounded-md border border-[#0A2540] px-2.5 py-1 text-xs font-bold text-[#0A2540] hover:bg-[#0A2540] hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0A2540]">✂️ Crop ulang</button>
+              <span id="h-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
               </div>
             </div>
             <label class="block">
@@ -359,6 +366,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 // Foto 1 orang yang diunggah: background dihapus otomatis di peramban
 // (MediaPipe Selfie Segmentation dari CDN, dimuat malas saat unggahan
 // pertama) dan orangnya ter-crop rapat; hasil cutout ditandai __cutout.
+// Semua unggahan foto lebih dulu melewati jendela crop (cropFoto):
+// kotak bisa digeser/diubah ukurannya, rasio Bebas/1:1/4:5/3:4,
+// atau pakai foto utuh; tombol Crop ulang membuka lagi dari foto asal.
 // Hari Penting: foto orang dipilih bertingkat — tanpa foto, galeri
 // arsip foto Kakanwil (daftar ARSIP_KAKANWIL di halaman, aset cutout
 // transparan tertanam ditandai __cutout), atau unggah foto orang lain.
@@ -401,6 +411,243 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       img.onload = function () { resolve(img); };
       img.onerror = reject;
       img.src = src;
+    });
+  }
+
+  // ===== Crop foto saat unggah (12 Desember 2026) =====
+  // Jendela crop di halaman yang sama untuk semua unggahan foto Buat
+  // Poster. Kotak crop bisa digeser dan diubah ukurannya (seret
+  // sudut/tepi, sentuh dan mouse), rasio Bebas / 1:1 / 4:5 / 3:4.
+  // Hasil: Promise<kanvas hasil crop (maks 2048 sisi terpanjang) |
+  // gambar asal utuh ("Pakai foto utuh") | null (batal)>.
+  // Implementasi murni DOM/canvas, tanpa pustaka luar.
+  function cropFoto(img) {
+    return new Promise(function (resolve) {
+      var imgW = img.naturalWidth || img.width;
+      var imgH = img.naturalHeight || img.height;
+      if (!imgW || !imgH) { resolve(img); return; }
+      // Kotak crop dalam fraksi ukuran gambar (0..1).
+      var rect = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
+      var rasio = 0; // 0 = bebas; selain itu lebar/tinggi dalam piksel gambar
+
+      function el(tag, css, teks) {
+        var e = document.createElement(tag);
+        if (css) e.style.cssText = css;
+        if (teks) e.textContent = teks;
+        return e;
+      }
+      var overlay = el('div',
+        'position:fixed;inset:0;z-index:9999;background:rgba(2,17,36,.82);' +
+        'display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-label', 'Crop foto');
+      var panel = el('div',
+        'background:#0A2540;color:#fff;border-radius:16px;padding:16px;width:min(560px,96vw);' +
+        'max-height:94vh;overflow:auto;box-sizing:border-box;font-family:inherit;' +
+        'box-shadow:0 18px 50px rgba(0,0,0,.5)');
+      var kepala = el('div', 'display:flex;align-items:center;gap:8px');
+      kepala.appendChild(el('div', 'flex:1;font-size:18px;font-weight:900', '✂️ Crop foto'));
+      var btnTutup = el('button',
+        'background:transparent;border:0;color:#fff;font-size:22px;font-weight:900;' +
+        'cursor:pointer;padding:2px 8px;line-height:1', '×');
+      btnTutup.type = 'button'; btnTutup.setAttribute('aria-label', 'Batal crop');
+      kepala.appendChild(btnTutup);
+      panel.appendChild(kepala);
+      panel.appendChild(el('div', 'margin-top:2px;font-size:13px;color:#C7D6EA',
+        'Geser kotak untuk memindah, seret sudut atau tepinya untuk mengubah ukuran.'));
+
+      var panggung = el('div',
+        'position:relative;margin:12px auto 0;width:fit-content;max-width:100%;overflow:hidden;border-radius:10px;' +
+        'background:#04101F;touch-action:none;user-select:none;-webkit-user-select:none');
+      var gambar = document.createElement('img');
+      gambar.src = img.src || '';
+      gambar.alt = 'Foto yang akan di-crop';
+      gambar.draggable = false;
+      gambar.style.cssText = 'display:block;max-width:100%;max-height:54vh;width:auto;height:auto;pointer-events:none';
+      panggung.appendChild(gambar);
+      var kotak = el('div',
+        'position:absolute;border:2px solid #FFC400;box-sizing:border-box;cursor:move;' +
+        'box-shadow:0 0 0 9999px rgba(2,17,36,.55);touch-action:none;' +
+        'background-image:linear-gradient(to right,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px)),' +
+        'linear-gradient(to bottom,transparent 33.3%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) calc(33.3% + 1px),transparent calc(33.3% + 1px),transparent 66.6%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) calc(66.6% + 1px),transparent calc(66.6% + 1px))');
+      kotak.dataset.cropKotak = '1';
+      // Pegangan sudut + tepi: area sentuh 26px, kotak kuning 12px.
+      var pegangan = [
+        ['nw', 'left:-13px;top:-13px;cursor:nwse-resize'], ['n', 'left:calc(50% - 13px);top:-13px;cursor:ns-resize'],
+        ['ne', 'right:-13px;top:-13px;cursor:nesw-resize'], ['e', 'right:-13px;top:calc(50% - 13px);cursor:ew-resize'],
+        ['se', 'right:-13px;bottom:-13px;cursor:nwse-resize'], ['s', 'left:calc(50% - 13px);bottom:-13px;cursor:ns-resize'],
+        ['sw', 'left:-13px;bottom:-13px;cursor:nesw-resize'], ['w', 'left:-13px;top:calc(50% - 13px);cursor:ew-resize']
+      ];
+      pegangan.forEach(function (p) {
+        var h = el('div', 'position:absolute;width:26px;height:26px;touch-action:none;' + p[1]);
+        h.dataset.pegangan = p[0];
+        h.appendChild(el('div',
+          'position:absolute;left:7px;top:7px;width:12px;height:12px;background:#FFC400;' +
+          'border:2px solid #0A2540;border-radius:3px;box-sizing:border-box;pointer-events:none'));
+        kotak.appendChild(h);
+      });
+      panggung.appendChild(kotak);
+      panel.appendChild(panggung);
+
+      var info = el('div', 'margin-top:8px;font-size:12px;color:#C7D6EA');
+      panel.appendChild(info);
+
+      var barisRasio = el('div', 'margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center');
+      barisRasio.appendChild(el('span', 'font-size:13px;font-weight:700', 'Rasio:'));
+      var tombolRasio = [];
+      [['Bebas', 0], ['1:1', 1], ['4:5', 4 / 5], ['3:4', 3 / 4]].forEach(function (r) {
+        var b = el('button',
+          'border:2px solid #3D6391;background:transparent;color:#fff;border-radius:9999px;' +
+          'padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer', r[0]);
+        b.type = 'button'; b.dataset.rasio = String(r[1]);
+        b.addEventListener('click', function () {
+          rasio = r[1];
+          tandaiRasio();
+          if (rasio) sesuaikanRasio();
+          gambarKotak();
+        });
+        tombolRasio.push(b);
+        barisRasio.appendChild(b);
+      });
+      panel.appendChild(barisRasio);
+      function tandaiRasio() {
+        tombolRasio.forEach(function (b) {
+          var aktif = Number(b.dataset.rasio) === rasio;
+          b.style.background = aktif ? '#FFC400' : 'transparent';
+          b.style.color = aktif ? '#0A2540' : '#fff';
+          b.style.borderColor = aktif ? '#FFC400' : '#3D6391';
+        });
+      }
+      tandaiRasio();
+
+      var barisTombol = el('div', 'margin-top:14px;display:flex;flex-wrap:wrap;gap:8px');
+      var btnPakai = el('button',
+        'flex:1;min-width:150px;background:#FFC400;border:0;color:#0A2540;border-radius:10px;' +
+        'padding:11px 14px;font-size:14px;font-weight:900;cursor:pointer', 'Pakai hasil crop');
+      var btnUtuh = el('button',
+        'flex:1;min-width:130px;background:transparent;border:2px solid #3D6391;color:#fff;' +
+        'border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800;cursor:pointer', 'Pakai foto utuh');
+      var btnBatal = el('button',
+        'background:transparent;border:0;color:#C7D6EA;border-radius:10px;' +
+        'padding:11px 10px;font-size:14px;font-weight:800;cursor:pointer', 'Batal');
+      btnPakai.type = btnUtuh.type = btnBatal.type = 'button';
+      barisTombol.appendChild(btnPakai);
+      barisTombol.appendChild(btnUtuh);
+      barisTombol.appendChild(btnBatal);
+      panel.appendChild(barisTombol);
+      overlay.appendChild(panel);
+
+      function gambarKotak() {
+        kotak.style.left = (rect.x * 100) + '%';
+        kotak.style.top = (rect.y * 100) + '%';
+        kotak.style.width = (rect.w * 100) + '%';
+        kotak.style.height = (rect.h * 100) + '%';
+        panggung.dataset.crop = JSON.stringify(rect);
+        info.textContent = 'Hasil crop: ' + Math.round(rect.w * imgW) + ' × ' +
+          Math.round(rect.h * imgH) + ' piksel';
+      }
+      // Ubah rect mengikuti rasio terpilih, tetap di tengah rect sekarang.
+      function sesuaikanRasio() {
+        var k = rasio * imgH / imgW; // w fraksi / h fraksi
+        var cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+        var w = Math.min(rect.w, rect.h * k);
+        var h = w / k;
+        rect = { x: Math.min(Math.max(cx - w / 2, 0), 1 - w),
+                 y: Math.min(Math.max(cy - h / 2, 0), 1 - h), w: w, h: h };
+      }
+
+      var seret = null;
+      function fraksiPointer(e) {
+        var r = panggung.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height,
+                 lebarPx: r.width, tinggiPx: r.height };
+      }
+      panggung.addEventListener('pointerdown', function (e) {
+        var peg = e.target.dataset && e.target.dataset.pegangan;
+        var diKotak = peg || e.target === kotak;
+        if (!diKotak) return;
+        e.preventDefault();
+        try { panggung.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+        var p = fraksiPointer(e);
+        seret = { mode: peg || 'geser', awal: p, rectAwal: { x: rect.x, y: rect.y, w: rect.w, h: rect.h } };
+      });
+      panggung.addEventListener('pointermove', function (e) {
+        if (!seret) return;
+        e.preventDefault();
+        var p = fraksiPointer(e);
+        var s = seret.rectAwal;
+        var dx = p.x - seret.awal.x, dy = p.y - seret.awal.y;
+        var minW = Math.min(0.5, 44 / p.lebarPx), minH = Math.min(0.5, 44 / p.tinggiPx);
+        if (seret.mode === 'geser') {
+          rect.x = Math.min(Math.max(s.x + dx, 0), 1 - s.w);
+          rect.y = Math.min(Math.max(s.y + dy, 0), 1 - s.h);
+          gambarKotak(); return;
+        }
+        var mode = seret.mode;
+        var keKanan = mode.indexOf('e') >= 0, keKiri = mode.indexOf('w') >= 0;
+        var keBawah = mode.indexOf('s') >= 0, keAtas = mode.indexOf('n') >= 0;
+        if (!rasio) {
+          var L = s.x, R = s.x + s.w, T = s.y, B = s.y + s.h;
+          if (keKiri) L = Math.min(Math.max(s.x + dx, 0), R - minW);
+          if (keKanan) R = Math.max(Math.min(s.x + s.w + dx, 1), L + minW);
+          if (keAtas) T = Math.min(Math.max(s.y + dy, 0), B - minH);
+          if (keBawah) B = Math.max(Math.min(s.y + s.h + dy, 1), T + minH);
+          rect = { x: L, y: T, w: R - L, h: B - T };
+          gambarKotak(); return;
+        }
+        // Rasio terkunci: jangkar di sudut/tepi berlawanan.
+        var k = rasio * imgH / imgW;
+        var sudut = (keKanan || keKiri) && (keBawah || keAtas);
+        var w, h;
+        if (sudut) {
+          var wDariX = s.w + (keKanan ? dx : -dx);
+          var hDariY = s.h + (keBawah ? dy : -dy);
+          w = Math.max(wDariX, hDariY * k);
+        } else if (keKanan || keKiri) {
+          w = s.w + (keKanan ? dx : -dx);
+        } else {
+          w = (s.h + (keBawah ? dy : -dy)) * k;
+        }
+        var maksW = keKanan ? 1 - s.x : keKiri ? s.x + s.w : 1;
+        var maksH = keBawah ? 1 - s.y : keAtas ? s.y + s.h : 1;
+        w = Math.min(Math.max(w, minW, minH * k), maksW, maksH * k);
+        h = w / k;
+        var x = keKiri ? s.x + s.w - w : keKanan ? s.x : s.x + (s.w - w) / 2;
+        var y = keAtas ? s.y + s.h - h : keBawah ? s.y : s.y + (s.h - h) / 2;
+        x = Math.min(Math.max(x, 0), 1 - w);
+        y = Math.min(Math.max(y, 0), 1 - h);
+        rect = { x: x, y: y, w: w, h: h };
+        gambarKotak();
+      });
+      function akhiriSeret() { seret = null; }
+      panggung.addEventListener('pointerup', akhiriSeret);
+      panggung.addEventListener('pointercancel', akhiriSeret);
+
+      var gulirAsli = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      function selesai(hasil) {
+        document.body.style.overflow = gulirAsli;
+        document.removeEventListener('keydown', tombolEsc);
+        overlay.remove();
+        resolve(hasil);
+      }
+      function tombolEsc(e) { if (e.key === 'Escape') selesai(null); }
+      document.addEventListener('keydown', tombolEsc);
+      btnTutup.addEventListener('click', function () { selesai(null); });
+      btnBatal.addEventListener('click', function () { selesai(null); });
+      btnUtuh.addEventListener('click', function () { selesai(img); });
+      btnPakai.addEventListener('click', function () {
+        var sx = rect.x * imgW, sy = rect.y * imgH;
+        var sw = rect.w * imgW, sh = rect.h * imgH;
+        var skala = Math.min(1, 2048 / Math.max(sw, sh));
+        var kanvas = document.createElement('canvas');
+        kanvas.width = Math.max(2, Math.round(sw * skala));
+        kanvas.height = Math.max(2, Math.round(sh * skala));
+        kanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, kanvas.width, kanvas.height);
+        selesai(kanvas);
+      });
+      document.body.appendChild(overlay);
+      gambarKotak();
     });
   }
 
@@ -1730,6 +1977,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   window.PosterCore = {
     W: W, H: H, SKALA_HD: SKALA_HD,
     muatGambar: muatGambar,
+    cropFoto: cropFoto,
     hapusBackground: hapusBackground,
     renderPoster: renderPoster,
     formatTanggal: formatTanggal
@@ -1822,10 +2070,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         }, 60);
       }
 
-      // Unggahan foto 1 orang: background dihapus otomatis (cutout) di
-      // peramban, kecuali ceklis "Pakai foto asli" dicentang. Background
-      // senam (banyak orang) tidak di-cutout.
-      var fotoAsli = {};   // kunci -> gambar asli
+      // Unggahan foto: lebih dulu melewati jendela crop (geser/seret
+      // kotak, rasio Bebas/1:1/4:5/3:4, atau Pakai foto utuh; Batal =
+      // unggahan dibatalkan). Foto 1 orang sesudah itu background-nya
+      // dihapus otomatis (cutout) di peramban, kecuali ceklis "Pakai
+      // foto asli" dicentang. Background senam (banyak orang) tidak
+      // di-cutout. Tombol "Crop ulang" membuka crop lagi dari foto asal.
+      var fotoSumber = {}; // kunci -> gambar asal unggahan (untuk crop ulang)
+      var fotoAsli = {};   // kunci -> hasil crop / foto utuh yang dipakai
       var fotoCutout = {}; // kunci -> kanvas cutout (atau null bila gagal)
       var fotoToken = {};  // penanda unggahan terakhir per kunci
 
@@ -1854,11 +2106,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         });
       }
 
-      function pasangFoto(id, kunci, prefix) {
+      function pasangFoto(id, kunci, prefix, idCropUlang) {
         var el = $(id);
         if (!el) return;
         var status = prefix ? $(prefix + '-foto-status') : null;
         var cekAsli = prefix ? $(prefix + '-foto-asli') : null;
+        var btnCropUlang = idCropUlang ? $(idCropUlang) : null;
         if (cekAsli) cekAsli.addEventListener('change', function () {
           // Ceklis dilepas setelah unggah dengan foto asli: proses sekarang.
           if (!cekAsli.checked && fotoAsli[kunci] && fotoCutout[kunci] === undefined) {
@@ -1866,11 +2119,33 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           }
           terapkanFoto(kunci, prefix);
         });
+        // Terapkan hasil crop / foto utuh, lalu lanjut alur lama:
+        // cutout otomatis untuk foto orang, langsung pakai untuk latar.
+        function pakaiHasil(hasil, token) {
+          fotoAsli[kunci] = hasil; fotoCutout[kunci] = undefined;
+          if (btnCropUlang) btnCropUlang.classList.remove('hidden');
+          terapkanFoto(kunci, prefix);
+          if (!prefix || (cekAsli && cekAsli.checked)) {
+            if (status) status.textContent = '';
+            return;
+          }
+          prosesCutout(kunci, prefix, token);
+        }
+        if (btnCropUlang) btnCropUlang.addEventListener('click', function () {
+          if (!fotoSumber[kunci]) return;
+          var token = (fotoToken[kunci] = (fotoToken[kunci] || 0) + 1);
+          window.PosterCore.cropFoto(fotoSumber[kunci]).then(function (hasil) {
+            if (fotoToken[kunci] !== token || !hasil) return; // batal: foto lama tetap
+            pakaiHasil(hasil, token);
+          });
+        });
         el.addEventListener('change', function () {
           var berkas = el.files && el.files[0];
           var token = (fotoToken[kunci] = (fotoToken[kunci] || 0) + 1);
           if (!berkas) {
-            fotoAsli[kunci] = null; fotoCutout[kunci] = undefined; foto[kunci] = null;
+            fotoSumber[kunci] = null; fotoAsli[kunci] = null;
+            fotoCutout[kunci] = undefined; foto[kunci] = null;
+            if (btnCropUlang) btnCropUlang.classList.add('hidden');
             if (status) status.textContent = '';
             render(); return;
           }
@@ -1878,22 +2153,26 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           var img = new Image();
           img.onload = function () {
             if (fotoToken[kunci] !== token) return;
-            fotoAsli[kunci] = img; fotoCutout[kunci] = undefined;
-            terapkanFoto(kunci, prefix);
-            if (!prefix || (cekAsli && cekAsli.checked)) {
-              if (status) status.textContent = '';
-              return;
-            }
-            prosesCutout(kunci, prefix, token);
+            window.PosterCore.cropFoto(img).then(function (hasil) {
+              if (fotoToken[kunci] !== token) return;
+              if (!hasil) {
+                // Batal crop: unggahan dibatalkan; foto sebelumnya
+                // (bila ada) tetap dipakai.
+                el.value = '';
+                return;
+              }
+              fotoSumber[kunci] = img;
+              pakaiHasil(hasil, token);
+            });
           };
           img.src = url;
         });
       }
-      pasangFoto('p-foto', 'pelantikan', 'p');
-      pasangFoto('u-foto', 'ultah', 'u');
-      pasangFoto('s-foto-latar', 'senamLatar', null);
-      pasangFoto('s-foto-instruktur', 'senamInstruktur', 's');
-      pasangFoto('h-foto', 'hariPenting', 'h');
+      pasangFoto('p-foto', 'pelantikan', 'p', 'p-crop-ulang');
+      pasangFoto('u-foto', 'ultah', 'u', 'u-crop-ulang');
+      pasangFoto('s-foto-latar', 'senamLatar', null, 's-latar-crop-ulang');
+      pasangFoto('s-foto-instruktur', 'senamInstruktur', 's', 's-crop-ulang');
+      pasangFoto('h-foto', 'hariPenting', 'h', 'h-crop-ulang');
 
       document.querySelectorAll('#app input, #app select, #app textarea').forEach(function (el) {
         el.addEventListener('input', render);
