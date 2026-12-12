@@ -1327,13 +1327,27 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // normal), tetapi berjarak lega dengan doa di bawahnya.
     // Bila bloknya tinggi (jabatan/UPT 2 baris + doa panjang),
     // blok digeser naik sedikit lalu font/jarak diperkecil
-    // bertahap agar doa tidak menabrak diagonal.
+    // bertahap agar doa tidak menabrak diagonal. Bila maskot
+    // tampil, doa dinaikkan lebih jauh: baris terakhir doa harus
+    // bebas di atas maskot kiri bawah (atas maskot = H-FOOTER_H-248),
+    // jadi batas bawahnya lebih tinggi, jarak UPT-doa sedikit
+    // dipadatkan (tetap lega) dan skala bertahap lebih halus
+    // (perintah Bosque 12 Des 2026 18:01 WIB: "Naikkan doa,
+    // jangan tabrakan dengan mascot"). Maskot sembunyi: persis
+    // seperti sebelumnya.
     var teksJabatan = (d.jabatan || 'Jabatan Baru').toUpperCase();
     var teksUpt = (d.upt || '').trim().toUpperCase();
     var teksDoa = (d.doa || '').trim()
       ? '"' + d.doa.trim().toUpperCase() + '"' : '';
+    var adaMaskot = !!d.maskot;
+    var batasBawah = adaMaskot ? H - FOOTER_H - 248 - 14 : diagY + 9;
+    var jarakDoa = adaMaskot ? 64 : 88;
+    var maksGeser = (adaMaskot ? 44 : 30) * s;
+    var daftarSkala = adaMaskot
+      ? [1, 0.97, 0.94, 0.91, 0.88, 0.85, 0.82, 0.79, 0.76, 0.73, 0.70, 0.67, 0.64]
+      : [1, 0.94, 0.88, 0.82, 0.76];
     var tata = null;
-    [1, 0.94, 0.88, 0.82, 0.76].forEach(function (k) {
+    daftarSkala.forEach(function (k, idxSkala) {
       if (tata) return;
       var jab = bungkusFit(ctx, teksJabatan, 560, Math.round(34 * k),
         function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; }, 3);
@@ -1349,10 +1363,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         yUpt = yAkhir + jab.ukuran * 1.24;
         yAkhir = yUpt + (upt.baris.length - 1) * upt.ukuran * 1.24;
       }
-      var yDoa = doa ? yAkhir + 88 * s * k : 0;
+      var yDoa = doa ? yAkhir + jarakDoa * s * k : 0;
       var yDoaAkhir = doa ? yDoa + (doa.baris.length - 1) * doa.ukuran * 1.30 : yAkhir;
-      var geser = Math.min(Math.max(0, yDoaAkhir - (diagY + 8)), 30 * s);
-      if (yDoaAkhir - geser <= diagY + 9 || k === 0.76) {
+      var geser = Math.min(Math.max(0,
+        yDoaAkhir - (adaMaskot ? batasBawah : diagY + 8)), maksGeser);
+      // penjaga jarak "Sebagai" ke jabatan saat blok digeser naik
+      // mengejar batas maskot: jabatan tidak boleh naik terlalu dekat
+      var jarakSebagaiAman = !adaMaskot || yJab - geser >= ySebagai + 54 * s;
+      if ((yDoaAkhir - geser <= batasBawah && jarakSebagaiAman)
+          || idxSkala === daftarSkala.length - 1) {
         tata = { jab: jab, upt: upt, doa: doa, yJab: yJab - geser,
           yUpt: yUpt - geser, yDoa: yDoa - geser };
       }
