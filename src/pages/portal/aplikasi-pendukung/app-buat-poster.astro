@@ -1324,23 +1324,39 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var areaH = (H - FOOTER_H) - top;
     var s = areaH / 951;
     function Y(rel) { return top + rel * s; }
+    // halo putih halus agar teks di atas latar foto tetap terbaca jelas
+    function haloTeks() {
+      ctx.shadowColor = 'rgba(255,255,255,0.9)';
+      ctx.shadowBlur = 8 * SKALA; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    }
 
     ctx.fillStyle = '#F7FBFF'; ctx.fillRect(0, 0, W, H);
-    // foto senam bersama: penuh dari tengah poster sampai bawah, transparan
-    // sebagai latar (samar, tepi atas memudar menyatu ke latar putih)
+    // foto senam bersama: latar PENUH selebar poster mulai tepat di bawah
+    // judul "Senam Bersama" sampai ke bawah (di atas footer), dibuat jelas
+    // (alpha 0,70 — perintah Bosque 12 Des 2026 jangan terlalu transparan);
+    // lapisan putih tipis bergradien di atasnya menipis ke bawah agar teks
+    // tetap terbaca tanpa membuat foto kembali samar.
     var fotoBawah = H - FOOTER_H;
-    var fotoMulai = Math.round(H * 0.47);
+    var fotoMulai = Math.round(Y(240));
     if (d.fotoLatar) {
       ctx.save();
       ctx.beginPath(); ctx.rect(0, fotoMulai, W, fotoBawah - fotoMulai); ctx.clip();
-      ctx.globalAlpha = 0.26;
+      ctx.globalAlpha = 0.70;
       cover(ctx, d.fotoLatar, 0, fotoMulai, W, fotoBawah - fotoMulai, 0.3);
       ctx.globalAlpha = 1;
-      var gPudar = ctx.createLinearGradient(0, fotoMulai, 0, fotoMulai + 230);
+      var gLapisan = ctx.createLinearGradient(0, fotoMulai, 0, fotoBawah);
+      gLapisan.addColorStop(0, 'rgba(247,251,255,0.42)');
+      gLapisan.addColorStop(0.38, 'rgba(247,251,255,0.20)');
+      gLapisan.addColorStop(0.72, 'rgba(247,251,255,0.08)');
+      gLapisan.addColorStop(1, 'rgba(247,251,255,0.04)');
+      ctx.fillStyle = gLapisan;
+      ctx.fillRect(0, fotoMulai, W, fotoBawah - fotoMulai);
+      // tepi atas memudar sangat tipis agar tidak ada garis potong keras
+      var gPudar = ctx.createLinearGradient(0, fotoMulai, 0, fotoMulai + 42);
       gPudar.addColorStop(0, '#F7FBFF');
       gPudar.addColorStop(1, 'rgba(247,251,255,0)');
       ctx.fillStyle = gPudar;
-      ctx.fillRect(0, fotoMulai, W, 230);
+      ctx.fillRect(0, fotoMulai, W, 42);
       ctx.restore();
     }
     // aksen sudut samar
@@ -1385,7 +1401,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var pembuka = bungkusFit(ctx, d.pembuka || '', 896, 28,
       function (u) { return '500 ' + u + 'px Montserrat, sans-serif'; }, 3);
     ctx.save();
-    ctx.fillStyle = '#14457E'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#14457E'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; haloTeks();
     ctx.font = '500 ' + pembuka.ukuran + 'px Montserrat, sans-serif';
     pembuka.baris.forEach(function (b, i) { ctx.fillText(b, W / 2, Y(282) + i * pembuka.ukuran * 1.34); });
     ctx.restore();
@@ -1396,7 +1412,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ikonKalender(ctx, 142, infoY + 38, 46);
     labelKuning(ctx, tgl.hari, 212, infoY);
     ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     var ukTgl = fitUkuran(ctx, tgl.tanggal, 318, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
     ctx.font = '800 ' + ukTgl + 'px Montserrat, sans-serif';
     ctx.fillText(tgl.tanggal, 212, infoY + 42 + ukTgl * 0.82);
@@ -1406,7 +1422,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ikonJam(ctx, 634, infoY + 38, 46);
     labelKuning(ctx, 'Pukul', 704, infoY);
     ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     var ukPukul = fitUkuran(ctx, d.pukul || '', 330, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
     ctx.font = '800 ' + ukPukul + 'px Montserrat, sans-serif';
     ctx.fillText(d.pukul || '', 704, infoY + 42 + ukPukul * 0.82);
@@ -1419,7 +1435,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var tempat = bungkusFit(ctx, d.tempat || '', 500, 34,
       function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; }, 2);
     ctx.save();
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; haloTeks();
     ctx.font = '800 ' + tempat.ukuran + 'px Montserrat, sans-serif';
     tempat.baris.forEach(function (b, i) { ctx.fillText(b, 212, tempatY + 42 + tempat.ukuran * 0.82 + i * tempat.ukuran * 1.24); });
     ctx.restore();
@@ -1427,7 +1443,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // slogan kanan
     ctx.save();
     ctx.translate(884, Y(536)); ctx.rotate(-0.10);
-    ctx.fillStyle = DONGKER; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = DONGKER; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; haloTeks();
     var slogan = bungkusFit(ctx, d.slogan || '', 286, 47,
       function (u) { return u + 'px "Great Vibes", cursive'; }, 4);
     ctx.font = slogan.ukuran + 'px "Great Vibes", cursive';
