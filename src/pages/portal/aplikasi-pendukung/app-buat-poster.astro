@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Foto yang diunggah hanya diproses di perangkat Anda dan tidak dikirim ke server. Setelah pas, ketuk Unduh JPG atau Unduh PNG — berkas unduhan selalu versi HD 3240×4050 — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Foto 1 orang yang diunggah (pejabat, ulang tahun, hari penting, instruktur senam) otomatis ter-crop dan background-nya terhapus di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -148,6 +148,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <span class="block text-sm font-bold">Foto pejabat</span>
               <input id="p-foto" type="file" accept="image/*" class="mt-1 w-full text-sm" />
             </label>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
+                <input id="p-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
+              </label>
+              <span id="p-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+            </div>
             <label class="block">
               <span class="block text-sm font-bold">Nama pejabat</span>
               <input id="p-nama" type="text" placeholder="mis. Dr. Ir. H. Andi Amran Sulaiman, M.P." class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
@@ -189,6 +195,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <span class="block text-sm font-bold">Foto</span>
               <input id="u-foto" type="file" accept="image/*" class="mt-1 w-full text-sm" />
             </label>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
+                <input id="u-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
+              </label>
+              <span id="u-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+            </div>
             <label class="block">
               <span class="block text-sm font-bold">Nama</span>
               <input id="u-nama" type="text" placeholder="mis. Anggre Anandayu" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
@@ -220,10 +232,18 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
                 </label>
               </div>
             </fieldset>
-            <label id="s-foto-instruktur-baris" class="block">
-              <span class="block text-sm font-bold">Foto instruktur (tampil di depan)</span>
-              <input id="s-foto-instruktur" type="file" accept="image/*" class="mt-1 w-full text-sm" />
-            </label>
+            <div id="s-foto-instruktur-baris">
+              <label class="block">
+                <span class="block text-sm font-bold">Foto instruktur (tampil di depan)</span>
+                <input id="s-foto-instruktur" type="file" accept="image/*" class="mt-1 w-full text-sm" />
+              </label>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
+                <input id="s-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
+              </label>
+              <span id="s-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+            </div>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
                 <span class="block text-sm font-bold">Hari / tanggal</span>
@@ -270,6 +290,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <span class="block text-sm font-bold">Foto (opsional, tampil besar di kanan)</span>
               <input id="h-foto" type="file" accept="image/*" class="mt-1 w-full text-sm" />
             </label>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
+                <input id="h-foto-asli" type="checkbox" class="h-4 w-4 accent-[#0A2540]" /> Pakai foto asli tanpa hapus background
+              </label>
+              <span id="h-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
+            </div>
             <label class="block">
               <span class="block text-sm font-bold">Narasi / doa</span>
               <textarea id="h-narasi" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">Semoga semangat perjuangan dan pengabdian senantiasa menginspirasi kita untuk memberikan pelayanan terbaik bagi masyarakat, bangsa, dan negara.</textarea>
@@ -302,6 +328,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 // Empat jenis: pelantikan, ulang-tahun, senam, hari-penting.
 // Header: 'header1' (bersih) / 'header2' (polos) / 'tanpa'; warna latar
 // menyesuaikan warna tepi bawah header terpilih + tepi header dipudarkan.
+// Foto 1 orang yang diunggah: background dihapus otomatis di peramban
+// (MediaPipe Selfie Segmentation dari CDN, dimuat malas saat unggahan
+// pertama) dan orangnya ter-crop rapat; hasil cutout ditandai __cutout.
 // Berkas ini disematkan utuh ke halaman aplikasi dan halaman uji,
 // jadi hasil uji lokal = hasil di situs.
 // ============================================================
@@ -342,6 +371,159 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       img.onerror = reject;
       img.src = src;
     });
+  }
+
+  // ===== Hapus background foto 1 orang (di peramban pengguna) =====
+  // MediaPipe Selfie Segmentation dari CDN jsdelivr, dimuat malas saat
+  // unggahan foto pertama (sekali unduh ±6 MB, lalu tersimpan di cache
+  // peramban). Foto tidak dikirim ke server mana pun.
+  // window.POSTER_SEGMENTASI_BASE boleh menimpa alamat CDN (untuk uji lokal).
+  var SEG_VERSI = '0.1.1675465747';
+  var segJanji = null;      // janji memuat pustaka + membuat instance
+  var segAntre = Promise.resolve(); // segmentasi dijalankan satu per satu
+
+  function basisSegmentasi() {
+    return window.POSTER_SEGMENTASI_BASE ||
+      'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@' + SEG_VERSI + '/';
+  }
+
+  function muatSegmentasi() {
+    if (segJanji) return segJanji;
+    segJanji = new Promise(function (resolve, reject) {
+      function buat() {
+        try {
+          var seg = new window.SelfieSegmentation({
+            locateFile: function (berkas) { return basisSegmentasi() + berkas; }
+          });
+          seg.setOptions({ modelSelection: 0 }); // model umum (potret)
+          resolve(seg);
+        } catch (e) { reject(e); }
+      }
+      if (window.SelfieSegmentation) { buat(); return; }
+      var skrip = document.createElement('script');
+      skrip.src = basisSegmentasi() + 'selfie_segmentation.js';
+      skrip.onload = buat;
+      skrip.onerror = function () { reject(new Error('pustaka segmentasi gagal dimuat')); };
+      document.head.appendChild(skrip);
+    });
+    // Kegagalan muat tidak dikunci selamanya: unggahan berikutnya mencoba lagi.
+    segJanji.catch(function () { segJanji = null; });
+    return segJanji;
+  }
+
+  // Kembalikan kanvas transparan berisi orangnya saja, ter-crop rapat
+  // (ditandai __cutout), atau null bila gagal / tidak ada orang terdeteksi.
+  function hapusBackground(img) {
+    var tugas = segAntre.then(function () { return prosesHapusBackground(img); });
+    segAntre = tugas.catch(function () { return null; });
+    return tugas;
+  }
+
+  async function prosesHapusBackground(img) {
+    var seg = await muatSegmentasi();
+    // Kanvas kerja: resolusi dipertahankan semaksimal wajar (maks 2048 sisi
+    // terpanjang) agar unduhan HD tetap tajam sebatas sumbernya.
+    var skalaKerja = Math.min(1, 2048 / Math.max(img.width, img.height));
+    var w = Math.max(2, Math.round(img.width * skalaKerja));
+    var h = Math.max(2, Math.round(img.height * skalaKerja));
+    var kerja = document.createElement('canvas');
+    kerja.width = w; kerja.height = h;
+    kerja.getContext('2d').drawImage(img, 0, 0, w, h);
+
+    var mask = await new Promise(function (resolve, reject) {
+      var selesai = false;
+      var batas = setTimeout(function () {
+        if (!selesai) { selesai = true; reject(new Error('segmentasi kehabisan waktu')); }
+      }, 60000);
+      seg.onResults(function (hasil) {
+        if (selesai) return;
+        selesai = true; clearTimeout(batas);
+        resolve(hasil && hasil.segmentationMask);
+      });
+      seg.send({ image: kerja }).catch(function (e) {
+        if (!selesai) { selesai = true; clearTimeout(batas); reject(e); }
+      });
+    });
+    if (!mask) return null;
+
+    // Mask digambar dengan blur ringan (feather) agar tepi tidak bergerigi.
+    var maskKanvas = document.createElement('canvas');
+    maskKanvas.width = w; maskKanvas.height = h;
+    var mk = maskKanvas.getContext('2d');
+    try { mk.filter = 'blur(' + Math.max(1, Math.round(w / 640)) + 'px)'; } catch (e) { /* abaikan */ }
+    mk.drawImage(mask, 0, 0, w, h);
+    var piksel = mk.getImageData(0, 0, w, h).data;
+
+    // Nilai mask bisa di kanal alpha atau kanal merah, tergantung versi
+    // pustaka: pakai kanal yang benar-benar bervariasi.
+    var alphaMin = 255, alphaMaks = 0, i;
+    for (i = 3; i < piksel.length; i += 16) {
+      if (piksel[i] < alphaMin) alphaMin = piksel[i];
+      if (piksel[i] > alphaMaks) alphaMaks = piksel[i];
+    }
+    var kanal = (alphaMaks - alphaMin > 24) ? 3 : 0;
+
+    // Kurva ambang halus: mengikis sisa background di tepi (fringe)
+    // sambil mempertahankan transisi lembut.
+    var alpha = new Uint8ClampedArray(w * h);
+    var minX = w, minY = h, maksX = -1, maksY = -1, jumlahOrang = 0;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var idx = y * w + x;
+        var v = piksel[idx * 4 + kanal] / 255;
+        var t = (v - 0.42) / 0.36;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        var a = Math.round(t * t * (3 - 2 * t) * 255);
+        alpha[idx] = a;
+        if (a > 128) {
+          jumlahOrang++;
+          if (x < minX) minX = x;
+          if (x > maksX) maksX = x;
+          if (y < minY) minY = y;
+          if (y > maksY) maksY = y;
+        }
+      }
+    }
+    var fraksi = jumlahOrang / (w * h);
+    if (maksX < 0 || fraksi < 0.02 || fraksi > 0.97) return null; // tidak ada orang
+
+    // Crop rapat ke bounding box orang + margin kecil.
+    var margin = Math.round(Math.max(w, h) * 0.015);
+    minX = Math.max(0, minX - margin); minY = Math.max(0, minY - margin);
+    maksX = Math.min(w - 1, maksX + margin); maksY = Math.min(h - 1, maksY + margin);
+    var cw = maksX - minX + 1, ch = maksY - minY + 1;
+
+    var alphaKanvas = document.createElement('canvas');
+    alphaKanvas.width = cw; alphaKanvas.height = ch;
+    var ak = alphaKanvas.getContext('2d');
+    var alphaData = ak.createImageData(cw, ch);
+    for (var cy = 0; cy < ch; cy++) {
+      for (var cx = 0; cx < cw; cx++) {
+        var o = (cy * cw + cx) * 4;
+        alphaData.data[o] = 255; alphaData.data[o + 1] = 255;
+        alphaData.data[o + 2] = 255;
+        alphaData.data[o + 3] = alpha[(minY + cy) * w + (minX + cx)];
+      }
+    }
+    ak.putImageData(alphaData, 0, 0);
+
+    var hasil = document.createElement('canvas');
+    hasil.width = cw; hasil.height = ch;
+    var hk = hasil.getContext('2d');
+    hk.drawImage(kerja, minX, minY, cw, ch, 0, 0, cw, ch);
+    hk.globalCompositeOperation = 'destination-in';
+    hk.drawImage(alphaKanvas, 0, 0);
+    hasil.__cutout = true;
+    return hasil;
+  }
+
+  // Cutout orang digambar utuh (contain) menempel bawah kotak,
+  // rata tengah horizontal (atau kanan bila rataKanan).
+  function gambarCutout(ctx, img, x, y, w, h, rataKanan) {
+    var skala = Math.min(w / img.width, h / img.height);
+    var dw = img.width * skala, dh = img.height * skala;
+    var dx = rataKanan ? x + w - dw : x + (w - dw) / 2;
+    ctx.drawImage(img, dx, y + h - dh, dw, dh);
   }
 
   // Gambar menutupi kotak (cover), fokus vertikal 0=atas, 0.5=tengah.
@@ -593,7 +775,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   }
 
   // Foto dengan tepi kiri + bawah memudar (untuk foto pejabat kanan).
+  // Cutout orang (background sudah terhapus) digambar utuh menempel
+  // bawah-kanan kotak, tanpa kotak foto dan tanpa pudar.
   function fotoPudarKiri(ctx, img, x, y, w, h) {
+    if (img.__cutout) { gambarCutout(ctx, img, x, y, w, h, true); return; }
     var off = document.createElement('canvas');
     off.width = Math.round(w * SKALA); off.height = Math.round(h * SKALA);
     var o = off.getContext('2d');
@@ -935,7 +1120,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     var pad = 24;
     ctx.save();
     ctx.beginPath(); ctx.rect(-polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2); ctx.clip();
-    if (d.foto) cover(ctx, d.foto, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, 0.06);
+    if (d.foto && d.foto.__cutout) {
+      // Cutout orang di dalam polaroid, di atas latar lembut.
+      var gPol = ctx.createLinearGradient(0, -polH / 2, 0, polH / 2);
+      gPol.addColorStop(0, '#DCEEFF'); gPol.addColorStop(1, '#9CC8EE');
+      ctx.fillStyle = gPol;
+      ctx.fillRect(-polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2);
+      gambarCutout(ctx, d.foto, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, false);
+    }
+    else if (d.foto) cover(ctx, d.foto, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, 0.06);
     else placeholderFoto(ctx, -polW / 2 + pad, -polH / 2 + pad, polW - pad * 2, polH - pad * 2, 'Foto');
     ctx.restore();
     ctx.restore();
@@ -1259,7 +1452,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.shadowColor = 'transparent';
       ctx.clip();
-      if (d.fotoInstruktur) cover(ctx, d.fotoInstruktur, ix + 9, iy + 9, iw - 18, ih - 9, 0.06);
+      if (d.fotoInstruktur && d.fotoInstruktur.__cutout) {
+        // Cutout instruktur di bingkai lengkung, di atas latar lembut.
+        var gIns = ctx.createLinearGradient(0, iy, 0, fotoBawah);
+        gIns.addColorStop(0, '#EAF4FF'); gIns.addColorStop(1, '#B9D9F5');
+        ctx.fillStyle = gIns;
+        ctx.fillRect(ix, iy, iw, ih);
+        gambarCutout(ctx, d.fotoInstruktur, ix + 9, iy + 9, iw - 18, ih - 9, false);
+      }
+      else if (d.fotoInstruktur) cover(ctx, d.fotoInstruktur, ix + 9, iy + 9, iw - 18, ih - 9, 0.06);
       else placeholderFoto(ctx, ix + 9, iy + 9, iw - 18, ih - 9, 'Foto instruktur');
       ctx.restore();
       ctx.save();
@@ -1409,10 +1610,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   window.PosterCore = {
     W: W, H: H, SKALA_HD: SKALA_HD,
     muatGambar: muatGambar,
+    hapusBackground: hapusBackground,
     renderPoster: renderPoster,
     formatTanggal: formatTanggal
   };
 })();
+
   </script>
   <script>
     // ===== Logika formulir Buat Poster (12 Desember 2026) =====
@@ -1472,23 +1675,78 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         }, 60);
       }
 
-      function pasangFoto(id, kunci) {
+      // Unggahan foto 1 orang: background dihapus otomatis (cutout) di
+      // peramban, kecuali ceklis "Pakai foto asli" dicentang. Background
+      // senam (banyak orang) tidak di-cutout.
+      var fotoAsli = {};   // kunci -> gambar asli
+      var fotoCutout = {}; // kunci -> kanvas cutout (atau null bila gagal)
+      var fotoToken = {};  // penanda unggahan terakhir per kunci
+
+      function terapkanFoto(kunci, prefix) {
+        var cekAsli = prefix ? $(prefix + '-foto-asli') : null;
+        foto[kunci] = (cekAsli && cekAsli.checked) || !fotoCutout[kunci]
+          ? fotoAsli[kunci] : fotoCutout[kunci];
+        render();
+      }
+
+      function prosesCutout(kunci, prefix, token) {
+        var status = $(prefix + '-foto-status');
+        if (status) status.textContent = 'Menghapus background foto…';
+        window.PosterCore.hapusBackground(fotoAsli[kunci]).then(function (cutout) {
+          if (fotoToken[kunci] !== token) return;
+          fotoCutout[kunci] = cutout;
+          if (status) status.textContent = cutout
+            ? 'Background foto terhapus otomatis.'
+            : 'Background tidak bisa dihapus otomatis — memakai foto asli.';
+          terapkanFoto(kunci, prefix);
+        }).catch(function () {
+          if (fotoToken[kunci] !== token) return;
+          fotoCutout[kunci] = null;
+          if (status) status.textContent = 'Background tidak bisa dihapus otomatis — memakai foto asli.';
+          terapkanFoto(kunci, prefix);
+        });
+      }
+
+      function pasangFoto(id, kunci, prefix) {
         var el = $(id);
         if (!el) return;
+        var status = prefix ? $(prefix + '-foto-status') : null;
+        var cekAsli = prefix ? $(prefix + '-foto-asli') : null;
+        if (cekAsli) cekAsli.addEventListener('change', function () {
+          // Ceklis dilepas setelah unggah dengan foto asli: proses sekarang.
+          if (!cekAsli.checked && fotoAsli[kunci] && fotoCutout[kunci] === undefined) {
+            prosesCutout(kunci, prefix, fotoToken[kunci]);
+          }
+          terapkanFoto(kunci, prefix);
+        });
         el.addEventListener('change', function () {
           var berkas = el.files && el.files[0];
-          if (!berkas) { foto[kunci] = null; render(); return; }
+          var token = (fotoToken[kunci] = (fotoToken[kunci] || 0) + 1);
+          if (!berkas) {
+            fotoAsli[kunci] = null; fotoCutout[kunci] = undefined; foto[kunci] = null;
+            if (status) status.textContent = '';
+            render(); return;
+          }
           var url = URL.createObjectURL(berkas);
           var img = new Image();
-          img.onload = function () { foto[kunci] = img; render(); };
+          img.onload = function () {
+            if (fotoToken[kunci] !== token) return;
+            fotoAsli[kunci] = img; fotoCutout[kunci] = undefined;
+            terapkanFoto(kunci, prefix);
+            if (!prefix || (cekAsli && cekAsli.checked)) {
+              if (status) status.textContent = '';
+              return;
+            }
+            prosesCutout(kunci, prefix, token);
+          };
           img.src = url;
         });
       }
-      pasangFoto('p-foto', 'pelantikan');
-      pasangFoto('u-foto', 'ultah');
-      pasangFoto('s-foto-latar', 'senamLatar');
-      pasangFoto('s-foto-instruktur', 'senamInstruktur');
-      pasangFoto('h-foto', 'hariPenting');
+      pasangFoto('p-foto', 'pelantikan', 'p');
+      pasangFoto('u-foto', 'ultah', 'u');
+      pasangFoto('s-foto-latar', 'senamLatar', null);
+      pasangFoto('s-foto-instruktur', 'senamInstruktur', 's');
+      pasangFoto('h-foto', 'hariPenting', 'h');
 
       document.querySelectorAll('#app input, #app select, #app textarea').forEach(function (el) {
         el.addEventListener('input', render);
@@ -1556,13 +1814,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       }
       function unduh(ext, tipe) {
         // Unduhan selalu HD: render ulang di kanvas terpisah 3240x4050,
-        // pratinjau tetap 1080x1350.
+        // pratinjau tetap 1080x1350. JPG dioptimalkan sekecil mungkin
+        // di bawah 1 MB: kualitas diturunkan bertahap sampai muat.
         var skala = window.PosterCore.SKALA_HD || 3;
         var hd = document.createElement('canvas');
         hd.width = window.PosterCore.W * skala;
         hd.height = window.PosterCore.H * skala;
         window.PosterCore.renderPoster(hd, jenis, dataPoster(), aset, skala);
-        hd.toBlob(function (blob) {
+        function simpan(blob) {
           if (!blob) return;
           var a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -1571,7 +1830,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        }, tipe, 0.92);
+        }
+        if (tipe !== 'image/jpeg') { hd.toBlob(simpan, tipe); return; }
+        var kualitas = [0.82, 0.78, 0.74, 0.70, 0.66];
+        (function coba(i) {
+          hd.toBlob(function (blob) {
+            if (blob && blob.size > 980000 && i < kualitas.length - 1) coba(i + 1);
+            else simpan(blob);
+          }, tipe, kualitas[i]);
+        })(0);
       }
       $('btn-unduh-jpg').addEventListener('click', function () { unduh('jpg', 'image/jpeg'); });
       $('btn-unduh-png').addEventListener('click', function () { unduh('png', 'image/png'); });
