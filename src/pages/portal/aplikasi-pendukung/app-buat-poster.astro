@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, dan maskot tampil. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, dan maskot tampil; kolom UPT boleh kosong dan tampil di bawah jabatan baru bila diisi, dan aksen Monas (asal Pusat) atau Rafflesia (asal Bengkulu) tampil di sebelah kanan poster. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -162,6 +162,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             <label class="block">
               <span class="block text-sm font-bold">Jabatan baru</span>
               <input id="p-jabatan" type="text" placeholder="mis. Wakil Presiden Republik Indonesia" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
+            <label class="block">
+              <span class="block text-sm font-bold">UPT (boleh kosong)</span>
+              <input id="p-upt" type="text" placeholder="mis. Rutan Kelas IIB Bengkulu" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
             </label>
             <label class="block">
               <span class="block text-sm font-bold">Kata pengantar</span>
@@ -1238,9 +1242,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     flare.addColorStop(1, 'rgba(190,220,255,0)');
     ctx.fillStyle = flare; ctx.fillRect(0, 0, 520, 520);
 
-    // aksen asal sangat tipis (tidak mengubah kesan contoh)
-    if (d.asal === 'bengkulu') rafflesia(ctx, 120, Y(210), 150, 0.10);
-    else monas(ctx, 6, Y(96), 430 * s, 'rgba(160,200,240,0.16)');
+    // aksen asal di sebelah kanan, diperjelas sedikit (di belakang
+    // foto pejabat, perintah Bosque 12 Des 2026)
+    if (d.asal === 'bengkulu') rafflesia(ctx, 884, Y(238), 196, 0.22);
+    else monas(ctx, 806, Y(52), 560 * s, 'rgba(160,200,240,0.28)');
 
     // diagonal putih + bidang biru tua kiri bawah (di belakang foto/maskot)
     var diagY = H - FOOTER_H - 236;
@@ -1328,6 +1333,23 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     });
     ctx.restore();
     var ySetelahJabatan = ySebagai + 86 * s + (jab.baris.length - 1) * jab.ukuran * 1.24;
+
+    // UPT (boleh kosong): baris tersendiri tepat di bawah jabatan,
+    // senada jabatan tetapi sedikit lebih kecil (perintah Bosque
+    // 12 Des 2026)
+    if ((d.upt || '').trim()) {
+      var upt = bungkusFit(ctx, d.upt.trim().toUpperCase(), 560, 29,
+        function (u) { return '700 ' + u + 'px Montserrat, sans-serif'; }, 2);
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.shadowColor = 'rgba(3,18,43,0.5)'; ctx.shadowBlur = 8 * SKALA; ctx.shadowOffsetY = 3 * SKALA;
+      ctx.font = '700 ' + upt.ukuran + 'px Montserrat, sans-serif';
+      upt.baris.forEach(function (b, i) {
+        ctx.fillText(b, 300, ySetelahJabatan + 48 * s + i * upt.ukuran * 1.24);
+      });
+      ctx.restore();
+      ySetelahJabatan = ySetelahJabatan + 48 * s + (upt.baris.length - 1) * upt.ukuran * 1.24;
+    }
 
     // doa kapital dalam tanda kutip, rata kiri, di atas diagonal
     // (tidak bold, font lebih kecil, dan jarak napas dari jabatan
@@ -2081,6 +2103,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         var asal = document.querySelector('input[name="p-asal"]:checked');
         return Object.assign(bersama, {
           foto: foto.pelantikan, nama: nilai('p-nama'), jabatan: nilai('p-jabatan'),
+          upt: nilai('p-upt'),
           kata: kataPilihan === '__sendiri' ? (nilai('p-kata-sendiri') || 'ATAS DILANTIKNYA') : kataPilihan,
           asal: asal ? asal.value : 'pusat', doa: nilai('p-doa')
         });
