@@ -1326,6 +1326,23 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     function Y(rel) { return top + rel * s; }
 
     ctx.fillStyle = '#F7FBFF'; ctx.fillRect(0, 0, W, H);
+    // foto senam bersama: penuh dari tengah poster sampai bawah, transparan
+    // sebagai latar (samar, tepi atas memudar menyatu ke latar putih)
+    var fotoBawah = H - FOOTER_H;
+    var fotoMulai = Math.round(H * 0.47);
+    if (d.fotoLatar) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, fotoMulai, W, fotoBawah - fotoMulai); ctx.clip();
+      ctx.globalAlpha = 0.26;
+      cover(ctx, d.fotoLatar, 0, fotoMulai, W, fotoBawah - fotoMulai, 0.3);
+      ctx.globalAlpha = 1;
+      var gPudar = ctx.createLinearGradient(0, fotoMulai, 0, fotoMulai + 230);
+      gPudar.addColorStop(0, '#F7FBFF');
+      gPudar.addColorStop(1, 'rgba(247,251,255,0)');
+      ctx.fillStyle = gPudar;
+      ctx.fillRect(0, fotoMulai, W, 230);
+      ctx.restore();
+    }
     // aksen sudut samar
     ctx.save();
     ctx.fillStyle = 'rgba(255,196,0,0.5)';
@@ -1373,36 +1390,38 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     pembuka.baris.forEach(function (b, i) { ctx.fillText(b, W / 2, Y(282) + i * pembuka.ukuran * 1.34); });
     ctx.restore();
 
-    // info hari/tanggal + pukul
+    // info hari/tanggal + pukul (label rapat tepat di atas nilainya)
     var tgl = formatTanggal(d.tanggal);
-    ikonKalender(ctx, 142, Y(408), 46);
-    labelKuning(ctx, tgl.hari, 212, Y(362));
+    var infoY = Y(362);
+    ikonKalender(ctx, 142, infoY + 38, 46);
+    labelKuning(ctx, tgl.hari, 212, infoY);
     ctx.save();
     ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     var ukTgl = fitUkuran(ctx, tgl.tanggal, 318, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
     ctx.font = '800 ' + ukTgl + 'px Montserrat, sans-serif';
-    ctx.fillText(tgl.tanggal, 212, Y(444));
+    ctx.fillText(tgl.tanggal, 212, infoY + 42 + ukTgl * 0.82);
     ctx.strokeStyle = '#9DB8D2'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(556, Y(362)); ctx.lineTo(556, Y(448)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(556, infoY); ctx.lineTo(556, infoY + 84); ctx.stroke();
     ctx.restore();
-    ikonJam(ctx, 634, Y(408), 46);
-    labelKuning(ctx, 'Pukul', 704, Y(362));
+    ikonJam(ctx, 634, infoY + 38, 46);
+    labelKuning(ctx, 'Pukul', 704, infoY);
     ctx.save();
     ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     var ukPukul = fitUkuran(ctx, d.pukul || '', 330, 39, function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
     ctx.font = '800 ' + ukPukul + 'px Montserrat, sans-serif';
-    ctx.fillText(d.pukul || '', 704, Y(444));
+    ctx.fillText(d.pukul || '', 704, infoY + 42 + ukPukul * 0.82);
     ctx.restore();
 
-    // tempat
-    ikonPin(ctx, 142, Y(522), 46);
-    labelKuning(ctx, 'Tempat', 212, Y(476));
+    // tempat (label rapat tepat di atas alamatnya)
+    var tempatY = Y(476);
+    ikonPin(ctx, 142, tempatY + 38, 46);
+    labelKuning(ctx, 'Tempat', 212, tempatY);
     var tempat = bungkusFit(ctx, d.tempat || '', 500, 34,
       function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; }, 2);
     ctx.save();
     ctx.fillStyle = DONGKER; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.font = '800 ' + tempat.ukuran + 'px Montserrat, sans-serif';
-    tempat.baris.forEach(function (b, i) { ctx.fillText(b, 212, Y(552) + i * tempat.ukuran * 1.24); });
+    tempat.baris.forEach(function (b, i) { ctx.fillText(b, 212, tempatY + 42 + tempat.ukuran * 0.82 + i * tempat.ukuran * 1.24); });
     ctx.restore();
 
     // slogan kanan
@@ -1440,17 +1459,18 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ket.baris.forEach(function (b, i) { ctx.fillText(b, 228, ketY + 46 + ket.ukuran * 0.95 + i * ket.ukuran * 1.22); });
     ctx.restore();
 
-    // foto latar bawah dengan tepi atas melengkung
-    var fotoY = Y(736), fotoBawah = H - FOOTER_H;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, fotoY + 46);
-    ctx.quadraticCurveTo(W / 2, fotoY - 58, W, fotoY + 30);
-    ctx.lineTo(W, fotoBawah); ctx.lineTo(0, fotoBawah);
-    ctx.closePath(); ctx.clip();
-    if (d.fotoLatar) cover(ctx, d.fotoLatar, 0, fotoY - 60, W, fotoBawah - fotoY + 60, 0.18);
-    else placeholderFoto(ctx, 0, fotoY - 60, W, fotoBawah - fotoY + 60, 'Foto orang senam');
-    ctx.restore();
+    // tanpa foto unggahan: placeholder di bagian bawah seperti semula
+    var fotoY = Y(736);
+    if (!d.fotoLatar) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, fotoY + 46);
+      ctx.quadraticCurveTo(W / 2, fotoY - 58, W, fotoY + 30);
+      ctx.lineTo(W, fotoBawah); ctx.lineTo(0, fotoBawah);
+      ctx.closePath(); ctx.clip();
+      placeholderFoto(ctx, 0, fotoY - 60, W, fotoBawah - fotoY + 60, 'Foto orang senam');
+      ctx.restore();
+    }
     // garis lengkung kuning + dongker di bawah foto
     ctx.save();
     ctx.strokeStyle = KUNING; ctx.lineWidth = 12;
