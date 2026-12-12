@@ -2267,7 +2267,25 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     }
 
     gambarHeaderFooter(ctx, d, aset, 'hari-penting');
-    if (d.maskot) gambarMaskot(ctx, aset, 14, 165);
+    if (d.maskot) {
+      gambarMaskot(ctx, aset, 14, 165);
+      // logo #bangga melayani bangsa + BerAKHLAK di sebelah kanan
+      // maskot (perintah Bosque 12 Des 2026 20:54 WIB), berdampingan
+      // sejajar bawah maskot di atas footer, memakai aset yang sama
+      // dengan pelantikan. Hanya tampil bersama maskot; berlaku
+      // Footer 1 maupun Footer 2 (Footer 1 memang sudah memuat
+      // keduanya kecil di kanan bawah — Bosque menilai contohnya).
+      var tinggiLogo = 86;
+      var lebarBangga = aset.bangga ? tinggiLogo * aset.bangga.width / aset.bangga.height : 0;
+      var lebarBerakhlak = aset.berakhlak ? tinggiLogo * aset.berakhlak.width / aset.berakhlak.height : 0;
+      var xLogo = 14 + 165 * (aset.maskot ? aset.maskot.width / aset.maskot.height : 0.85) + 18;
+      var yLogo = H - FOOTER_H - tinggiLogo - 8;
+      if (aset.berakhlak) {
+        ctx.drawImage(aset.berakhlak, xLogo, yLogo, lebarBerakhlak, tinggiLogo);
+        xLogo += lebarBerakhlak + 16;
+      }
+      if (aset.bangga) ctx.drawImage(aset.bangga, xLogo, yLogo, lebarBangga, tinggiLogo);
+    }
   }
 
   // skala > 1 untuk unduhan HD: kanvas tujuan harus W*skala x H*skala.
