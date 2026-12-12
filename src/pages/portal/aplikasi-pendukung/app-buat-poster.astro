@@ -243,6 +243,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               </label>
               <span id="s-foto-status" class="text-xs text-slate-500 dark:text-slate-400" role="status"></span>
             </div>
+            <label class="mt-3 block">
+              <span class="block text-sm font-bold">Nama instruktur (boleh kosong, tampil di bawah foto)</span>
+              <input id="s-nama-instruktur" type="text" placeholder="mis. Jevi Arnavat" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+            </label>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
@@ -1501,40 +1505,69 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     ctx.stroke();
     ctx.restore();
 
-    // foto instruktur di depan (bingkai lengkung kanan bawah)
+    // Foto instruktur di depan kanan bawah TANPA bingkai lengkung/frame
+    // pintu dan tanpa latar biru muda (perintah Bosque 12 Des 2026):
+    // cutout orangnya berdiri langsung menyatu di atas latar poster,
+    // tepi bawahnya menempel di atas footer. Foto asli (tanpa hapus
+    // background) tampil apa adanya sebagai kotak foto sudut membulat.
+    // Nama instruktur (boleh kosong) tampil di pita dongker tepat di
+    // bawah foto, tidak menutupi footer.
     if (d.adaInstruktur) {
-      var iw = 262, ix = W - iw - 34, iy = fotoY - 118, ih = fotoBawah - iy;
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 26 * SKALA; ctx.shadowOffsetY = 10 * SKALA;
-      ctx.beginPath();
-      ctx.moveTo(ix, fotoBawah);
-      ctx.lineTo(ix, iy + iw / 2);
-      ctx.arc(ix + iw / 2, iy + iw / 2, iw / 2, Math.PI, 0);
-      ctx.lineTo(ix + iw, fotoBawah);
-      ctx.closePath();
-      ctx.fillStyle = '#FFFFFF'; ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.clip();
+      var namaIns = String(d.namaInstruktur || '').trim();
+      var iw = 356, ix = W - iw - 14, iy = fotoY - 150;
+      var pitaH = namaIns ? 54 : 0;
+      var dasarFoto = fotoBawah - (namaIns ? pitaH + 12 : 0);
+      var ih = dasarFoto - iy;
       if (d.fotoInstruktur && d.fotoInstruktur.__cutout) {
-        // Cutout instruktur di bingkai lengkung, di atas latar lembut.
-        var gIns = ctx.createLinearGradient(0, iy, 0, fotoBawah);
-        gIns.addColorStop(0, '#EAF4FF'); gIns.addColorStop(1, '#B9D9F5');
-        ctx.fillStyle = gIns;
-        ctx.fillRect(ix, iy, iw, ih);
-        gambarCutout(ctx, d.fotoInstruktur, ix + 9, iy + 9, iw - 18, ih - 9, false);
+        ctx.save();
+        ctx.shadowColor = 'rgba(3,18,43,0.35)';
+        ctx.shadowBlur = 18 * SKALA; ctx.shadowOffsetY = 8 * SKALA;
+        gambarCutout(ctx, d.fotoInstruktur, ix, iy, iw, ih, false);
+        ctx.restore();
+      } else if (d.fotoInstruktur) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(3,18,43,0.35)';
+        ctx.shadowBlur = 18 * SKALA; ctx.shadowOffsetY = 8 * SKALA;
+        rr(ctx, ix, iy, iw, ih, 22);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        rr(ctx, ix, iy, iw, ih, 22);
+        ctx.clip();
+        cover(ctx, d.fotoInstruktur, ix, iy, iw, ih, 0.06);
+        ctx.restore();
+      } else {
+        ctx.save();
+        rr(ctx, ix, iy, iw, ih, 22);
+        ctx.clip();
+        placeholderFoto(ctx, ix, iy, iw, ih, 'Foto instruktur');
+        ctx.restore();
       }
-      else if (d.fotoInstruktur) cover(ctx, d.fotoInstruktur, ix + 9, iy + 9, iw - 18, ih - 9, 0.06);
-      else placeholderFoto(ctx, ix + 9, iy + 9, iw - 18, ih - 9, 'Foto instruktur');
-      ctx.restore();
-      ctx.save();
-      ctx.strokeStyle = KUNING; ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(ix, fotoBawah);
-      ctx.lineTo(ix, iy + iw / 2);
-      ctx.arc(ix + iw / 2, iy + iw / 2, iw / 2, Math.PI, 0);
-      ctx.lineTo(ix + iw, fotoBawah);
-      ctx.stroke();
-      ctx.restore();
+      if (namaIns) {
+        var ukNamaIns = fitUkuran(ctx, namaIns, 372, 31,
+          function (u) { return '800 ' + u + 'px Montserrat, sans-serif'; });
+        ctx.font = '800 ' + ukNamaIns + 'px Montserrat, sans-serif';
+        var pitaW = Math.min(W - 24, ctx.measureText(namaIns).width + 56);
+        var pitaX = Math.max(12, Math.min(W - 12 - pitaW, ix + iw / 2 - pitaW / 2));
+        var pitaY = fotoBawah - pitaH - 2;
+        ctx.save();
+        ctx.shadowColor = 'rgba(3,18,43,0.4)';
+        ctx.shadowBlur = 14 * SKALA; ctx.shadowOffsetY = 5 * SKALA;
+        rr(ctx, pitaX, pitaY, pitaW, pitaH, 14);
+        ctx.fillStyle = DONGKER; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        // aksen kuning di tepi bawah pita
+        ctx.save();
+        rr(ctx, pitaX, pitaY, pitaW, pitaH, 14);
+        ctx.clip();
+        ctx.fillStyle = KUNING;
+        ctx.fillRect(pitaX, pitaY + pitaH - 7, pitaW, 7);
+        ctx.restore();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 ' + ukNamaIns + 'px Montserrat, sans-serif';
+        ctx.fillText(namaIns, pitaX + pitaW / 2, pitaY + pitaH / 2 - 2);
+        ctx.restore();
+      }
     }
 
     gambarHeaderFooter(ctx, d, aset, 'senam');
@@ -1742,6 +1775,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           return Object.assign(bersama, {
             adaInstruktur: !ada || ada.value === 'ya',
             fotoLatar: foto.senamLatar, fotoInstruktur: foto.senamInstruktur,
+            namaInstruktur: nilai('s-nama-instruktur'),
             pembuka: nilai('s-pembuka'), tanggal: nilai('s-tanggal'), pukul: nilai('s-pukul'),
             tempat: nilai('s-tempat'), ketentuan: nilai('s-ketentuan'), slogan: nilai('s-slogan')
           });
