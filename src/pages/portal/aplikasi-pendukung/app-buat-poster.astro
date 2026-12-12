@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -230,14 +230,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <legend class="text-sm font-bold">Ada instruktur?</legend>
               <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2">
                 <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
-                  <input type="radio" name="s-instruktur" value="ya" checked class="h-5 w-5 accent-[#0A2540]" /> Ada
+                  <input type="radio" name="s-instruktur" value="ya" class="h-5 w-5 accent-[#0A2540]" /> Ada
                 </label>
                 <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
-                  <input type="radio" name="s-instruktur" value="tidak" class="h-5 w-5 accent-[#0A2540]" /> Tidak ada
+                  <input type="radio" name="s-instruktur" value="tidak" checked class="h-5 w-5 accent-[#0A2540]" /> Tidak ada
                 </label>
               </div>
             </fieldset>
-            <div id="s-foto-instruktur-baris">
+            <div id="s-foto-instruktur-baris" class="hidden">
               <label class="block">
                 <span class="block text-sm font-bold">Foto instruktur (tampil di depan)</span>
                 <input id="s-foto-instruktur" type="file" accept="image/*" class="mt-1 w-full text-sm" />
@@ -2021,7 +2021,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         var headerRadio = document.querySelector('input[name="pilihan-header"]:checked');
         var footerRadio = document.querySelector('input[name="pilihan-footer"]:checked');
         var bersama = { header: headerRadio ? headerRadio.value : 'header1',
-          footer: footerRadio ? footerRadio.value : (jenis === 'pelantikan' ? 'footer2' : 'footer1'),
+          footer: footerRadio ? footerRadio.value : (jenis === 'pelantikan' || jenis === 'senam' ? 'footer2' : 'footer1'),
           maskot: $('cek-maskot').checked };
         if (jenis === 'ulang-tahun') {
           return Object.assign(bersama, {
@@ -2270,12 +2270,38 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         }
       });
 
-      // Bawaan footer: pelantikan Footer 2, jenis lain Footer 1,
-      // sampai pengguna memilih footer sendiri.
-      var footerDipilihSendiri = false;
-      document.querySelectorAll('input[name="pilihan-footer"]').forEach(function (radio) {
-        radio.addEventListener('change', function () { footerDipilihSendiri = true; });
-      });
+      // Bawaan per jenis diterapkan setiap jenis dipilih (12 Des 2026).
+      // Senam: Tanpa header, Footer 2, maskot tampil, tanpa instruktur,
+      // pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat
+      // Jenderal Pemasyarakatan Bengkulu, ketentuan Menggunakan Pakaian
+      // Dinas Olahraga (tanggal tetap Jumat terdekat, tidak direset).
+      // Jenis lain: Header 1, maskot sembunyi, Footer 2 khusus
+      // Pelantikan dan Footer 1 selainnya — jadi header/footer/maskot
+      // jenis lain tidak ikut berubah hanya karena Senam pernah dibuka.
+      // Pengguna tetap bisa mengubah semuanya sesudah jenis dipilih;
+      // beralih jenis lalu kembali menerapkan bawaan jenis itu lagi.
+      function pilihRadio(nama, nilaiPilihan) {
+        document.querySelectorAll('input[name="' + nama + '"]').forEach(function (radio) {
+          radio.checked = radio.value === nilaiPilihan;
+        });
+      }
+      function terapkanDefaultJenis() {
+        if (jenis === 'senam') {
+          pilihRadio('pilihan-header', 'tanpa');
+          pilihRadio('pilihan-footer', 'footer2');
+          $('cek-maskot').checked = true;
+          pilihRadio('s-instruktur', 'tidak');
+          $('s-foto-instruktur-baris').classList.add('hidden');
+          $('s-pukul').value = '07.30 WIB';
+          $('s-tempat').value = 'Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu';
+          $('s-ketentuan').value = 'Menggunakan Pakaian Dinas Olahraga';
+          return;
+        }
+        pilihRadio('pilihan-header', 'header1');
+        pilihRadio('pilihan-footer', jenis === 'pelantikan' ? 'footer2' : 'footer1');
+        $('cek-maskot').checked = false;
+      }
+      terapkanDefaultJenis();
 
       // Pilihan jenis poster.
       document.querySelectorAll('.poster-jenis').forEach(function (tombol) {
@@ -2287,12 +2313,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               ? 'border-[#0A2540] bg-[#0A2540] text-white dark:border-white'
               : 'border-slate-300 bg-white hover:border-[#0A2540] dark:border-slate-700 dark:bg-slate-900 dark:hover:border-white');
           });
-          if (!footerDipilihSendiri) {
-            var bawaan = jenis === 'pelantikan' ? 'footer2' : 'footer1';
-            document.querySelectorAll('input[name="pilihan-footer"]').forEach(function (radio) {
-              radio.checked = radio.value === bawaan;
-            });
-          }
+          terapkanDefaultJenis();
           document.querySelectorAll('.poster-form').forEach(function (f) { f.classList.add('hidden'); });
           $('form-' + jenis).classList.remove('hidden');
           render();
