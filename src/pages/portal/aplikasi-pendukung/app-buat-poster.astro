@@ -26,7 +26,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <div class="flex flex-wrap items-center gap-x-2">
         <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Buat Poster</h1>
         <InfoBubble label="Buat Poster">
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih jenis poster (Pelantikan, Ulang Tahun, Senam, atau Hari Penting), isi formulirnya, dan pratinjau berubah langsung. Header instansi bisa dipilih Header 1, Header 2, atau Tanpa header, dan maskot beruang bisa ditampilkan atau disembunyikan lewat ceklis; footer selalu tampil di bagian bawah dan bisa dipilih Footer 1 (medsos + BerAKHLAK) atau Footer 2 (baris medsos dongker). Khusus Pelantikan, bawaannya Header 2, Footer 2, dan maskot tampil. Khusus Senam, bawaannya Tanpa header, Footer 2, maskot tampil, tanpa instruktur, pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, dan ketentuan Menggunakan Pakaian Dinas Olahraga — semuanya tetap bisa diubah setelah jenisnya dipilih. Background foto orang senam juga sudah terisi foto bawaan (pegawai senam di halaman kantor) sehingga pratinjaunya langsung berlatar foto itu; unggah foto lain untuk menggantinya, dan unggahan Anda tidak ditimpa foto bawaan bila beralih jenis lalu kembali ke Senam. Setiap foto yang diunggah lebih dulu melewati jendela crop — geser kotaknya, seret sudut/tepinya, pilih rasio Bebas/1:1/4:5/3:4, atau ketuk Pakai foto utuh; tombol Crop ulang di bawah kolom foto membuka crop lagi dari foto asal. Foto 1 orang yang diunggah (pejabat, ulang tahun, instruktur senam, atau orang lain pada Hari Penting) background-nya terhapus otomatis di perangkat Anda — foto tidak dikirim ke server; centang "Pakai foto asli" bila tidak ingin background dihapus. Khusus Hari Penting, foto orang bisa dipilih: tanpa foto, foto Kakanwil dari galeri arsip ZonaPas berisi 10 foto PDH dan PDU (ketuk kotaknya), atau unggah foto orang lain; narasi/doanya bisa di-generate AI sesuai nama hari peringatan lewat tombol Generate Narasi/Doa, lalu tetap bisa diedit. Setelah pas, ketuk Unduh JPG HD atau Unduh PNG HD — berkas unduhan selalu versi HD 3240×4050, JPG dioptimalkan di bawah 1 MB — lalu bagikan berkasnya secara manual.</p>
         </InfoBubble>
       </div>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
@@ -116,10 +116,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             <legend class="text-sm font-bold">Header instansi</legend>
             <div class="mt-1 flex flex-wrap gap-x-6 gap-y-2">
               <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
-                <input type="radio" name="pilihan-header" value="header1" checked class="h-5 w-5 accent-[#0A2540]" /> Header 1
+                <input type="radio" name="pilihan-header" value="header1" class="h-5 w-5 accent-[#0A2540]" /> Header 1
               </label>
               <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
-                <input type="radio" name="pilihan-header" value="header2" class="h-5 w-5 accent-[#0A2540]" /> Header 2
+                <input type="radio" name="pilihan-header" value="header2" checked class="h-5 w-5 accent-[#0A2540]" /> Header 2
               </label>
               <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
                 <input type="radio" name="pilihan-header" value="tanpa" class="h-5 w-5 accent-[#0A2540]" /> Tanpa header
@@ -138,7 +138,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             </div>
           </fieldset>
           <label class="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
-            <input id="cek-maskot" type="checkbox" class="h-5 w-5 accent-[#0A2540]" />
+            <input id="cek-maskot" type="checkbox" checked class="h-5 w-5 accent-[#0A2540]" />
             Tampilkan maskot
           </label>
 
@@ -2311,9 +2311,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // pukul 07.30 WIB, tempat Halaman Kantor Wilayah Direktorat
       // Jenderal Pemasyarakatan Bengkulu, ketentuan Menggunakan Pakaian
       // Dinas Olahraga (tanggal tetap Jumat terdekat, tidak direset).
-      // Jenis lain: Header 1, maskot sembunyi, Footer 2 khusus
-      // Pelantikan dan Footer 1 selainnya — jadi header/footer/maskot
-      // jenis lain tidak ikut berubah hanya karena Senam pernah dibuka.
+      // Pelantikan: Header 2, Footer 2, maskot tampil.
+      // Ulang Tahun/Hari Penting: Header 1, Footer 1, maskot sembunyi
+      // — jadi header/footer/maskot jenis lain tidak ikut berubah hanya
+      // karena Senam/Pelantikan pernah dibuka.
       // Pengguna tetap bisa mengubah semuanya sesudah jenis dipilih;
       // beralih jenis lalu kembali menerapkan bawaan jenis itu lagi.
       function pilihRadio(nama, nilaiPilihan) {
@@ -2336,8 +2337,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           pasangLatarSenamBawaan();
           return;
         }
+        if (jenis === 'pelantikan') {
+          pilihRadio('pilihan-header', 'header2');
+          pilihRadio('pilihan-footer', 'footer2');
+          $('cek-maskot').checked = true;
+          return;
+        }
         pilihRadio('pilihan-header', 'header1');
-        pilihRadio('pilihan-footer', jenis === 'pelantikan' ? 'footer2' : 'footer1');
+        pilihRadio('pilihan-footer', 'footer1');
         $('cek-maskot').checked = false;
       }
       terapkanDefaultJenis();
