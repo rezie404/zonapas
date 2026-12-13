@@ -80,6 +80,25 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
       </div>
 
+      <!-- Draf di server (per pengguna) -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Draf Litmas">
+        <div class="flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Draf</h2>
+          <InfoBubble label="Draf Litmas">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><b>Simpan Draft</b> menyimpan isi formulir + daftar berkas (nama/jenis/urutan/ceklis lampiran) ke server, dengan nama otomatis dari nama klien/program/tanggal — nama bisa diganti di kolom nama draf. Aplikasi selalu dibuka kosong; ketuk <b>Buka Draft</b> untuk melihat daftar draf Anda (nama, terakhir diubah) lalu <b>Buka</b> atau <b>Hapus</b>. <b>Baru</b> mengosongkan formulir (ada konfirmasi bila ada perubahan belum tersimpan). Draf hanya bisa dibuka <b>pemiliknya dan Administrator</b>, maksimal 50 draf per pengguna. <b>Berkas dukung asli tidak ikut tersimpan</b> — sesudah membuka draf, berkas perlu diunggah ulang bila mau ekstraksi lagi atau unduh PDF Litmas + Lampiran; berkas bernama sama yang diunggah ulang otomatis mengisi kembali baris daftarnya.</p>
+          </InfoBubble>
+        </div>
+        <p id="litmas-draf-indikator" class="mt-2 text-sm font-bold text-slate-700 dark:text-slate-300">Belum ada draf aktif — formulir baru.</p>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <input id="litmas-draf-nama" type="text" maxlength="200" placeholder="Nama draf (kosong = otomatis dari nama klien/program/tanggal)" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+          <button id="litmas-btn-simpan-draf" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66] disabled:opacity-50">💾 Simpan Draft</button>
+          <button id="litmas-btn-buka-draf" type="button" class="rounded-lg border border-[#0A2540] px-4 py-2 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">📂 Buka Draft</button>
+          <button id="litmas-btn-baru" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">➕ Baru</button>
+        </div>
+        <div id="litmas-draf-daftar" class="mt-3 hidden grid gap-2"></div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Draf tersimpan di server per pengguna (hanya pemilik + Administrator yang bisa membuka). Berkas dukung asli <b>tidak</b> ikut tersimpan — unggah ulang berkasnya sesudah membuka draf bila mau PDF Litmas + Lampiran.</p>
+      </section>
+
       <!-- 1. Unggah berkas dukung -->
       <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Unggah berkas dukung">
         <div class="flex flex-wrap items-center gap-x-2">
@@ -89,7 +108,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           </InfoBubble>
         </div>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Berkas <b>tidak disimpan server</b> — teks/gambar hanya dikirim untuk ekstraksi AI. Maksimal 10 berkas, 15 MB per berkas (PDF/DOCX/TXT/JPG/PNG). Centang berkas untuk menjadikannya lampiran PDF gabungan; urutan lampiran diatur tombol naik/turun.
+          Berkas <b>tidak disimpan server</b> — teks/gambar hanya dikirim untuk ekstraksi AI (yang tersimpan di draf hanya isi formulir + daftar berkas). Maksimal 10 berkas, 15 MB per berkas (PDF/DOCX/TXT/JPG/PNG). Centang berkas untuk menjadikannya lampiran PDF gabungan; urutan lampiran diatur tombol naik/turun.
         </p>
         <div class="mt-3 flex flex-wrap items-center gap-3">
           <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">
@@ -200,7 +219,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     }
 
     let dataLitmas = skemaKosong();
-    let berkasList = []; // {file, label, status}
+    let berkasList = []; // {file|null, nama?, label, status, lampiran, dariDraf?}
+    // Draf server per pengguna (13 Des 2026): aplikasi dibuka kosong;
+    // drafAktif = {id, nama, diperbarui} sesudah Simpan/Buka Draft.
+    let drafAktif = null;
+    let drafKotor = false; // ada perubahan belum tersimpan
+    function namaBerkas(b) { return b.file ? b.file.name : (b.nama || ''); }
 
     const kelasInput = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900';
     function kolomInput(jalur, label, nilai, opts = {}) {
@@ -381,6 +405,31 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (!dataLitmas.suratPengantar.kepalaNama) dataLitmas.suratPengantar.kepalaNama = dataLitmas.penutup.kepalaNama;
       if (!dataLitmas.suratPengantar.kepalaNip) dataLitmas.suratPengantar.kepalaNip = dataLitmas.penutup.kepalaNip;
       renderForm();
+      tandaiKotor();
+      return dataLitmas;
+    }
+    // Isi formulir PERSIS seperti tersimpan di draf (string kosong
+    // ikut menimpa bawaan, tanpa saling melengkapi antar kolom).
+    function isiFormPersis(hasil) {
+      const tujuan = skemaKosong();
+      const gabung = (t, sumber) => {
+        if (!sumber || typeof sumber !== 'object') return t;
+        for (const k of Object.keys(t)) {
+          if (t[k] && typeof t[k] === 'object' && !Array.isArray(t[k])) gabung(t[k], sumber[k]);
+          else if (typeof sumber[k] === 'string') t[k] = sumber[k];
+        }
+        return t;
+      };
+      dataLitmas = gabung(tujuan, hasil || {});
+      if (hasil && Array.isArray(hasil.susunanKeluarga)) dataLitmas.susunanKeluarga = hasil.susunanKeluarga;
+      if (hasil && hasil.asesmen && Array.isArray(hasil.asesmen.kriminogenik)) {
+        dataLitmas.asesmen.kriminogenik = FAKTOR_KRIMINOGENIK.map((faktor, i) => {
+          const r = hasil.asesmen.kriminogenik.find((x) => x && x.faktor === faktor) || hasil.asesmen.kriminogenik[i] || {};
+          return { faktor, nilai: r.nilai || '', kategori: r.kategori || '' };
+        });
+      }
+      if (!PROGRAM_LABEL[dataLitmas.program]) dataLitmas.program = 'CB';
+      renderForm();
       return dataLitmas;
     }
 
@@ -406,18 +455,18 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       wadah.innerHTML = berkasList.map((b, i) =>
         '<div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
         '<label class="flex shrink-0 items-center gap-1 text-xs font-bold" title="Jadikan lampiran PDF gabungan"><input type="checkbox" data-lampiran-berkas="' + i + '"' + (b.lampiran ? ' checked' : '') + ' class="h-4 w-4" /> Lampiran</label>' +
-        '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold">' + esc(b.file.name) + '</span>' +
-        '<span class="block text-xs text-slate-500 dark:text-slate-400">' + formatUkuran(b.file.size) + (b.status ? ' · ' + esc(b.status) : '') + '</span></span>' +
+        '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold">' + esc(namaBerkas(b)) + '</span>' +
+        '<span class="block text-xs text-slate-500 dark:text-slate-400">' + (b.file ? formatUkuran(b.file.size) : 'belum diunggah ulang') + (b.status ? ' · ' + esc(b.status) : '') + '</span></span>' +
         '<select data-label-berkas="' + i + '" aria-label="Jenis berkas" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' +
           LABEL_BERKAS.map((l) => '<option value="' + esc(l) + '"' + (b.label === l ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
         '<span class="flex shrink-0 gap-1"><button type="button" data-naik-berkas="' + i + '" title="Naikkan urutan lampiran" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">↑</button>' +
         '<button type="button" data-turun-berkas="' + i + '" title="Turunkan urutan lampiran" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">↓</button></span>' +
         '<button type="button" data-hapus-berkas="' + i + '" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Hapus</button>' +
         '</div>').join('');
-      wadah.querySelectorAll('[data-label-berkas]').forEach((sel) => sel.addEventListener('change', () => { berkasList[Number(sel.getAttribute('data-label-berkas'))].label = sel.value; }));
-      wadah.querySelectorAll('[data-hapus-berkas]').forEach((btn) => btn.addEventListener('click', () => { berkasList.splice(Number(btn.getAttribute('data-hapus-berkas')), 1); renderBerkas(); }));
-      wadah.querySelectorAll('[data-lampiran-berkas]').forEach((cek) => cek.addEventListener('change', () => { berkasList[Number(cek.getAttribute('data-lampiran-berkas'))].lampiran = cek.checked; }));
-      const tukar = (i, j) => { if (j < 0 || j >= berkasList.length) return; const t = berkasList[i]; berkasList[i] = berkasList[j]; berkasList[j] = t; renderBerkas(); };
+      wadah.querySelectorAll('[data-label-berkas]').forEach((sel) => sel.addEventListener('change', () => { berkasList[Number(sel.getAttribute('data-label-berkas'))].label = sel.value; tandaiKotor(); }));
+      wadah.querySelectorAll('[data-hapus-berkas]').forEach((btn) => btn.addEventListener('click', () => { berkasList.splice(Number(btn.getAttribute('data-hapus-berkas')), 1); renderBerkas(); tandaiKotor(); }));
+      wadah.querySelectorAll('[data-lampiran-berkas]').forEach((cek) => cek.addEventListener('change', () => { berkasList[Number(cek.getAttribute('data-lampiran-berkas'))].lampiran = cek.checked; tandaiKotor(); }));
+      const tukar = (i, j) => { if (j < 0 || j >= berkasList.length) return; const t = berkasList[i]; berkasList[i] = berkasList[j]; berkasList[j] = t; renderBerkas(); tandaiKotor(); };
       wadah.querySelectorAll('[data-naik-berkas]').forEach((btn) => btn.addEventListener('click', () => { const i = Number(btn.getAttribute('data-naik-berkas')); tukar(i, i - 1); }));
       wadah.querySelectorAll('[data-turun-berkas]').forEach((btn) => btn.addEventListener('click', () => { const i = Number(btn.getAttribute('data-turun-berkas')); tukar(i, i + 1); }));
     }
@@ -428,9 +477,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (file.size > MAKS_BAIT_BERKAS) { galat.push('"' + file.name + '" lebih dari 15 MB — tidak ditambahkan.'); continue; }
         const ext = ekstensi(file.name);
         if (!['pdf', 'docx', 'txt', 'jpg', 'jpeg', 'png'].includes(ext)) { galat.push('"' + file.name + '" bukan PDF/DOCX/TXT/JPG/PNG — tidak ditambahkan.'); continue; }
+        // Berkas dari draf yang diunggah ulang (nama sama) mengisi
+        // kembali barisnya: label/ceklis/urutan dipertahankan.
+        const barisDraf = berkasList.find((b) => !b.file && b.nama === file.name);
+        if (barisDraf) { barisDraf.file = file; barisDraf.status = ''; barisDraf.dariDraf = false; continue; }
         berkasList.push({ file, label: tebakLabel(file.name), status: '', lampiran: true });
       }
       renderBerkas();
+      tandaiKotor();
       if (galat.length) showStatus(galat.join(' '), false);
       return berkasList.length;
     }
@@ -529,7 +583,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     let sedangEkstrak = false;
     async function ekstrak() {
       if (sedangEkstrak) return;
-      if (!berkasList.length) { showStatus('Pilih berkas dukung dulu.', false); return; }
+      const siapEkstrak = berkasList.filter((b) => b.file);
+      if (!siapEkstrak.length) { showStatus(berkasList.length ? 'Berkas dari draf perlu diunggah ulang dulu sebelum ekstraksi.' : 'Pilih berkas dukung dulu.', false); return; }
       sedangEkstrak = true;
       const btn = $('litmas-btn-ekstrak');
       const statusEl = $('litmas-ekstrak-status');
@@ -539,7 +594,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const berkas = [];
         const gambar = [];
         const peringatan = [];
-        for (const b of berkasList) {
+        for (const b of berkasList) if (!b.file) peringatan.push('"' + namaBerkas(b) + '" belum diunggah ulang — tidak ikut diekstrak.');
+        for (const b of siapEkstrak) {
           statusEl.textContent = 'Membaca ' + b.file.name + '…';
           try {
             const hasil = await prosesBerkas(b);
@@ -1048,13 +1104,14 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     }
     async function buatPdfGabungan() {
       bacaForm();
-      const terpilih = berkasList.filter((b) => b.lampiran);
-      if (!terpilih.length) throw new Error('Centang minimal satu berkas dukung untuk dijadikan lampiran (atau unggah berkasnya dulu).');
+      const terpilihSemua = berkasList.filter((b) => b.lampiran);
+      const terpilih = terpilihSemua.filter((b) => b.file);
+      if (!terpilih.length) throw new Error(terpilihSemua.length ? 'Berkas lampiran dari draf perlu diunggah ulang dulu sebelum PDF gabungan dibuat.' : 'Centang minimal satu berkas dukung untuk dijadikan lampiran (atau unggah berkasnya dulu).');
       const { PDFDocument, StandardFonts, rgb } = await muatPdfLib();
       const gabungan = await PDFDocument.create();
       const font = await gabungan.embedFont(StandardFonts.Helvetica);
       const fontTebal = await gabungan.embedFont(StandardFonts.HelveticaBold);
-      const peringatan = [];
+      const peringatan = terpilihSemua.filter((b) => !b.file).map((b) => '"' + namaBerkas(b) + '" belum diunggah ulang — tidak ikut dilampirkan.');
       // 1. Litmas selesai di depan.
       const blobLitmas = await buatPdfLitmas();
       const docLitmas = await PDFDocument.load(await blobLitmas.arrayBuffer());
@@ -1146,6 +1203,138 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       }
     }
 
+    // ---------- Draf di server (per pengguna) ----------
+    function formatWaktuDraf(ms) {
+      if (!ms) return '';
+      return new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+    }
+    function perbaruiIndikatorDraf() {
+      const el = $('litmas-draf-indikator');
+      if (!el) return;
+      let teks;
+      if (drafAktif) {
+        teks = 'Draf aktif: "' + drafAktif.nama + '"' + (drafAktif.diperbarui ? ' · terakhir disimpan ' + formatWaktuDraf(drafAktif.diperbarui) : '');
+      } else {
+        teks = 'Belum ada draf aktif — formulir baru.';
+      }
+      if (drafKotor) teks += ' · ada perubahan belum tersimpan.';
+      el.textContent = teks;
+    }
+    function tandaiKotor() { drafKotor = true; perbaruiIndikatorDraf(); }
+    async function panggilApiDraf(url, opts) {
+      const res = await fetch(url, { credentials: 'same-origin', ...(opts || {}) });
+      const hasil = await res.json().catch(() => null);
+      if (!res.ok || !hasil || !hasil.ok) throw new Error((hasil && hasil.error) || 'Permintaan draf gagal — coba lagi.');
+      return hasil;
+    }
+    function dataDrafDariForm() {
+      bacaForm();
+      return {
+        formulir: JSON.parse(JSON.stringify(dataLitmas)),
+        berkas: berkasList.map((b) => ({ nama: namaBerkas(b), label: b.label, lampiran: b.lampiran !== false })),
+      };
+    }
+    async function simpanDraf() {
+      const btn = $('litmas-btn-simpan-draf');
+      btn.disabled = true; btn.textContent = 'Menyimpan…';
+      try {
+        const hasil = await panggilApiDraf('/redaksi/api/litmas/draf', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: drafAktif ? drafAktif.id : '', nama: $('litmas-draf-nama').value.trim(), data: dataDrafDariForm() }),
+        });
+        drafAktif = { id: hasil.id, nama: hasil.nama, diperbarui: hasil.diperbarui };
+        $('litmas-draf-nama').value = hasil.nama;
+        drafKotor = false;
+        perbaruiIndikatorDraf();
+        showStatus('Draf "' + hasil.nama + '" tersimpan di server. Berkas dukung asli tidak ikut tersimpan.', true);
+        return hasil;
+      } catch (e) {
+        showStatus('Gagal menyimpan draf: ' + (e && e.message ? e.message : 'galat'), false);
+        return null;
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Simpan Draft';
+      }
+    }
+    async function muatDaftarDraf() {
+      const wadah = $('litmas-draf-daftar');
+      wadah.classList.remove('hidden');
+      wadah.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Memuat daftar draf…</p>';
+      try {
+        const hasil = await panggilApiDraf('/redaksi/api/litmas/draf/daftar');
+        if (!hasil.daftar.length) {
+          wadah.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Belum ada draf tersimpan. Isi formulir lalu ketuk Simpan Draft.</p>';
+          return hasil.daftar;
+        }
+        wadah.innerHTML = hasil.daftar.map((d) =>
+          '<div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
+          '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold">' + esc(d.nama) + '</span>' +
+          '<span class="block text-xs text-slate-500 dark:text-slate-400">Terakhir diubah ' + esc(formatWaktuDraf(d.diperbarui)) + (d.diubah_oleh ? ' oleh ' + esc(d.diubah_oleh) : '') + '</span></span>' +
+          '<button type="button" data-buka-draf="' + esc(d.id) + '" class="rounded-lg bg-[#0A2540] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#123a66]">Buka</button>' +
+          '<button type="button" data-hapus-draf="' + esc(d.id) + '" data-nama-draf="' + esc(d.nama) + '" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Hapus</button>' +
+          '</div>').join('');
+        wadah.querySelectorAll('[data-buka-draf]').forEach((btn) => btn.addEventListener('click', () => bukaDraf(btn.getAttribute('data-buka-draf'))));
+        wadah.querySelectorAll('[data-hapus-draf]').forEach((btn) => btn.addEventListener('click', () => hapusDraf(btn.getAttribute('data-hapus-draf'), btn.getAttribute('data-nama-draf'))));
+        return hasil.daftar;
+      } catch (e) {
+        wadah.innerHTML = '<p class="text-sm font-medium text-red-700 dark:text-red-300">Gagal memuat daftar draf: ' + esc(e && e.message ? e.message : 'galat') + '</p>';
+        return null;
+      }
+    }
+    async function bukaDraf(id) {
+      if (drafKotor && !confirm('Ada perubahan belum tersimpan. Buka draf lain dan buang perubahan itu?')) return null;
+      try {
+        const hasil = await panggilApiDraf('/redaksi/api/litmas/draf?id=' + encodeURIComponent(id));
+        isiFormPersis(hasil.data && hasil.data.formulir);
+        berkasList = ((hasil.data && hasil.data.berkas) || []).map((b) => ({
+          file: null, nama: b.nama, label: LABEL_BERKAS.includes(b.label) ? b.label : 'Lainnya',
+          lampiran: b.lampiran !== false, status: 'perlu diunggah ulang', dariDraf: true,
+        }));
+        renderBerkas();
+        drafAktif = { id: hasil.id, nama: hasil.nama, diperbarui: hasil.diperbarui };
+        $('litmas-draf-nama').value = hasil.nama;
+        drafKotor = false;
+        perbaruiIndikatorDraf();
+        $('litmas-draf-daftar').classList.add('hidden');
+        showStatus('Draf "' + hasil.nama + '" dibuka.' + (berkasList.length ? ' Berkas dukung perlu diunggah ulang bila mau ekstraksi lagi atau PDF Litmas + Lampiran.' : ''), true);
+        return hasil;
+      } catch (e) {
+        showStatus('Gagal membuka draf: ' + (e && e.message ? e.message : 'galat'), false);
+        return null;
+      }
+    }
+    async function hapusDraf(id, nama) {
+      if (!confirm('Hapus draf "' + (nama || '') + '" dari server? Tindakan ini tidak bisa dibatalkan.')) return null;
+      try {
+        const hasil = await panggilApiDraf('/redaksi/api/litmas/draf/hapus', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        if (drafAktif && drafAktif.id === id) { drafAktif = null; drafKotor = true; perbaruiIndikatorDraf(); }
+        showStatus('Draf "' + (nama || '') + '" dihapus.', true);
+        await muatDaftarDraf();
+        return hasil;
+      } catch (e) {
+        showStatus('Gagal menghapus draf: ' + (e && e.message ? e.message : 'galat'), false);
+        return null;
+      }
+    }
+    function baruLitmas() {
+      if (drafKotor && !confirm('Ada perubahan belum tersimpan. Buat formulir baru dan buang perubahan itu?')) return false;
+      dataLitmas = skemaKosong();
+      berkasList = [];
+      drafAktif = null;
+      drafKotor = false;
+      $('litmas-draf-nama').value = '';
+      tampilPeringatan([]);
+      renderBerkas();
+      renderForm();
+      perbaruiIndikatorDraf();
+      showStatus('Formulir baru kosong. Draf tersimpan tetap ada di Buka Draft.', true);
+      return true;
+    }
+
     // ---------- Unduh & inisialisasi ----------
     function slugNama(s) {
       return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'klien';
@@ -1191,21 +1380,34 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (!confirm('Kosongkan seluruh formulir Litmas?')) return;
       dataLitmas = skemaKosong();
       renderForm();
+      tandaiKotor();
       showStatus('Formulir dikosongkan.', true);
     });
+    $('litmas-btn-simpan-draf').addEventListener('click', simpanDraf);
+    $('litmas-btn-buka-draf').addEventListener('click', () => {
+      const wadah = $('litmas-draf-daftar');
+      if (!wadah.classList.contains('hidden')) { wadah.classList.add('hidden'); return; }
+      muatDaftarDraf();
+    });
+    $('litmas-btn-baru').addEventListener('click', baruLitmas);
+    $('litmas-form').addEventListener('input', tandaiKotor);
+    $('litmas-form').addEventListener('change', tandaiKotor);
 
     renderBerkas();
     renderForm();
+    perbaruiIndikatorDraf();
     // Hook dipanggil setLoggedIn di kelola-umum.js setelah sesi
     // terverifikasi; formulir sudah dirender, tidak ada data server
     // yang perlu dimuat (berkas tidak disimpan server).
     window.__kelolaSetelahLogin = () => { renderForm(); };
     // Kait uji lokal headless (data dummy saja).
     window.__litmasUji = {
-      tambahBerkas, ekstrak, isiForm, bacaForm, buatDocxLitmas, buatDocxPengantar, buatPdfLitmas, buatPdfGabungan,
-      prosesBerkas, tebakLabel,
+      tambahBerkas, ekstrak, isiForm, isiFormPersis, bacaForm, buatDocxLitmas, buatDocxPengantar, buatPdfLitmas, buatPdfGabungan,
+      prosesBerkas, tebakLabel, simpanDraf, bukaDraf, hapusDraf, baruLitmas, muatDaftarDraf, dataDrafDariForm,
       getData: () => dataLitmas,
       getBerkas: () => berkasList,
+      getDrafAktif: () => drafAktif,
+      getDrafKotor: () => drafKotor,
     };
   </script>
 </BaseLayout>
