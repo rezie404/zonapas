@@ -1,0 +1,314 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Wajib Lapor"
+  description="Wajib lapor klien Bapas: tulis nama, ambil selfie dan lokasi, lalu kirim ke PK pendamping. Tanpa perlu login ZonaPas."
+>
+  <div class="mx-auto max-w-[640px] px-4 py-6">
+    <div class="border-b-2 border-[#0A2540] pb-4 dark:border-white">
+      <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">📍 Wajib Lapor</h1>
+      <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Untuk klien Bapas: tulis nama lengkap, ambil selfie, ambil lokasi, lalu ketuk <b>Kirim Wajib Lapor</b>. Tidak perlu login.
+      </p>
+    </div>
+
+    <p class="mt-4 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-900/20 dark:text-sky-100">
+      🔒 <b>Privasi:</b> nama, selfie, dan lokasi Anda hanya dikirim ke PK pendamping Bapas untuk keperluan pembimbingan dan pengawasan. Data ini <b>tidak tampil publik</b> di ZonaPas.
+    </p>
+
+    <!-- Galat / peringatan -->
+    <div id="wl-galat" class="mt-4 hidden rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-900 dark:bg-red-900/20 dark:text-red-100" role="alert"></div>
+
+    <!-- Formulir -->
+    <form id="wl-form" class="mt-4 grid gap-4" novalidate>
+      <!-- Honeypot anti-bot: manusia tidak melihat/mengisi kolom ini. -->
+      <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+        <label>Jangan diisi<input id="wl-website" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <label class="block"><span class="block text-sm font-bold">Nama lengkap *</span>
+        <input id="wl-nama" type="text" maxlength="200" autocomplete="name" placeholder="Tulis nama lengkap Anda" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base dark:border-slate-700 dark:bg-slate-900" /></label>
+      <label class="block"><span class="block text-sm font-bold">Nama PK pendamping <span class="font-normal text-slate-500">(bila tahu)</span></span>
+        <input id="wl-pk" type="text" maxlength="200" placeholder="Nama Pembimbing Kemasyarakatan Anda" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base dark:border-slate-700 dark:bg-slate-900" /></label>
+      <label class="block"><span class="block text-sm font-bold">Keperluan <span class="font-normal text-slate-500">(opsional)</span></span>
+        <input id="wl-keperluan" type="text" maxlength="300" placeholder="Mis. wajib lapor berkala" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base dark:border-slate-700 dark:bg-slate-900" /></label>
+      <label class="block"><span class="block text-sm font-bold">Keterangan <span class="font-normal text-slate-500">(opsional)</span></span>
+        <textarea id="wl-keterangan" rows="3" maxlength="2000" placeholder="Keterangan tambahan untuk PK pendamping" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base dark:border-slate-700 dark:bg-slate-900"></textarea></label>
+
+      <!-- Selfie -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" aria-label="Selfie">
+        <h2 class="text-base font-black uppercase tracking-tight">📸 Selfie *</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Ambil foto wajah Anda saat ini. Pastikan wajah terlihat jelas.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="wl-btn-kamera" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">📷 Buka Kamera</button>
+          <button id="wl-btn-ambil-foto" type="button" class="hidden rounded-lg bg-[#FACC15] px-4 py-2.5 text-sm font-black text-[#0A2540] hover:bg-[#fde047]">Ambil Foto</button>
+          <button id="wl-btn-ulangi-foto" type="button" class="hidden rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">↻ Ulangi</button>
+        </div>
+        <p id="wl-kamera-info" class="mt-2 text-sm text-slate-600 dark:text-slate-400"></p>
+        <video id="wl-video" autoplay playsinline muted class="mt-3 hidden w-full max-w-[420px] rounded-xl border border-slate-200 bg-black dark:border-slate-700"></video>
+        <!-- Fallback bila kamera gagal / izin ditolak -->
+        <div id="wl-fallback-foto" class="mt-3 hidden">
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#0A2540] px-4 py-2.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">
+            📁 Pilih / Ambil Foto dari HP
+            <input id="wl-input-foto" type="file" accept="image/*" capture="user" class="sr-only" />
+          </label>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Kamera langsung tidak bisa dibuka di perangkat ini — pakai tombol di atas untuk mengambil/memilih foto selfie.</p>
+        </div>
+        <figure id="wl-pratinjau-foto" class="mt-3 hidden">
+          <img id="wl-foto-hasil" alt="Pratinjau selfie Anda" class="w-full max-w-[320px] rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
+          <figcaption class="mt-1 text-sm font-bold text-emerald-700 dark:text-emerald-300">✓ Selfie siap dikirim.</figcaption>
+        </figure>
+      </section>
+
+      <!-- Lokasi -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" aria-label="Lokasi">
+        <h2 class="text-base font-black uppercase tracking-tight">📍 Lokasi</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Ketuk tombol di bawah lalu izinkan akses lokasi, supaya PK pendamping tahu Anda melapor dari mana.</p>
+        <button id="wl-btn-lokasi" type="button" class="mt-3 rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">📍 Ambil Lokasi</button>
+        <p id="wl-lokasi-info" class="mt-2 text-sm text-slate-600 dark:text-slate-400">Lokasi belum diambil.</p>
+        <p id="wl-lokasi-peringatan" class="mt-2 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+          ⚠️ Laporan akan terkirim <b>tanpa lokasi</b>. PK pendamping akan melihat tanda “Tanpa lokasi”. Bila bisa, izinkan akses lokasi lalu ketuk Ambil Lokasi lagi sebelum mengirim.
+        </p>
+      </section>
+
+      <button id="wl-btn-kirim" type="submit" class="rounded-lg bg-[#FACC15] px-5 py-3.5 text-base font-black text-[#0A2540] hover:bg-[#fde047] disabled:opacity-50">Kirim Wajib Lapor</button>
+      <p class="text-xs text-slate-500 dark:text-slate-400">* wajib diisi. Nama dan selfie wajib; lokasi sangat dianjurkan.</p>
+    </form>
+
+    <!-- Tanda terima -->
+    <section id="wl-sukses" class="mt-6 hidden rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-center dark:border-emerald-900 dark:bg-emerald-900/20" aria-label="Tanda terima wajib lapor">
+      <p class="text-4xl" aria-hidden="true">✅</p>
+      <h2 class="mt-2 text-lg font-black">Wajib lapor terkirim</h2>
+      <p id="wl-sukses-teks" class="mx-auto mt-1 max-w-md text-sm text-emerald-900 dark:text-emerald-100"></p>
+      <p class="mt-1 text-sm text-emerald-900 dark:text-emerald-100">Terima kasih. PK pendamping Anda akan memeriksa laporan ini.</p>
+      <button id="wl-btn-lagi" type="button" class="mt-4 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Lapor Lagi</button>
+    </section>
+  </div>
+
+  <script type="module">
+    // Wajib Lapor publik — halaman klien TANPA login ZonaPas dan TANPA
+    // kelola-umum.js. Kirim: POST /redaksi/api/binwas/wajib-lapor
+    // {nama,pk_pendamping,keperluan,keterangan,foto,lat,lng,akurasi,
+    // lokasi_status,website(honeypot)}.
+    const $ = (id) => document.getElementById(id);
+    const MAKS_LEBAR_FOTO = 800;
+    const KUALITAS_JPEG = 0.72;
+
+    let fotoDataUrl = '';
+    let aliranKamera = null;
+    // lokasi: {lat,lng,akurasi,waktu} | null; lokasiStatus:
+    // 'ok' | 'belum_diambil' | 'ditolak' | 'gagal'
+    let lokasi = null;
+    let lokasiStatus = 'belum_diambil';
+
+    function tampilGalat(pesan) {
+      const el = $('wl-galat');
+      el.textContent = pesan || '';
+      el.classList.toggle('hidden', !pesan);
+      if (pesan) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function formatWib(d) {
+      try {
+        return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d).replace(/\./g, ':') + ' WIB';
+      } catch (e) { return d.toLocaleString('id-ID') + ' WIB'; }
+    }
+
+    // ---------- Kompres foto (canvas, maks lebar 800px, JPEG ~0.72) ----------
+    function kompresDariSumber(sumber, lebarSumber, tinggiSumber) {
+      const skala = Math.min(1, MAKS_LEBAR_FOTO / Math.max(lebarSumber, 1));
+      const lebar = Math.max(1, Math.round(lebarSumber * skala));
+      const tinggi = Math.max(1, Math.round(tinggiSumber * skala));
+      const kanvas = document.createElement('canvas');
+      kanvas.width = lebar; kanvas.height = tinggi;
+      kanvas.getContext('2d').drawImage(sumber, 0, 0, lebar, tinggi);
+      return kanvas.toDataURL('image/jpeg', KUALITAS_JPEG);
+    }
+    function setFoto(dataUrl) {
+      fotoDataUrl = dataUrl || '';
+      $('wl-foto-hasil').src = fotoDataUrl;
+      $('wl-pratinjau-foto').classList.toggle('hidden', !fotoDataUrl);
+      $('wl-btn-ulangi-foto').classList.toggle('hidden', !fotoDataUrl);
+    }
+    function hentikanKamera() {
+      if (aliranKamera) { aliranKamera.getTracks().forEach((t) => t.stop()); aliranKamera = null; }
+      const video = $('wl-video');
+      video.srcObject = null;
+      video.classList.add('hidden');
+      $('wl-btn-ambil-foto').classList.add('hidden');
+    }
+    async function bukaKamera() {
+      tampilGalat('');
+      $('wl-kamera-info').textContent = 'Membuka kamera…';
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamera tidak didukung peramban ini.');
+        aliranKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const video = $('wl-video');
+        video.srcObject = aliranKamera;
+        video.classList.remove('hidden');
+        await video.play().catch(() => {});
+        $('wl-btn-ambil-foto').classList.remove('hidden');
+        $('wl-kamera-info').textContent = 'Kamera terbuka — posisikan wajah, lalu ketuk Ambil Foto.';
+      } catch (err) {
+        hentikanKamera();
+        $('wl-fallback-foto').classList.remove('hidden');
+        $('wl-kamera-info').textContent = 'Kamera tidak bisa dibuka (' + (err && err.message ? err.message : 'izin ditolak') + '). Pakai tombol Pilih / Ambil Foto dari HP di bawah.';
+      }
+    }
+    function ambilFoto() {
+      const video = $('wl-video');
+      if (!video.videoWidth) { tampilGalat('Kamera belum siap — tunggu sebentar lalu ketuk Ambil Foto lagi.'); return; }
+      setFoto(kompresDariSumber(video, video.videoWidth, video.videoHeight));
+      hentikanKamera();
+      $('wl-kamera-info').textContent = 'Selfie terambil. Ketuk Ulangi bila ingin mengambil ulang.';
+      tampilGalat('');
+    }
+    $('wl-btn-kamera').addEventListener('click', bukaKamera);
+    $('wl-btn-ambil-foto').addEventListener('click', ambilFoto);
+    $('wl-btn-ulangi-foto').addEventListener('click', () => { setFoto(''); $('wl-kamera-info').textContent = ''; bukaKamera(); });
+    $('wl-input-foto').addEventListener('change', (e) => {
+      const berkas = e.target.files && e.target.files[0];
+      if (!berkas) return;
+      const url = URL.createObjectURL(berkas);
+      const img = new Image();
+      img.onload = () => {
+        try { setFoto(kompresDariSumber(img, img.naturalWidth, img.naturalHeight)); tampilGalat(''); $('wl-kamera-info').textContent = 'Selfie terpilih. Ketuk Ulangi bila ingin mengganti.'; }
+        catch (err) { tampilGalat('Foto tidak bisa dibaca — coba foto lain.'); }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => { tampilGalat('Foto tidak bisa dibaca — coba foto lain.'); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+
+    // ---------- Lokasi ----------
+    function tampilLokasi() {
+      const info = $('wl-lokasi-info');
+      const peringatan = $('wl-lokasi-peringatan');
+      if (lokasi) {
+        info.innerHTML = '✓ Lokasi terambil: <b>' + lokasi.lat.toFixed(6) + ', ' + lokasi.lng.toFixed(6) + '</b>' +
+          (lokasi.akurasi != null ? ' (akurasi ±' + Math.round(lokasi.akurasi) + ' m)' : '') +
+          '<br><span class="text-slate-500 dark:text-slate-400">' + formatWib(new Date(lokasi.waktu)) + '</span>';
+        peringatan.classList.add('hidden');
+      } else if (lokasiStatus === 'ditolak') {
+        info.textContent = 'Izin lokasi ditolak. Anda tetap bisa mengirim laporan, tetapi tanpa lokasi.';
+        peringatan.classList.remove('hidden');
+      } else if (lokasiStatus === 'gagal') {
+        info.textContent = 'Lokasi gagal diambil (GPS lemah / waktu habis). Coba lagi di tempat terbuka, atau kirim tanpa lokasi.';
+        peringatan.classList.remove('hidden');
+      } else {
+        info.textContent = 'Lokasi belum diambil.';
+        peringatan.classList.add('hidden');
+      }
+    }
+    function ambilLokasi() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+          lokasi = null; lokasiStatus = 'gagal'; tampilLokasi(); resolve(null); return;
+        }
+        $('wl-lokasi-info').textContent = 'Mengambil lokasi… izinkan akses lokasi bila diminta.';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lokasi = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              akurasi: pos.coords.accuracy != null ? pos.coords.accuracy : null,
+              waktu: pos.timestamp || Date.now(),
+            };
+            lokasiStatus = 'ok';
+            tampilLokasi();
+            resolve(lokasi);
+          },
+          (err) => {
+            lokasi = null;
+            lokasiStatus = err && err.code === 1 ? 'ditolak' : 'gagal';
+            tampilLokasi();
+            resolve(null);
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      });
+    }
+    $('wl-btn-lokasi').addEventListener('click', () => { ambilLokasi(); });
+
+    // ---------- Kirim ----------
+    function validasi() {
+      if (!$('wl-nama').value.trim()) return 'Nama lengkap wajib diisi.';
+      if (!fotoDataUrl) return 'Selfie wajib diambil sebelum mengirim.';
+      return '';
+    }
+    function muatanKirim() {
+      return {
+        nama: $('wl-nama').value.trim(),
+        pk_pendamping: $('wl-pk').value.trim(),
+        keperluan: $('wl-keperluan').value.trim(),
+        keterangan: $('wl-keterangan').value.trim(),
+        foto: fotoDataUrl,
+        lat: lokasi ? lokasi.lat : null,
+        lng: lokasi ? lokasi.lng : null,
+        akurasi: lokasi ? lokasi.akurasi : null,
+        lokasi_status: lokasiStatus,
+        website: $('wl-website').value,
+      };
+    }
+    async function kirim() {
+      const masalah = validasi();
+      if (masalah) { tampilGalat(masalah); return null; }
+      tampilGalat('');
+      const btn = $('wl-btn-kirim');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim…';
+      try {
+        const res = await fetch('/redaksi/api/binwas/wajib-lapor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(muatanKirim()),
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) { /* badan bukan JSON */ }
+        if (!res.ok || (data && data.ok === false)) {
+          throw new Error((data && (data.pesan || data.error || data.message)) || ('Server menjawab ' + res.status + '.'));
+        }
+        hentikanKamera();
+        const waktuServer = data && (data.waktu || data.dibuat_pada || data.created_at);
+        const waktu = waktuServer ? new Date(waktuServer) : new Date();
+        $('wl-sukses-teks').textContent = 'Atas nama ' + $('wl-nama').value.trim() + ' — ' + formatWib(isNaN(waktu.getTime()) ? new Date() : waktu) + (lokasi ? ' · dengan lokasi.' : ' · tanpa lokasi.');
+        $('wl-form').classList.add('hidden');
+        $('wl-sukses').classList.remove('hidden');
+        $('wl-sukses').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return data;
+      } catch (err) {
+        // Data tidak hilang: formulir + selfie + lokasi tetap seperti semula.
+        tampilGalat('Gagal mengirim wajib lapor: ' + err.message + ' Periksa koneksi lalu ketuk Kirim lagi — data Anda tidak hilang.');
+        throw err;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Wajib Lapor';
+      }
+    }
+    $('wl-form').addEventListener('submit', (e) => { e.preventDefault(); kirim().catch(() => {}); });
+    $('wl-btn-lagi').addEventListener('click', () => {
+      $('wl-form').reset();
+      setFoto('');
+      lokasi = null; lokasiStatus = 'belum_diambil'; tampilLokasi();
+      $('wl-kamera-info').textContent = '';
+      $('wl-fallback-foto').classList.add('hidden');
+      tampilGalat('');
+      $('wl-sukses').classList.add('hidden');
+      $('wl-form').classList.remove('hidden');
+      $('wl-nama').focus();
+    });
+    tampilLokasi();
+
+    // Kait uji lokal headless (data dummy saja).
+    window.__wajibLaporUji = {
+      kirim, validasi, muatanKirim, ambilLokasi, bukaKamera, ambilFoto,
+      setFoto, kompresDariSumber,
+      getFoto: () => fotoDataUrl,
+      getLokasi: () => lokasi,
+      getLokasiStatus: () => lokasiStatus,
+      setLokasi: (l, status) => { lokasi = l; lokasiStatus = status || (l ? 'ok' : 'belum_diambil'); tampilLokasi(); },
+    };
+  </script>
+</BaseLayout>

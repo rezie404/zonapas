@@ -129,7 +129,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=31"></script>
+  <script is:inline src="/kelola-umum.js?v=32"></script>
   <script>
 
 
@@ -207,7 +207,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             const utama = !!(u.is_main_admin || u.main_admin || u.is_main);
             const opsi = ['admin', 'penyunting', 'penulis'].map((r) => '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + labelPeran(r) + '</option>').join('');
             // Akses Aplikasi Pendukung PER APLIKASI (29 Nov 2026): hanya
-            // untuk Penulis/Penyunting — lima tombol kecil di barisnya
+            // untuk Penulis/Penyunting — enam tombol kecil di barisnya
             // sendiri supaya muat di HP sempit. Administrator selalu
             // bisa semua aplikasi (tampil label saja); Pembaca tidak
             // tampil di daftar ini. Tombol emas + ✓ = diizinkan.
@@ -217,6 +217,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               { slug: 'bintorwasdal', label: 'BINTORWASDAL' },
               { slug: 'poster', label: 'Poster' },
               { slug: 'litmas', label: 'Litmas' },
+              { slug: 'binwas', label: 'Binwas' },
             ];
             const daftarAkses = Array.isArray(u.akses_aplikasi) ? u.akses_aplikasi
               : (u.akses_pendamping ? APLIKASI_TOGGLE.map((a) => a.slug) : []);
@@ -325,7 +326,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const id = aksesBtn.getAttribute('data-akses-app');
         const slug = aksesBtn.getAttribute('data-akses-slug');
         const baru = aksesBtn.getAttribute('data-akses-baru') === '1';
-        const labelApp = { rekap: 'Laporan Harian', sepekan: 'Laporan Sepekan', bintorwasdal: 'BINTORWASDAL Litmas', poster: 'Buat Poster', litmas: 'Litmas' }[slug] || slug;
+        const labelApp = { rekap: 'Laporan Harian', sepekan: 'Laporan Sepekan', bintorwasdal: 'BINTORWASDAL Litmas', poster: 'Buat Poster', litmas: 'Litmas', binwas: 'Pembimbingan & Pengawasan' }[slug] || slug;
         try { await workerPost('/redaksi/api/pengguna/' + encodeURIComponent(id) + '/akses-aplikasi', { aplikasi: slug, akses: baru }); showStatus(baru ? 'Akses ' + labelApp + ' diberikan.' : 'Akses ' + labelApp + ' dicabut.', true); await muatPengguna(); }
         catch (err) { showStatus('Gagal mengubah akses ' + labelApp + ': ' + err.message, false); }
         return;

@@ -1,0 +1,761 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import InfoBubble from '../../../components/InfoBubble.astro';
+import { CATEGORIES } from '../../../data/site';
+import { AUTHORS } from '../../../data/authors';
+
+const categoryColors = Object.fromEntries(CATEGORIES.map((c) => [c.name, c.color]));
+// Peran/bio penulis untuk pratinjau tampilan terbit (modal mata).
+const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.name, { role: a.role, bio: a.bio }]));
+---
+
+<BaseLayout
+  title="Pembimbingan & Pengawasan"
+  description="Pembimbingan dan pengawasan klien Bapas: menerima wajib lapor klien (selfie + lokasi) dan memantau tahapan pembimbingan beserta pengingat jadwal. Untuk Administrator dan akun yang ditunjuk."
+>
+  <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
+       ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
+       akan tercetak mentah dan JSON.parse di script utama akan gagal. -->
+  <script type="application/json" id="kelola-data" set:html={JSON.stringify({ categoryColors, authors: authorInfoMap })} />
+
+  <div class="mx-auto max-w-[1200px] px-4 py-6">
+    <div class="border-b-2 border-[#0A2540] pb-4 dark:border-white">
+      <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Pembimbingan &amp; Pengawasan</h1>
+      <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Wajib lapor klien (selfie + lokasi) dan pemantauan tahapan pembimbingan klien Bapas. Halaman ini hanya untuk Administrator dan akun yang ditunjuk Administrator.
+      </p>
+    </div>
+
+    <!-- Status -->
+    <div id="status" class="mt-4 hidden rounded-lg px-4 py-3 text-sm font-medium" role="status"></div>
+
+    <!-- Login -->
+    <section id="login-box" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+      <img src="/images/logo-zonapas.png" alt="Logo ZonaPas" class="mx-auto h-16 w-16 rounded-full object-cover" width="64" height="64" />
+      <h2 class="mt-3 text-lg font-bold">Masuk untuk membuka Pembimbingan &amp; Pengawasan</h2>
+      <p class="mx-auto mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
+        Masuk dengan GitHub (khusus Administrator) atau dengan akun Google Administrator — atau akun Google Penulis/Penyunting yang sudah ditunjuk Administrator.
+      </p>
+      <button
+        id="btn-login"
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]"
+      >
+        <svg viewBox="0 0 16 16" class="h-4 w-4 fill-current" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+        Masuk dengan GitHub
+      </button>
+      <a
+        href="/redaksi/auth/google"
+        class="mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+      >
+        Masuk dengan Google
+      </a>
+      <!-- Fallback bila popup diblokir: tautan ini membuka alur OAuth di tab
+           baru. Sengaja TANPA rel="noopener" supaya window.opener tetap ada
+           dan Worker OAuth bisa mengirim token kembali ke halaman ini. -->
+      <p id="login-fallback" class="mt-3 hidden text-xs text-slate-500 dark:text-slate-400">
+        Popup diblokir?
+        <a href="https://oauth.zonapas.web.id/auth" target="_blank" class="font-bold text-[#0A2540] underline dark:text-white">Buka login GitHub di tab baru</a>
+        — setelah otorisasi, kembali ke tab ini.
+      </p>
+    </section>
+
+    <!-- Akses ditolak (bukan Administrator / belum ditunjuk) -->
+    <section id="akses-ditolak" class="mt-6 hidden rounded-2xl border border-red-300 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-900/20">
+      <h2 class="text-lg font-bold text-red-900 dark:text-red-100">Halaman ini hanya untuk Administrator dan akun yang ditunjuk</h2>
+      <p id="akses-ditolak-pesan" class="mx-auto mt-1 max-w-md text-sm text-red-800 dark:text-red-200">Pembimbingan &amp; Pengawasan hanya bisa dibuka oleh Administrator dan akun yang ditunjuk Administrator. Hubungi Administrator bila Anda merasa seharusnya punya akses.</p>
+      <button id="btn-akses-keluar" type="button" class="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar &amp; Coba Akun Lain</button>
+    </section>
+
+    <!-- Aplikasi (setelah login sebagai Administrator / akun yang ditunjuk) -->
+    <div id="app" class="hidden">
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span id="user-chip" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold dark:bg-slate-800">
+          <img id="user-avatar" alt="" class="h-6 w-6 rounded-full" width="24" height="24" />
+          <span id="user-name"></span>
+        </span>
+        <span class="flex-1"></span>
+        <a href="/portal/aplikasi-pendukung/PK/" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">← Menu PK</a>
+        <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
+      </div>
+
+      <!-- Tab -->
+      <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Pembimbingan dan Pengawasan">
+        <button id="binwas-tab-wajib" type="button" role="tab" aria-selected="true" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">📍 Wajib Lapor <span id="binwas-badge-baru" class="ml-1 hidden rounded-full bg-[#FACC15] px-2 py-0.5 text-xs font-black text-[#0A2540]"></span></button>
+        <button id="binwas-tab-klien" type="button" role="tab" aria-selected="false" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">👥 Pengawasan Klien</button>
+      </div>
+
+      <!-- ===== Tab Wajib Lapor ===== -->
+      <section id="binwas-panel-wajib" class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Wajib Lapor">
+        <div class="flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Wajib Lapor Klien</h2>
+          <InfoBubble label="Wajib Lapor Klien">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Bagikan tautan publik di bawah ini kepada klien (mis. lewat WhatsApp). Klien membuka tautan itu <b>tanpa perlu login ZonaPas</b>, menulis nama, mengambil selfie, dan mengambil lokasi, lalu mengirimnya. Laporan yang masuk tampil di daftar ini lengkap dengan selfie, koordinat + akurasi GPS, dan tautan Google Maps — atau lencana <b>Tanpa lokasi</b> bila klien menolak izin lokasi / GPS gagal. Tandai laporan <b>Dilihat</b> atau <b>Diproses</b> sesudah ditindaklanjuti; <b>Hapus</b> menghapus laporan beserta selfienya dari server. Data nama, selfie, dan lokasi klien bersifat sensitif — hanya untuk PK pendamping dan tidak tampil publik.</p>
+          </InfoBubble>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
+          <span class="text-sm font-bold">Tautan publik untuk klien:</span>
+          <a id="binwas-tautan-publik" href="https://zonapas.web.id/wajib-lapor/" target="_blank" rel="noopener" class="break-all text-sm font-bold text-[#0A2540] underline dark:text-[#FACC15]">https://zonapas.web.id/wajib-lapor/</a>
+          <button id="binwas-btn-salin" type="button" class="rounded-lg bg-[#FACC15] px-3 py-1.5 text-sm font-black text-[#0A2540] hover:bg-[#fde047]">📋 Salin Tautan</button>
+          <span class="flex-1"></span>
+          <span id="binwas-hitung-baru" class="text-sm font-bold text-slate-600 dark:text-slate-400"></span>
+        </div>
+
+        <div class="mt-4 grid gap-2 sm:grid-cols-4">
+          <label class="block sm:col-span-2"><span class="block text-sm font-bold">Cari nama / PK pendamping</span>
+            <input id="binwas-laporan-cari" type="search" placeholder="Ketik nama klien atau PK…" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+          <label class="block"><span class="block text-sm font-bold">Status</span>
+            <select id="binwas-laporan-status" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+              <option value="">Semua status</option>
+              <option value="baru">Baru</option>
+              <option value="dilihat">Dilihat</option>
+              <option value="diproses">Diproses</option>
+            </select></label>
+          <label class="block"><span class="block text-sm font-bold">Tanggal (WIB)</span>
+            <input id="binwas-laporan-tanggal" type="date" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="binwas-btn-muat-laporan" type="button" class="rounded-lg border border-[#0A2540] px-4 py-2 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">↻ Muat Ulang Laporan</button>
+          <span id="binwas-laporan-info" class="text-sm text-slate-600 dark:text-slate-400"></span>
+        </div>
+        <div id="binwas-laporan-daftar" class="mt-4 grid gap-3"></div>
+      </section>
+
+      <!-- ===== Tab Pengawasan Klien ===== -->
+      <section id="binwas-panel-klien" class="mt-4 hidden rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Pengawasan Klien">
+        <div class="flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Pengawasan Klien</h2>
+          <InfoBubble label="Pengawasan Klien">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Daftar klien dalam pembimbingan beserta tahapan dan jadwal wajib lapornya. Bagian <b>Pengingat</b> di atas menampilkan klien yang <b>terlambat</b> (merah: jadwal wajib lapor atau batas tahap sudah lewat) dan yang <b>mendekati</b> batas (kuning: 7 hari atau kurang). Tiap klien bisa diedit: nama, nomor register, PK pendamping, status Aktif/Selesai, jadwal wajib lapor berikutnya, catatan, dan tahapan pembimbingan (nama tahap baku atau ketik sendiri, tanggal mulai, tanggal berakhir) beserta tahap yang sedang berjalan. Data klien bersifat sensitif — hanya untuk PK pendamping dan akun yang ditunjuk.</p>
+          </InfoBubble>
+        </div>
+
+        <!-- Pengingat -->
+        <div id="binwas-pengingat" class="mt-4 grid gap-3"></div>
+
+        <div class="mt-4 grid gap-2 sm:grid-cols-4">
+          <label class="block sm:col-span-2"><span class="block text-sm font-bold">Cari nama klien</span>
+            <input id="binwas-klien-cari" type="search" placeholder="Ketik nama klien…" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+          <label class="block"><span class="block text-sm font-bold">Tahap saat ini</span>
+            <select id="binwas-klien-tahap" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+              <option value="">Semua tahap</option>
+            </select></label>
+          <label class="block"><span class="block text-sm font-bold">PK pendamping</span>
+            <select id="binwas-klien-pk" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+              <option value="">Semua PK</option>
+            </select></label>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button id="binwas-btn-tambah-klien" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">➕ Tambah Klien</button>
+          <button id="binwas-btn-muat-klien" type="button" class="rounded-lg border border-[#0A2540] px-4 py-2 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">↻ Muat Ulang Klien</button>
+          <span id="binwas-klien-info" class="text-sm text-slate-600 dark:text-slate-400"></span>
+        </div>
+
+        <!-- Formulir tambah/edit klien -->
+        <form id="binwas-form-klien" class="mt-4 hidden rounded-xl border border-[#FACC15] bg-amber-50/50 p-4 dark:bg-amber-900/10" aria-label="Formulir klien">
+          <h3 id="binwas-form-judul" class="text-base font-black uppercase tracking-tight">Tambah Klien</h3>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <label class="block"><span class="block text-sm font-bold">Nama klien *</span>
+              <input id="binwas-f-nama" type="text" maxlength="200" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            <label class="block"><span class="block text-sm font-bold">No. register</span>
+              <input id="binwas-f-noreg" type="text" maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            <label class="block"><span class="block text-sm font-bold">PK pendamping</span>
+              <input id="binwas-f-pk" type="text" maxlength="200" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            <label class="block"><span class="block text-sm font-bold">Status</span>
+              <select id="binwas-f-status" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                <option value="Aktif">Aktif</option>
+                <option value="Selesai">Selesai</option>
+              </select></label>
+            <label class="block"><span class="block text-sm font-bold">Jadwal wajib lapor berikutnya</span>
+              <input id="binwas-f-jadwal" type="date" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            <label class="block"><span class="block text-sm font-bold">Tahap saat ini</span>
+              <select id="binwas-f-tahap-saat-ini" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></select></label>
+            <label class="block sm:col-span-2"><span class="block text-sm font-bold">Catatan</span>
+              <textarea id="binwas-f-catatan" rows="3" maxlength="2000" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"></textarea></label>
+          </div>
+          <div class="mt-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-black uppercase tracking-tight">Tahapan Pembimbingan</span>
+              <button id="binwas-btn-tambah-tahap" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">➕ Tambah Tahap</button>
+            </div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pilih nama tahap baku, atau pilih “Lainnya (ketik sendiri)” lalu ketik nama tahapnya. Tanggal berakhir tahap yang sedang berjalan menjadi batas tahap untuk pengingat.</p>
+            <div id="binwas-f-tahapan" class="mt-2 grid gap-2"></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button id="binwas-btn-simpan-klien" type="submit" class="rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66] disabled:opacity-50">💾 Simpan Klien</button>
+            <button id="binwas-btn-batal-klien" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">Batal</button>
+          </div>
+        </form>
+
+        <div id="binwas-klien-daftar" class="mt-4 grid gap-3"></div>
+      </section>
+
+      <!-- Perbesar selfie sederhana -->
+      <div id="binwas-foto-modal" class="fixed inset-0 z-[9998] hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="Selfie wajib lapor">
+        <figure class="max-h-full max-w-full text-center">
+          <img id="binwas-foto-besar" alt="Selfie wajib lapor (diperbesar)" class="mx-auto max-h-[82vh] max-w-full rounded-xl object-contain" />
+          <figcaption id="binwas-foto-keterangan" class="mt-2 text-sm font-bold text-white"></figcaption>
+          <button id="binwas-btn-tutup-foto" type="button" class="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-bold text-[#0A2540] hover:bg-slate-200">Tutup</button>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline src="/kelola-umum.js?v=32"></script>
+  <script type="module">
+    // Pembimbingan & Pengawasan (Binwas) — logika halaman. Helper dari
+    // kelola-umum.js: $, esc, showStatus, workerGet, workerPost.
+    // API Worker: GET /redaksi/api/binwas/laporan/daftar,
+    // POST .../laporan/status {id,status}, POST .../laporan/hapus {id},
+    // GET /redaksi/api/binwas/klien/daftar,
+    // POST .../klien/simpan {record}, POST .../klien/hapus {id}.
+    // Foto selfie: GET /redaksi/api/binwas/laporan/foto?id=…
+    // (sesi cookie; tidak pernah tampil publik).
+    const TAUTAN_PUBLIK = 'https://zonapas.web.id/wajib-lapor/';
+    const TAHAP_BAKU = ['Pra-Ajudikasi', 'Ajudikasi', 'Pasca-Ajudikasi', 'Pembimbingan Awal', 'Pembimbingan Lanjutan', 'Selesai Pembimbingan'];
+    const STATUS_LAPORAN = { baru: 'Baru', dilihat: 'Dilihat', diproses: 'Diproses' };
+    const kelasInput = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900';
+
+    let daftarLaporan = [];
+    let daftarKlien = [];
+    let editKlienId = null;
+
+    // ---------- Util ----------
+    function ambilDaftar(res, kunci) {
+      if (Array.isArray(res)) return res;
+      if (!res || typeof res !== 'object') return [];
+      for (const k of kunci.concat(['daftar', 'items', 'data', 'records'])) {
+        if (Array.isArray(res[k])) return res[k];
+      }
+      return [];
+    }
+    function teks(v) { return v == null ? '' : String(v); }
+    function waktuLaporan(l) { return l.dibuat_pada || l.created_at || l.waktu || l.tanggal || l.dibuat || ''; }
+    function formatWib(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return teks(iso);
+      try {
+        return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace(/\./g, ':') + ' WIB';
+      } catch (e) { return d.toLocaleString('id-ID') + ' WIB'; }
+    }
+    function tanggalWibIso(iso) {
+      // YYYY-MM-DD menurut WIB untuk filter tanggal.
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      try {
+        const bagian = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        return bagian;
+      } catch (e) { return d.toISOString().slice(0, 10); }
+    }
+    function formatTanggal(iso) {
+      if (!iso) return '-';
+      const m = teks(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return formatWib(iso);
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      try { return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); }
+      catch (e) { return iso; }
+    }
+    function hariIniIso() {
+      const d = new Date();
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+      catch (e) { return d.toISOString().slice(0, 10); }
+    }
+    function selisihHari(isoTanggal) {
+      // Hari dari hari ini (WIB) ke tanggal tujuan; negatif = sudah lewat.
+      const m = teks(isoTanggal).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const tujuan = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const h = hariIniIso().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const kini = Date.UTC(Number(h[1]), Number(h[2]) - 1, Number(h[3]));
+      return Math.round((tujuan - kini) / 86400000);
+    }
+    function lencana(teksLencana, kelas) {
+      return '<span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-black ' + kelas + '">' + esc(teksLencana) + '</span>';
+    }
+
+    // ---------- Normalisasi klien (toleran alias field server) ----------
+    function normalisasiTahap(t) {
+      t = t || {};
+      return {
+        nama: teks(t.nama || t.tahap || t.label || ''),
+        tanggal_mulai: teks(t.tanggal_mulai || t.mulai || t.tanggalMulai || '').slice(0, 10),
+        tanggal_berakhir: teks(t.tanggal_berakhir || t.berakhir || t.tanggalBerakhir || t.batas || '').slice(0, 10),
+      };
+    }
+    function normalisasiKlien(k) {
+      k = k || {};
+      const tahapan = (Array.isArray(k.tahapan) ? k.tahapan : []).map(normalisasiTahap);
+      let idx = k.tahap_saat_ini;
+      if (typeof idx === 'string' && idx !== '' && isNaN(Number(idx))) {
+        const cari = tahapan.findIndex((t) => t.nama === idx);
+        idx = cari >= 0 ? cari : 0;
+      }
+      idx = Number(idx);
+      if (!isFinite(idx) || idx < 0) idx = 0;
+      if (tahapan.length && idx >= tahapan.length) idx = tahapan.length - 1;
+      return {
+        id: k.id != null ? k.id : null,
+        nama: teks(k.nama || k.nama_klien || ''),
+        no_reg: teks(k.no_reg || k.noReg || k.nomor_register || k.no_register || ''),
+        pk_pendamping: teks(k.pk_pendamping || k.pk || k.nama_pk || ''),
+        status: teks(k.status || 'Aktif'),
+        jadwal_wajib_lapor_berikutnya: teks(k.jadwal_wajib_lapor_berikutnya || k.jadwal_wajib_lapor || k.jadwal || '').slice(0, 10),
+        catatan: teks(k.catatan || ''),
+        tahapan,
+        tahap_saat_ini: idx,
+        pengingatServer: k.pengingat || (k.pengingat_level || k.level_pengingat ? { level: k.pengingat_level || k.level_pengingat, pesan: k.pengingat_pesan || k.pesan_pengingat || '' } : null),
+        wajib_lapor_terakhir: k.wajib_lapor_terakhir || k.terakhir_wajib_lapor || k.terakhir_lapor || null,
+      };
+    }
+    function tahapSaatIni(k) { return k.tahapan[k.tahap_saat_ini] || null; }
+    function batasTahap(k) { const t = tahapSaatIni(k); return t ? t.tanggal_berakhir : ''; }
+
+    // Pengingat: pakai kiriman server bila ada; selain itu hitung lokal
+    // dari jadwal wajib lapor + batas tahap (terlambat < 0 hari,
+    // mendekati 0–7 hari, selesai bila status Selesai).
+    function hitungPengingat(k) {
+      if (k.pengingatServer && k.pengingatServer.level) {
+        return { level: teks(k.pengingatServer.level).toLowerCase(), pesan: teks(k.pengingatServer.pesan || '') };
+      }
+      if (/selesai/i.test(k.status)) return { level: 'selesai', pesan: 'Pembimbingan selesai.' };
+      const kandidat = [];
+      const sJadwal = selisihHari(k.jadwal_wajib_lapor_berikutnya);
+      if (sJadwal != null) kandidat.push({ hari: sJadwal, apa: 'jadwal wajib lapor ' + formatTanggal(k.jadwal_wajib_lapor_berikutnya) });
+      const sBatas = selisihHari(batasTahap(k));
+      if (sBatas != null) kandidat.push({ hari: sBatas, apa: 'batas tahap ' + (tahapSaatIni(k) ? tahapSaatIni(k).nama : '') + ' ' + formatTanggal(batasTahap(k)) });
+      if (!kandidat.length) return { level: 'aman', pesan: 'Belum ada jadwal wajib lapor / batas tahap.' };
+      kandidat.sort((a, b) => a.hari - b.hari);
+      const terdekat = kandidat[0];
+      if (terdekat.hari < 0) return { level: 'terlambat', pesan: 'Terlambat ' + Math.abs(terdekat.hari) + ' hari — ' + terdekat.apa + '.' };
+      if (terdekat.hari === 0) return { level: 'mendekati', pesan: 'Hari ini — ' + terdekat.apa + '.' };
+      if (terdekat.hari <= 7) return { level: 'mendekati', pesan: terdekat.hari + ' hari lagi — ' + terdekat.apa + '.' };
+      return { level: 'aman', pesan: 'Aman — ' + terdekat.apa + ' (' + terdekat.hari + ' hari lagi).' };
+    }
+    function lencanaPengingat(p) {
+      if (p.level === 'terlambat') return lencana('🔴 Terlambat', 'bg-red-600 text-white');
+      if (p.level === 'mendekati') return lencana('🟡 Mendekati', 'bg-amber-400 text-[#0A2540]');
+      if (p.level === 'selesai') return lencana('✅ Selesai', 'bg-slate-500 text-white');
+      return lencana('🟢 Aman', 'bg-emerald-600 text-white');
+    }
+
+    // ---------- Tab ----------
+    function tampilTab(nama) {
+      const wajib = nama === 'wajib';
+      $('binwas-panel-wajib').classList.toggle('hidden', !wajib);
+      $('binwas-panel-klien').classList.toggle('hidden', wajib);
+      const aktif = 'rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]';
+      const pasif = 'rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800';
+      $('binwas-tab-wajib').className = wajib ? aktif : pasif;
+      $('binwas-tab-klien').className = wajib ? pasif : aktif;
+      $('binwas-tab-wajib').setAttribute('aria-selected', wajib ? 'true' : 'false');
+      $('binwas-tab-klien').setAttribute('aria-selected', wajib ? 'false' : 'true');
+    }
+    $('binwas-tab-wajib').addEventListener('click', () => tampilTab('wajib'));
+    $('binwas-tab-klien').addEventListener('click', () => tampilTab('klien'));
+
+    // ---------- Salin tautan publik ----------
+    $('binwas-btn-salin').addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(TAUTAN_PUBLIK);
+        else {
+          const ta = document.createElement('textarea');
+          ta.value = TAUTAN_PUBLIK; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        showStatus('Tautan wajib lapor disalin: ' + TAUTAN_PUBLIK, true);
+      } catch (e) {
+        showStatus('Gagal menyalin otomatis — salin manual: ' + TAUTAN_PUBLIK, false);
+      }
+    });
+
+    // ---------- Laporan wajib lapor ----------
+    function lencanaStatusLaporan(status) {
+      if (status === 'dilihat') return lencana('Dilihat', 'bg-sky-600 text-white');
+      if (status === 'diproses') return lencana('Diproses', 'bg-emerald-600 text-white');
+      return lencana('Baru', 'bg-[#FACC15] text-[#0A2540]');
+    }
+    function laporanTersaring() {
+      const cari = $('binwas-laporan-cari').value.trim().toLowerCase();
+      const status = $('binwas-laporan-status').value;
+      const tanggal = $('binwas-laporan-tanggal').value;
+      return daftarLaporan.filter((l) => {
+        if (status && teks(l.status || 'baru').toLowerCase() !== status) return false;
+        if (tanggal && tanggalWibIso(waktuLaporan(l)) !== tanggal) return false;
+        if (cari) {
+          const gabung = (teks(l.nama) + ' ' + teks(l.pk_pendamping || l.pk)).toLowerCase();
+          if (!gabung.includes(cari)) return false;
+        }
+        return true;
+      });
+    }
+    function renderLaporan() {
+      const baru = daftarLaporan.filter((l) => teks(l.status || 'baru').toLowerCase() === 'baru').length;
+      const badge = $('binwas-badge-baru');
+      badge.textContent = baru ? String(baru) : '';
+      badge.classList.toggle('hidden', !baru);
+      $('binwas-hitung-baru').textContent = baru ? baru + ' laporan baru belum dilihat' : 'Tidak ada laporan baru';
+      const daftar = laporanTersaring();
+      $('binwas-laporan-info').textContent = 'Menampilkan ' + daftar.length + ' dari ' + daftarLaporan.length + ' laporan.';
+      const wadah = $('binwas-laporan-daftar');
+      if (!daftar.length) {
+        wadah.innerHTML = '<p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">Belum ada laporan wajib lapor yang cocok.</p>';
+        return;
+      }
+      wadah.innerHTML = daftar.map((l) => {
+        const status = teks(l.status || 'baru').toLowerCase();
+        const lat = l.lat != null && l.lat !== '' ? Number(l.lat) : null;
+        const lng = l.lng != null && l.lng !== '' ? Number(l.lng) : null;
+        const adaLokasi = lat != null && lng != null && isFinite(lat) && isFinite(lng);
+        const akurasi = l.akurasi != null && l.akurasi !== '' ? Number(l.akurasi) : null;
+        const lokasiHtml = adaLokasi
+          ? '<p class="mt-1 text-sm">📍 <b>' + esc(lat.toFixed(6)) + ', ' + esc(lng.toFixed(6)) + '</b>' +
+            (akurasi != null && isFinite(akurasi) ? ' <span class="text-slate-500 dark:text-slate-400">(akurasi ±' + esc(Math.round(akurasi)) + ' m)</span>' : '') +
+            ' · <a class="font-bold text-[#0A2540] underline dark:text-[#FACC15]" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng) + '">Buka di Google Maps</a></p>'
+          : '<p class="mt-1">' + lencana('⚠️ Tanpa lokasi', 'bg-amber-400 text-[#0A2540]') + (l.lokasi_status ? ' <span class="text-xs text-slate-500 dark:text-slate-400">(' + esc(l.lokasi_status) + ')</span>' : '') + '</p>';
+        return '<article class="flex flex-wrap gap-4 rounded-xl border border-slate-200 p-3 dark:border-slate-800" data-laporan-id="' + esc(l.id) + '">' +
+          '<button type="button" data-foto-id="' + esc(l.id) + '" data-foto-nama="' + esc(l.nama || '') + '" title="Klik untuk memperbesar selfie" class="shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">' +
+            '<img src="/redaksi/api/binwas/laporan/foto?id=' + encodeURIComponent(l.id) + '" alt="Selfie ' + esc(l.nama || 'klien') + '" loading="lazy" class="h-28 w-24 object-cover" onerror="this.outerHTML=\'<span class=&quot;flex h-28 w-24 items-center justify-center bg-slate-100 px-2 text-center text-xs font-bold text-slate-500&quot;>Selfie tidak termuat</span>\'" />' +
+          '</button>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex flex-wrap items-center gap-2"><span class="text-base font-black">' + esc(l.nama || '(tanpa nama)') + '</span>' + lencanaStatusLaporan(status) + '</div>' +
+            '<p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">' + esc(formatWib(waktuLaporan(l))) + (l.pk_pendamping || l.pk ? ' · PK pendamping: <b>' + esc(l.pk_pendamping || l.pk) + '</b>' : '') + '</p>' +
+            (l.keperluan ? '<p class="mt-1 text-sm"><b>Keperluan:</b> ' + esc(l.keperluan) + '</p>' : '') +
+            (l.keterangan ? '<p class="mt-1 text-sm"><b>Keterangan:</b> ' + esc(l.keterangan) + '</p>' : '') +
+            lokasiHtml +
+            '<div class="mt-2 flex flex-wrap gap-2">' +
+              (status !== 'dilihat' ? '<button type="button" data-laporan-status="dilihat" data-id="' + esc(l.id) + '" class="rounded-lg border border-sky-600 px-3 py-1.5 text-sm font-bold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-900/30">👁 Tandai Dilihat</button>' : '') +
+              (status !== 'diproses' ? '<button type="button" data-laporan-status="diproses" data-id="' + esc(l.id) + '" class="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">✔ Tandai Diproses</button>' : '') +
+              '<button type="button" data-laporan-hapus="' + esc(l.id) + '" data-nama="' + esc(l.nama || '') + '" class="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30">🗑 Hapus</button>' +
+            '</div>' +
+          '</div></article>';
+      }).join('');
+    }
+    async function muatLaporan() {
+      $('binwas-laporan-info').textContent = 'Memuat laporan…';
+      try {
+        const res = await workerGet('/redaksi/api/binwas/laporan/daftar');
+        daftarLaporan = ambilDaftar(res, ['laporan']);
+        renderLaporan();
+        return daftarLaporan;
+      } catch (err) {
+        $('binwas-laporan-info').textContent = '';
+        showStatus('Gagal memuat laporan wajib lapor: ' + err.message, false);
+        throw err;
+      }
+    }
+    async function ubahStatusLaporan(id, status) {
+      await workerPost('/redaksi/api/binwas/laporan/status', { id, status });
+      const l = daftarLaporan.find((x) => String(x.id) === String(id));
+      if (l) l.status = status;
+      renderLaporan();
+      showStatus('Laporan ditandai ' + (STATUS_LAPORAN[status] || status) + '.', true);
+    }
+    async function hapusLaporan(id) {
+      await workerPost('/redaksi/api/binwas/laporan/hapus', { id });
+      daftarLaporan = daftarLaporan.filter((x) => String(x.id) !== String(id));
+      renderLaporan();
+      showStatus('Laporan wajib lapor dihapus.', true);
+    }
+    $('binwas-laporan-daftar').addEventListener('click', async (e) => {
+      const foto = e.target.closest('[data-foto-id]');
+      if (foto) {
+        $('binwas-foto-besar').src = '/redaksi/api/binwas/laporan/foto?id=' + encodeURIComponent(foto.getAttribute('data-foto-id'));
+        $('binwas-foto-keterangan').textContent = 'Selfie ' + (foto.getAttribute('data-foto-nama') || 'klien');
+        const modal = $('binwas-foto-modal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        return;
+      }
+      const st = e.target.closest('[data-laporan-status]');
+      if (st) {
+        st.disabled = true;
+        try { await ubahStatusLaporan(st.getAttribute('data-id'), st.getAttribute('data-laporan-status')); }
+        catch (err) { showStatus('Gagal mengubah status laporan: ' + err.message, false); st.disabled = false; }
+        return;
+      }
+      const hapus = e.target.closest('[data-laporan-hapus]');
+      if (hapus) {
+        if (!confirm('Hapus laporan wajib lapor ' + (hapus.getAttribute('data-nama') || 'ini') + ' beserta selfienya? Tindakan ini tidak bisa dibatalkan.')) return;
+        hapus.disabled = true;
+        try { await hapusLaporan(hapus.getAttribute('data-laporan-hapus')); }
+        catch (err) { showStatus('Gagal menghapus laporan: ' + err.message, false); hapus.disabled = false; }
+      }
+    });
+    function tutupFoto() {
+      const modal = $('binwas-foto-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      $('binwas-foto-besar').removeAttribute('src');
+    }
+    $('binwas-btn-tutup-foto').addEventListener('click', tutupFoto);
+    $('binwas-foto-modal').addEventListener('click', (e) => { if (e.target === $('binwas-foto-modal')) tutupFoto(); });
+    ['binwas-laporan-cari', 'binwas-laporan-status', 'binwas-laporan-tanggal'].forEach((id) => {
+      $(id).addEventListener('input', renderLaporan);
+      $(id).addEventListener('change', renderLaporan);
+    });
+    $('binwas-btn-muat-laporan').addEventListener('click', () => { muatLaporan().catch(() => {}); });
+
+    // ---------- Pengawasan klien ----------
+    function isiFilterKlien() {
+      const tahapSel = $('binwas-klien-tahap');
+      const pkSel = $('binwas-klien-pk');
+      const tahapKini = tahapSel.value; const pkKini = pkSel.value;
+      const namaTahap = [...new Set(daftarKlien.map((k) => { const t = tahapSaatIni(k); return t ? t.nama : ''; }).filter(Boolean))].sort();
+      const namaPk = [...new Set(daftarKlien.map((k) => k.pk_pendamping).filter(Boolean))].sort();
+      tahapSel.innerHTML = '<option value="">Semua tahap</option>' + namaTahap.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+      pkSel.innerHTML = '<option value="">Semua PK</option>' + namaPk.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+      tahapSel.value = namaTahap.includes(tahapKini) ? tahapKini : '';
+      pkSel.value = namaPk.includes(pkKini) ? pkKini : '';
+    }
+    function klienTersaring() {
+      const cari = $('binwas-klien-cari').value.trim().toLowerCase();
+      const tahap = $('binwas-klien-tahap').value;
+      const pk = $('binwas-klien-pk').value;
+      return daftarKlien.filter((k) => {
+        if (cari && !k.nama.toLowerCase().includes(cari)) return false;
+        if (tahap) { const t = tahapSaatIni(k); if (!t || t.nama !== tahap) return false; }
+        if (pk && k.pk_pendamping !== pk) return false;
+        return true;
+      });
+    }
+    function penandaTahapan(k) {
+      if (!k.tahapan.length) return '<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Belum ada tahapan.</p>';
+      return '<ol class="mt-2 flex flex-wrap items-center gap-1.5">' + k.tahapan.map((t, i) => {
+        const kini = i === k.tahap_saat_ini;
+        const lewat = i < k.tahap_saat_ini;
+        const kelas = kini ? 'bg-[#0A2540] text-white ring-2 ring-[#FACC15]' : (lewat ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300');
+        return '<li class="flex items-center gap-1.5"><span class="rounded-full px-2.5 py-1 text-xs font-bold ' + kelas + '">' + (lewat ? '✓ ' : (kini ? '▶ ' : '')) + esc(t.nama || '(tahap)') + '</span>' +
+          (i < k.tahapan.length - 1 ? '<span aria-hidden="true" class="text-slate-400">→</span>' : '') + '</li>';
+      }).join('') + '</ol>';
+    }
+    function teksWajibTerakhir(k) {
+      const t = k.wajib_lapor_terakhir;
+      if (!t) return '';
+      if (typeof t === 'string') return formatWib(t);
+      const waktu = t.dibuat_pada || t.created_at || t.waktu || t.tanggal || '';
+      const status = t.status ? ' (' + (STATUS_LAPORAN[teks(t.status).toLowerCase()] || t.status) + ')' : '';
+      return waktu ? formatWib(waktu) + status : '';
+    }
+    function kartuKlien(k) {
+      const p = hitungPengingat(k);
+      const t = tahapSaatIni(k);
+      const terakhir = teksWajibTerakhir(k);
+      return '<article class="rounded-xl border border-slate-200 p-3 dark:border-slate-800" data-klien-id="' + esc(k.id) + '">' +
+        '<div class="flex flex-wrap items-center gap-2"><span class="text-base font-black">' + esc(k.nama || '(tanpa nama)') + '</span>' + lencanaPengingat(p) +
+          (/selesai/i.test(k.status) ? lencana('Selesai', 'bg-slate-500 text-white') : lencana('Aktif', 'bg-sky-600 text-white')) + '</div>' +
+        '<p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">' +
+          (k.no_reg ? 'No. reg: <b>' + esc(k.no_reg) + '</b>' : 'No. reg: -') +
+          (k.pk_pendamping ? ' · PK pendamping: <b>' + esc(k.pk_pendamping) + '</b>' : '') + '</p>' +
+        '<p class="mt-1 text-sm">Tahap saat ini: <b>' + esc(t ? t.nama : '-') + '</b>' +
+          (batasTahap(k) ? ' · Batas tahap: <b>' + esc(formatTanggal(batasTahap(k))) + '</b>' : '') + '</p>' +
+        penandaTahapan(k) +
+        '<p class="mt-1 text-sm">Jadwal wajib lapor berikutnya: <b>' + esc(k.jadwal_wajib_lapor_berikutnya ? formatTanggal(k.jadwal_wajib_lapor_berikutnya) : '-') + '</b></p>' +
+        '<p class="mt-1 text-sm">' + esc(p.pesan) + '</p>' +
+        (terakhir ? '<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Wajib lapor terakhir: ' + esc(terakhir) + '</p>' : '') +
+        (k.catatan ? '<p class="mt-1 text-sm"><b>Catatan:</b> ' + esc(k.catatan) + '</p>' : '') +
+        '<div class="mt-2 flex flex-wrap gap-2">' +
+          '<button type="button" data-klien-edit="' + esc(k.id) + '" class="rounded-lg border border-[#0A2540] px-3 py-1.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">✏️ Edit</button>' +
+          '<button type="button" data-klien-hapus="' + esc(k.id) + '" data-nama="' + esc(k.nama || '') + '" class="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30">🗑 Hapus</button>' +
+        '</div></article>';
+    }
+    function renderPengingat() {
+      const wadah = $('binwas-pengingat');
+      const perlu = daftarKlien
+        .map((k) => ({ k, p: hitungPengingat(k) }))
+        .filter((x) => x.p.level === 'terlambat' || x.p.level === 'mendekati')
+        .sort((a, b) => (a.p.level === b.p.level ? 0 : (a.p.level === 'terlambat' ? -1 : 1)));
+      if (!perlu.length) {
+        wadah.innerHTML = '<p class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 dark:border-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-100">🟢 Pengingat: tidak ada klien terlambat atau mendekati batas.</p>';
+        return;
+      }
+      wadah.innerHTML = '<div class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-900/20">' +
+        '<p class="text-sm font-black uppercase tracking-tight text-amber-900 dark:text-amber-100">⏰ Pengingat — perlu perhatian (' + perlu.length + ' klien)</p>' +
+        '<ul class="mt-2 grid gap-1.5">' + perlu.map(({ k, p }) =>
+          '<li class="flex flex-wrap items-center gap-2 text-sm"><b>' + esc(k.nama) + '</b>' + lencanaPengingat(p) +
+          '<span>' + esc(p.pesan) + '</span>' +
+          (k.pk_pendamping ? '<span class="text-slate-500 dark:text-slate-400">PK: ' + esc(k.pk_pendamping) + '</span>' : '') + '</li>'
+        ).join('') + '</ul></div>';
+    }
+    function renderKlien() {
+      isiFilterKlien();
+      renderPengingat();
+      const daftar = klienTersaring();
+      $('binwas-klien-info').textContent = 'Menampilkan ' + daftar.length + ' dari ' + daftarKlien.length + ' klien.';
+      $('binwas-klien-daftar').innerHTML = daftar.length
+        ? daftar.map(kartuKlien).join('')
+        : '<p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">Belum ada klien yang cocok. Ketuk “Tambah Klien” untuk menambahkan.</p>';
+    }
+    async function muatKlien() {
+      $('binwas-klien-info').textContent = 'Memuat klien…';
+      try {
+        const res = await workerGet('/redaksi/api/binwas/klien/daftar');
+        daftarKlien = ambilDaftar(res, ['klien']).map(normalisasiKlien);
+        renderKlien();
+        return daftarKlien;
+      } catch (err) {
+        $('binwas-klien-info').textContent = '';
+        showStatus('Gagal memuat daftar klien: ' + err.message, false);
+        throw err;
+      }
+    }
+    ['binwas-klien-cari', 'binwas-klien-tahap', 'binwas-klien-pk'].forEach((id) => {
+      $(id).addEventListener('input', renderKlien);
+      $(id).addEventListener('change', renderKlien);
+    });
+    $('binwas-btn-muat-klien').addEventListener('click', () => { muatKlien().catch(() => {}); });
+    $('binwas-klien-daftar').addEventListener('click', async (e) => {
+      const edit = e.target.closest('[data-klien-edit]');
+      if (edit) {
+        const k = daftarKlien.find((x) => String(x.id) === edit.getAttribute('data-klien-edit'));
+        if (k) bukaFormKlien(k);
+        return;
+      }
+      const hapus = e.target.closest('[data-klien-hapus]');
+      if (hapus) {
+        if (!confirm('Hapus data pengawasan klien ' + (hapus.getAttribute('data-nama') || 'ini') + '? Tindakan ini tidak bisa dibatalkan.')) return;
+        hapus.disabled = true;
+        try {
+          await workerPost('/redaksi/api/binwas/klien/hapus', { id: hapus.getAttribute('data-klien-hapus') });
+          daftarKlien = daftarKlien.filter((x) => String(x.id) !== hapus.getAttribute('data-klien-hapus'));
+          renderKlien();
+          showStatus('Data klien dihapus.', true);
+        } catch (err) { showStatus('Gagal menghapus klien: ' + err.message, false); hapus.disabled = false; }
+      }
+    });
+
+    // ---------- Formulir klien + tahapan dinamis ----------
+    function barisTahapHtml(t) {
+      const baku = TAHAP_BAKU.includes(t.nama);
+      const opsi = TAHAP_BAKU.map((n) => '<option value="' + esc(n) + '"' + (t.nama === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') +
+        '<option value="__lainnya__"' + (!baku && t.nama ? ' selected' : '') + '>Lainnya (ketik sendiri)</option>';
+      return '<div class="grid gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-4" data-baris-tahap>' +
+        '<label class="block"><span class="block text-sm font-bold">Nama tahap</span>' +
+          '<select data-tahap-pilih class="mt-1 ' + kelasInput + '">' + opsi + '</select>' +
+          '<input data-tahap-sendiri type="text" maxlength="200" placeholder="Ketik nama tahap…" value="' + esc(baku ? '' : t.nama) + '" class="mt-1 ' + kelasInput + (baku || !t.nama ? ' hidden' : '') + '" /></label>' +
+        '<label class="block"><span class="block text-sm font-bold">Tanggal mulai</span>' +
+          '<input data-tahap-mulai type="date" value="' + esc(t.tanggal_mulai) + '" class="mt-1 ' + kelasInput + '" /></label>' +
+        '<label class="block"><span class="block text-sm font-bold">Tanggal berakhir</span>' +
+          '<input data-tahap-berakhir type="date" value="' + esc(t.tanggal_berakhir) + '" class="mt-1 ' + kelasInput + '" /></label>' +
+        '<div class="flex items-end"><button type="button" data-tahap-hapus class="rounded-lg border border-red-300 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30">🗑 Hapus Tahap</button></div>' +
+      '</div>';
+    }
+    function bacaTahapanForm() {
+      return [...$('binwas-f-tahapan').querySelectorAll('[data-baris-tahap]')].map((baris) => {
+        const pilih = baris.querySelector('[data-tahap-pilih]').value;
+        const sendiri = baris.querySelector('[data-tahap-sendiri]').value.trim();
+        return {
+          nama: pilih === '__lainnya__' ? sendiri : pilih,
+          tanggal_mulai: baris.querySelector('[data-tahap-mulai]').value || '',
+          tanggal_berakhir: baris.querySelector('[data-tahap-berakhir]').value || '',
+        };
+      });
+    }
+    function segarkanTahapSaatIni(pilihan) {
+      const tahapan = bacaTahapanForm();
+      const sel = $('binwas-f-tahap-saat-ini');
+      const kini = pilihan != null ? Number(pilihan) : Number(sel.value || 0);
+      sel.innerHTML = tahapan.length
+        ? tahapan.map((t, i) => '<option value="' + i + '">' + esc((i + 1) + '. ' + (t.nama || '(tahap tanpa nama)')) + '</option>').join('')
+        : '<option value="0">(belum ada tahap)</option>';
+      sel.value = String(Math.min(Math.max(isFinite(kini) ? kini : 0, 0), Math.max(tahapan.length - 1, 0)));
+    }
+    function tambahBarisTahap(t) {
+      const wadah = $('binwas-f-tahapan');
+      const div = document.createElement('div');
+      div.innerHTML = barisTahapHtml(t || { nama: TAHAP_BAKU[0], tanggal_mulai: '', tanggal_berakhir: '' });
+      wadah.appendChild(div.firstElementChild);
+      segarkanTahapSaatIni();
+    }
+    $('binwas-f-tahapan').addEventListener('click', (e) => {
+      const hapus = e.target.closest('[data-tahap-hapus]');
+      if (hapus) { hapus.closest('[data-baris-tahap]').remove(); segarkanTahapSaatIni(); }
+    });
+    $('binwas-f-tahapan').addEventListener('change', (e) => {
+      const pilih = e.target.closest('[data-tahap-pilih]');
+      if (pilih) {
+        const sendiri = pilih.closest('[data-baris-tahap]').querySelector('[data-tahap-sendiri]');
+        sendiri.classList.toggle('hidden', pilih.value !== '__lainnya__');
+        if (pilih.value === '__lainnya__') sendiri.focus();
+      }
+      segarkanTahapSaatIni();
+    });
+    $('binwas-f-tahapan').addEventListener('input', () => segarkanTahapSaatIni());
+    $('binwas-btn-tambah-tahap').addEventListener('click', () => tambahBarisTahap());
+
+    function bukaFormKlien(k) {
+      editKlienId = k ? k.id : null;
+      $('binwas-form-judul').textContent = k ? 'Edit Klien — ' + k.nama : 'Tambah Klien';
+      $('binwas-f-nama').value = k ? k.nama : '';
+      $('binwas-f-noreg').value = k ? k.no_reg : '';
+      $('binwas-f-pk').value = k ? k.pk_pendamping : '';
+      $('binwas-f-status').value = k && /selesai/i.test(k.status) ? 'Selesai' : 'Aktif';
+      $('binwas-f-jadwal').value = k ? k.jadwal_wajib_lapor_berikutnya : '';
+      $('binwas-f-catatan').value = k ? k.catatan : '';
+      $('binwas-f-tahapan').innerHTML = '';
+      const tahapan = k && k.tahapan.length ? k.tahapan : [{ nama: 'Pembimbingan Awal', tanggal_mulai: '', tanggal_berakhir: '' }];
+      tahapan.forEach((t) => tambahBarisTahap(t));
+      segarkanTahapSaatIni(k ? k.tahap_saat_ini : 0);
+      $('binwas-form-klien').classList.remove('hidden');
+      $('binwas-form-klien').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('binwas-f-nama').focus();
+    }
+    function tutupFormKlien() {
+      editKlienId = null;
+      $('binwas-form-klien').classList.add('hidden');
+    }
+    function bacaFormKlien() {
+      const tahapan = bacaTahapanForm().filter((t) => t.nama || t.tanggal_mulai || t.tanggal_berakhir);
+      const record = {
+        nama: $('binwas-f-nama').value.trim(),
+        no_reg: $('binwas-f-noreg').value.trim(),
+        pk_pendamping: $('binwas-f-pk').value.trim(),
+        status: $('binwas-f-status').value,
+        jadwal_wajib_lapor_berikutnya: $('binwas-f-jadwal').value || '',
+        catatan: $('binwas-f-catatan').value.trim(),
+        tahapan,
+        tahap_saat_ini: Math.min(Number($('binwas-f-tahap-saat-ini').value || 0), Math.max(tahapan.length - 1, 0)),
+      };
+      if (editKlienId != null) record.id = editKlienId;
+      return record;
+    }
+    async function simpanKlien() {
+      const record = bacaFormKlien();
+      if (!record.nama) { showStatus('Nama klien wajib diisi.', false); $('binwas-f-nama').focus(); return null; }
+      const btn = $('binwas-btn-simpan-klien');
+      btn.disabled = true;
+      try {
+        const res = await workerPost('/redaksi/api/binwas/klien/simpan', { record });
+        showStatus('Data klien ' + record.nama + ' tersimpan.', true);
+        tutupFormKlien();
+        await muatKlien().catch(() => {});
+        return res;
+      } catch (err) {
+        showStatus('Gagal menyimpan klien: ' + err.message, false);
+        throw err;
+      } finally { btn.disabled = false; }
+    }
+    $('binwas-btn-tambah-klien').addEventListener('click', () => bukaFormKlien(null));
+    $('binwas-btn-batal-klien').addEventListener('click', tutupFormKlien);
+    $('binwas-form-klien').addEventListener('submit', (e) => { e.preventDefault(); simpanKlien().catch(() => {}); });
+
+    // Hook dipanggil setLoggedIn di kelola-umum.js setelah sesi
+    // terverifikasi: muat kedua daftar.
+    window.__kelolaSetelahLogin = () => {
+      muatLaporan().catch(() => {});
+      muatKlien().catch(() => {});
+    };
+    // Kait uji lokal headless (data dummy saja).
+    window.__binwasUji = {
+      muatLaporan, muatKlien, renderLaporan, renderKlien, renderPengingat,
+      tampilTab, bukaFormKlien, tutupFormKlien, bacaFormKlien, simpanKlien,
+      tambahBarisTahap, bacaTahapanForm, hitungPengingat, normalisasiKlien,
+      ubahStatusLaporan, hapusLaporan,
+      setLaporan: (d) => { daftarLaporan = d; renderLaporan(); },
+      setKlien: (d) => { daftarKlien = d.map(normalisasiKlien); renderKlien(); },
+      getLaporan: () => daftarLaporan,
+      getKlien: () => daftarKlien,
+    };
+  </script>
+</BaseLayout>

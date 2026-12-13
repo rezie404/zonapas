@@ -76,6 +76,7 @@
       { slug: 'bintorwasdal', label: 'BINTORWASDAL Litmas' },
       { slug: 'poster', label: 'Buat Poster' },
       { slug: 'litmas', label: 'Litmas' },
+      { slug: 'binwas', label: 'Pembimbingan & Pengawasan' },
     ];
     let aksesAplikasi = [];
     let sumberLogin = null;
@@ -1142,6 +1143,7 @@
         '/portal/aplikasi-pendukung/app-bintorwasdal-litmas': ['bintorwasdal', 'Dashboard BINTORWASDAL Litmas'],
         '/portal/aplikasi-pendukung/app-buat-poster': ['poster', 'Buat Poster'],
         '/portal/aplikasi-pendukung/app-litmas': ['litmas', 'Litmas'],
+        '/portal/aplikasi-pendukung/app-pembimbingan-pengawasan': ['binwas', 'Pembimbingan & Pengawasan'],
       };
       const appHalaman = APLIKASI_HALAMAN[pathHalaman];
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {

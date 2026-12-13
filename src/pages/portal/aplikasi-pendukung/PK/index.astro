@@ -24,6 +24,13 @@ const APLIKASI = [
     ikon: '📋',
     href: '/portal/aplikasi-pendukung/app-litmas/',
   },
+  {
+    slug: 'binwas',
+    nama: 'Pembimbingan & Pengawasan',
+    deskripsi: 'Wajib lapor klien (selfie + lokasi lewat tautan publik) dan pengawasan tahapan pembimbingan klien beserta pengingat jadwal.',
+    ikon: '📍',
+    href: '/portal/aplikasi-pendukung/app-pembimbingan-pengawasan/',
+  },
 ];
 ---
 
@@ -41,7 +48,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">PK</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, dan Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung.
+        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung, dan Pembimbingan & Pengawasan untuk wajib lapor serta pemantauan tahapan klien.
       </p>
     </div>
 
@@ -121,7 +128,7 @@ const APLIKASI = [
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=31"></script>
+  <script is:inline src="/kelola-umum.js?v=32"></script>
   <script>
     // Filter kartu menu PK per aplikasi (29 Nov 2026): hanya kartu aplikasi
     // yang diizinkan untuk akun ini yang tampil.
