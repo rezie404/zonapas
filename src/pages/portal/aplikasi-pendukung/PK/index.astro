@@ -17,12 +17,19 @@ const APLIKASI = [
     ikon: '⚖️',
     href: '/portal/aplikasi-pendukung/app-bintorwasdal-litmas/',
   },
+  {
+    slug: 'litmas',
+    nama: 'Litmas',
+    deskripsi: 'Menyusun Laporan Penelitian Kemasyarakatan untuk integrasi (CB/PB/CMB/Asimilasi) dari berkas dukung — ekstraksi AI, formulir per bab, unduh DOCX/PDF + Surat Pengantar.',
+    ikon: '📋',
+    href: '/portal/aplikasi-pendukung/app-litmas/',
+  },
 ];
 ---
 
 <BaseLayout
   title="PK"
-  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas Kanwil Ditjenpas Bengkulu."
+  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas dan Litmas Kanwil Ditjenpas Bengkulu."
 >
   <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
        ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
@@ -34,7 +41,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">PK</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas.
+        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, dan Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung.
       </p>
     </div>
 
@@ -114,7 +121,7 @@ const APLIKASI = [
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=30"></script>
+  <script is:inline src="/kelola-umum.js?v=31"></script>
   <script>
     // Filter kartu menu PK per aplikasi (29 Nov 2026): hanya kartu aplikasi
     // yang diizinkan untuk akun ini yang tampil.

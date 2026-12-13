@@ -69,12 +69,13 @@
     // aplikasi yang diizinkan untuk akun ini (Worker: user.akses_aplikasi;
     // Administrator selalu semua). Dipakai penjaga halaman pendamping.
     // Daftar ini cermin APLIKASI_PENDUKUNG di Worker — tambah entri
-    // untuk aplikasi ke-4.
+    // untuk aplikasi berikutnya.
     const APLIKASI_PENDUKUNG = [
       { slug: 'rekap', label: 'Laporan Harian' },
       { slug: 'sepekan', label: 'Laporan Sepekan' },
       { slug: 'bintorwasdal', label: 'BINTORWASDAL Litmas' },
       { slug: 'poster', label: 'Buat Poster' },
+      { slug: 'litmas', label: 'Litmas' },
     ];
     let aksesAplikasi = [];
     let sumberLogin = null;
@@ -1140,6 +1141,7 @@
         '/portal/aplikasi-pendukung/app-laporan-sepekan': ['sepekan', 'Laporan Sepekan'],
         '/portal/aplikasi-pendukung/app-bintorwasdal-litmas': ['bintorwasdal', 'Dashboard BINTORWASDAL Litmas'],
         '/portal/aplikasi-pendukung/app-buat-poster': ['poster', 'Buat Poster'],
+        '/portal/aplikasi-pendukung/app-litmas': ['litmas', 'Litmas'],
       };
       const appHalaman = APLIKASI_HALAMAN[pathHalaman];
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {

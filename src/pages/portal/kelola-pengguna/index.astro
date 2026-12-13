@@ -93,7 +93,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         <div class="mt-2 flex flex-wrap items-center gap-x-2">
           <h3 class="text-base font-black">Pengguna Redaksi</h3>
           <InfoBubble label="Pengguna Redaksi">
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tiga tombol kecil di tiap baris pengguna mengatur akses Aplikasi Pendukung per aplikasi — Harian (Laporan Harian), Sepekan (Laporan Sepekan), BINTORWASDAL (BINTORWASDAL Litmas). Tombol emas bertanda ✓ berarti aplikasi itu diizinkan; ketuk satu tombol untuk mengubah hanya aplikasi itu. Administrator selalu bisa semua aplikasi.</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Lima tombol kecil di tiap baris pengguna mengatur akses Aplikasi Pendukung per aplikasi — Harian (Laporan Harian), Sepekan (Laporan Sepekan), BINTORWASDAL (BINTORWASDAL Litmas), Poster (Buat Poster), Litmas (Litmas). Tombol emas bertanda ✓ berarti aplikasi itu diizinkan; ketuk satu tombol untuk mengubah hanya aplikasi itu. Administrator selalu bisa semua aplikasi.</p>
           </InfoBubble>
         </div>
         <div id="pengguna-list" class="mt-2 grid gap-2"><p class="text-sm text-slate-500">Memuat…</p></div>
@@ -129,7 +129,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=30"></script>
+  <script is:inline src="/kelola-umum.js?v=31"></script>
   <script>
 
 
@@ -207,7 +207,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             const utama = !!(u.is_main_admin || u.main_admin || u.is_main);
             const opsi = ['admin', 'penyunting', 'penulis'].map((r) => '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + labelPeran(r) + '</option>').join('');
             // Akses Aplikasi Pendukung PER APLIKASI (29 Nov 2026): hanya
-            // untuk Penulis/Penyunting — tiga tombol kecil di barisnya
+            // untuk Penulis/Penyunting — lima tombol kecil di barisnya
             // sendiri supaya muat di HP sempit. Administrator selalu
             // bisa semua aplikasi (tampil label saja); Pembaca tidak
             // tampil di daftar ini. Tombol emas + ✓ = diizinkan.
@@ -216,6 +216,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               { slug: 'sepekan', label: 'Sepekan' },
               { slug: 'bintorwasdal', label: 'BINTORWASDAL' },
               { slug: 'poster', label: 'Poster' },
+              { slug: 'litmas', label: 'Litmas' },
             ];
             const daftarAkses = Array.isArray(u.akses_aplikasi) ? u.akses_aplikasi
               : (u.akses_pendamping ? APLIKASI_TOGGLE.map((a) => a.slug) : []);
@@ -324,7 +325,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const id = aksesBtn.getAttribute('data-akses-app');
         const slug = aksesBtn.getAttribute('data-akses-slug');
         const baru = aksesBtn.getAttribute('data-akses-baru') === '1';
-        const labelApp = { rekap: 'Laporan Harian', sepekan: 'Laporan Sepekan', bintorwasdal: 'BINTORWASDAL Litmas', poster: 'Buat Poster' }[slug] || slug;
+        const labelApp = { rekap: 'Laporan Harian', sepekan: 'Laporan Sepekan', bintorwasdal: 'BINTORWASDAL Litmas', poster: 'Buat Poster', litmas: 'Litmas' }[slug] || slug;
         try { await workerPost('/redaksi/api/pengguna/' + encodeURIComponent(id) + '/akses-aplikasi', { aplikasi: slug, akses: baru }); showStatus(baru ? 'Akses ' + labelApp + ' diberikan.' : 'Akses ' + labelApp + ' dicabut.', true); await muatPengguna(); }
         catch (err) { showStatus('Gagal mengubah akses ' + labelApp + ': ' + err.message, false); }
         return;

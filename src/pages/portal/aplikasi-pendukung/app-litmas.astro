@@ -1,0 +1,1211 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import InfoBubble from '../../../components/InfoBubble.astro';
+import { CATEGORIES } from '../../../data/site';
+import { AUTHORS } from '../../../data/authors';
+
+const categoryColors = Object.fromEntries(CATEGORIES.map((c) => [c.name, c.color]));
+// Peran/bio penulis untuk pratinjau tampilan terbit (modal mata).
+const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.name, { role: a.role, bio: a.bio }]));
+---
+
+<BaseLayout
+  title="Litmas"
+  description="Menyusun Laporan Penelitian Kemasyarakatan untuk integrasi (CB/PB/CMB/Asimilasi) dari berkas dukung — ekstraksi AI, formulir per bab, unduh DOCX/PDF dan Surat Pengantar. Untuk Administrator dan akun yang ditunjuk."
+>
+  <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
+       ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
+       akan tercetak mentah dan JSON.parse di script utama akan gagal. -->
+  <script type="application/json" id="kelola-data" set:html={JSON.stringify({ categoryColors, authors: authorInfoMap })} />
+
+  <div class="mx-auto max-w-[1200px] px-4 py-6">
+    <div class="border-b-2 border-[#0A2540] pb-4 dark:border-white">
+      <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Litmas</h1>
+      <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Menyusun Laporan Penelitian Kemasyarakatan untuk integrasi (CB/PB/CMB/Asimilasi) dari berkas dukung. Halaman ini hanya untuk Administrator dan akun yang ditunjuk Administrator.
+      </p>
+    </div>
+
+    <!-- Status -->
+    <div id="status" class="mt-4 hidden rounded-lg px-4 py-3 text-sm font-medium" role="status"></div>
+
+    <!-- Login -->
+    <section id="login-box" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+      <img src="/images/logo-zonapas.png" alt="Logo ZonaPas" class="mx-auto h-16 w-16 rounded-full object-cover" width="64" height="64" />
+      <h2 class="mt-3 text-lg font-bold">Masuk untuk membuka Litmas</h2>
+      <p class="mx-auto mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
+        Masuk dengan GitHub (khusus Administrator) atau dengan akun Google Administrator — atau akun Google Penulis/Penyunting yang sudah ditunjuk Administrator.
+      </p>
+      <button
+        id="btn-login"
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0A2540] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]"
+      >
+        <svg viewBox="0 0 16 16" class="h-4 w-4 fill-current" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+        Masuk dengan GitHub
+      </button>
+      <a
+        href="/redaksi/auth/google"
+        class="mt-3 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+      >
+        Masuk dengan Google
+      </a>
+      <!-- Fallback bila popup diblokir: tautan ini membuka alur OAuth di tab
+           baru. Sengaja TANPA rel="noopener" supaya window.opener tetap ada
+           dan Worker OAuth bisa mengirim token kembali ke halaman ini. -->
+      <p id="login-fallback" class="mt-3 hidden text-xs text-slate-500 dark:text-slate-400">
+        Popup diblokir?
+        <a href="https://oauth.zonapas.web.id/auth" target="_blank" class="font-bold text-[#0A2540] underline dark:text-white">Buka login GitHub di tab baru</a>
+        — setelah otorisasi, kembali ke tab ini.
+      </p>
+    </section>
+
+    <!-- Akses ditolak (bukan Administrator / belum ditunjuk) -->
+    <section id="akses-ditolak" class="mt-6 hidden rounded-2xl border border-red-300 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-900/20">
+      <h2 class="text-lg font-bold text-red-900 dark:text-red-100">Halaman ini hanya untuk Administrator dan akun yang ditunjuk</h2>
+      <p id="akses-ditolak-pesan" class="mx-auto mt-1 max-w-md text-sm text-red-800 dark:text-red-200">Litmas hanya bisa dibuka oleh Administrator dan akun yang ditunjuk Administrator. Hubungi Administrator bila Anda merasa seharusnya punya akses.</p>
+      <button id="btn-akses-keluar" type="button" class="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar &amp; Coba Akun Lain</button>
+    </section>
+
+    <!-- Aplikasi (setelah login sebagai Administrator / akun yang ditunjuk) -->
+    <div id="app" class="hidden">
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span id="user-chip" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold dark:bg-slate-800">
+          <img id="user-avatar" alt="" class="h-6 w-6 rounded-full" width="24" height="24" />
+          <span id="user-name"></span>
+        </span>
+        <span class="flex-1"></span>
+        <a href="/portal/aplikasi-pendukung/PK/" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">← Menu PK</a>
+        <button id="btn-keluar" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
+      </div>
+
+      <!-- 1. Unggah berkas dukung -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Unggah berkas dukung">
+        <div class="flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>1. Unggah Berkas Dukung</h2>
+          <InfoBubble label="Unggah Berkas Dukung">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Unggah berkas dukung Litmas (surat permintaan, data primer, asesmen RRI, KK/KTP, pernyataan, surat jaminan): PDF, DOCX, TXT, atau gambar JPG/PNG, maksimal 10 berkas dan 15 MB per berkas. PDF/DOCX/TXT dibaca teksnya di peramban Anda; PDF pindai tanpa teks (maksimal 3 halaman pertama per berkas) dan gambar dibaca AI vision. <b>Berkas tidak disimpan server</b> — teks/gambar hanya dikirim untuk ekstraksi AI pada saat tombol Ekstrak ditekan. Beri label jenis tiap berkas (tebakan dari nama berkas bisa diubah) supaya AI tahu konteksnya. Berkas yang sama bisa dijadikan <b>lampiran</b> pada unduhan PDF gabungan (Litmas selesai di depan, lalu lampiran berurutan): centang berkas yang mau dilampirkan dan atur urutannya dengan tombol naik/turun. PDF dukung disalin halamannya apa adanya dan gambar JPG/PNG menjadi halaman; berkas DOCX/TXT dilampirkan sebagai halaman teks hasil ekstraksi (tampilan aslinya tidak dipertahankan). Berkas yang gagal digabung dilewati dengan pesan.</p>
+          </InfoBubble>
+        </div>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          Berkas <b>tidak disimpan server</b> — teks/gambar hanya dikirim untuk ekstraksi AI. Maksimal 10 berkas, 15 MB per berkas (PDF/DOCX/TXT/JPG/PNG). Centang berkas untuk menjadikannya lampiran PDF gabungan; urutan lampiran diatur tombol naik/turun.
+        </p>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">
+            📎 Pilih Berkas
+            <input id="litmas-berkas-input" type="file" multiple accept=".pdf,.docx,.txt,image/jpeg,image/png" class="sr-only" />
+          </label>
+          <button id="litmas-btn-ekstrak" type="button" class="rounded-lg bg-[#FACC15] px-4 py-2 text-sm font-black text-[#0A2540] hover:bg-[#fde047] disabled:opacity-50">✨ Ekstrak dengan AI</button>
+          <span id="litmas-ekstrak-status" class="text-sm text-slate-600 dark:text-slate-400"></span>
+        </div>
+        <div id="litmas-berkas-list" class="mt-3 grid gap-2"></div>
+        <div id="litmas-peringatan" class="mt-3 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100"></div>
+      </section>
+
+      <!-- 2. Formulir per bab -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Formulir Litmas">
+        <div class="flex flex-wrap items-center gap-x-2">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>2. Periksa &amp; Lengkapi Formulir</h2>
+          <InfoBubble label="Periksa dan Lengkapi Formulir">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Hasil ekstraksi AI mengisi formulir ini per bab; semua kolom bisa diedit. AI hanya mengambil dari berkas — kolom yang tidak ditemukan dibiarkan kosong dan tampil sebagai <b>[perlu dilengkapi]</b> di hasil unduhan bila masih kosong. <b>Wajib periksa seluruh isi sebelum unduh</b>, terutama identitas, nomor/tanggal putusan, nilai asesmen, kesimpulan, dan rekomendasi. Formulir juga bisa diisi manual tanpa ekstraksi.</p>
+          </InfoBubble>
+        </div>
+        <p class="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+          ⚠️ <b>Wajib periksa sebelum unduh:</b> AI hanya mengambil dari berkas dan bisa salah baca. Kolom kosong tampil sebagai <b>[perlu dilengkapi]</b> di dokumen. Periksa identitas, putusan, asesmen, kesimpulan, dan rekomendasi terhadap berkas aslinya.
+        </p>
+        <div id="litmas-form" class="mt-4 grid gap-3"></div>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button id="litmas-btn-docx" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh Litmas DOCX</button>
+          <button id="litmas-btn-pdf" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh Litmas PDF</button>
+          <button id="litmas-btn-pdf-lampiran" type="button" class="rounded-lg bg-[#FACC15] px-4 py-2.5 text-sm font-black text-[#0A2540] hover:bg-[#fde047]">⬇ Unduh PDF Litmas + Lampiran</button>
+          <button id="litmas-btn-pengantar" type="button" class="rounded-lg border border-[#0A2540] px-4 py-2.5 text-sm font-bold text-[#0A2540] hover:bg-slate-100 dark:border-white dark:text-white dark:hover:bg-slate-800">⬇ Unduh Surat Pengantar DOCX</button>
+          <button id="litmas-btn-kosongkan" type="button" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Kosongkan Formulir</button>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Litmas DOCX: F4, Arial 11, spasi 1,5, nomor halaman di tengah bawah. Surat Pengantar DOCX: legal, Arial 12. PDF dibuat dari pratinjau dokumen yang sama. PDF Litmas + Lampiran: Litmas selesai di depan, halaman pemisah LAMPIRAN berisi daftar lampiran, lalu berkas dukung tercentang berurutan (PDF disalin halamannya, gambar jadi halaman, DOCX/TXT jadi halaman teks hasil ekstraksi — tampilan asli DOCX tidak dipertahankan).</p>
+      </section>
+
+      <!-- Wadah pratinjau PDF (di luar layar, dipakai html2canvas) -->
+      <div id="litmas-pratinjau-pdf" aria-hidden="true" style="position:fixed;left:-10000px;top:0;"></div>
+    </div>
+  </div>
+
+  <script is:inline src="/kelola-umum.js?v=31"></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script type="module">
+    // Litmas — logika halaman. Helper dari kelola-umum.js: $, esc,
+    // showStatus. Skema kolom di bawah SAMA dengan Worker
+    // (skemaLitmasKosong) — ubah keduanya bersamaan.
+    const LABEL_BERKAS = ['Surat Permintaan', 'Data Primer', 'Asesmen RRI', 'KK/KTP', 'Pernyataan', 'Surat Jaminan', 'Lainnya'];
+    const PROGRAM_LABEL = { CB: 'CUTI BERSYARAT (CB)', PB: 'PEMBEBASAN BERSYARAT (PB)', CMB: 'CUTI MENJELANG BEBAS (CMB)', Asimilasi: 'ASIMILASI' };
+    const FAKTOR_KRIMINOGENIK = ['Keluarga & Pernikahan', 'Pendidikan & Pekerjaan', 'Narkotika/Alkohol', 'Hubungan Sosial', 'Waktu Luang', 'Manajemen Keuangan', 'Sikap Antisosial'];
+    const MAKS_BERKAS = 10;
+    const MAKS_BAIT_BERKAS = 15 * 1024 * 1024;
+    const MAKS_GAMBAR_TOTAL = 12;
+
+    const KOLOM_LABEL = {
+      nama: 'Nama', nik: 'NIK', ttl: 'Tempat, Tanggal Lahir', jenisKelamin: 'Jenis Kelamin',
+      agama: 'Agama', sukuKewarganegaraan: 'Suku / Kewarganegaraan', pendidikan: 'Pendidikan Terakhir',
+      pekerjaan: 'Pekerjaan', statusPerkawinan: 'Status Perkawinan', alamat: 'Alamat',
+      ciriKhusus: 'Ciri-ciri Khusus', noRegLapas: 'No. Register Lapas/Rutan', perkaraPasal: 'Perkara / Pasal',
+      nomorPutusan: 'Nomor Putusan', tanggalPutusan: 'Tanggal Putusan', lamaPidana: 'Lama Pidana',
+      ekspirasiAkhir: 'Ekspirasi Akhir', tanggalSepertiga: 'Tanggal Tahapan 1/3',
+      tanggalSetengah: 'Tanggal Tahapan 1/2', tanggalDuaPertiga: 'Tanggal Tahapan 2/3',
+      noTelepon: 'No. Telepon', keterangan: 'Keterangan', status: 'Status', hubungan: 'Hubungan dengan Klien',
+    };
+    const KOLOM_IDENTITAS = {
+      klien: ['nama', 'nik', 'ttl', 'jenisKelamin', 'agama', 'sukuKewarganegaraan', 'pendidikan', 'pekerjaan', 'statusPerkawinan', 'alamat', 'ciriKhusus', 'noRegLapas', 'perkaraPasal', 'nomorPutusan', 'tanggalPutusan', 'lamaPidana', 'ekspirasiAkhir', 'tanggalSepertiga', 'tanggalSetengah', 'tanggalDuaPertiga'],
+      pasangan: ['nama', 'ttl', 'jenisKelamin', 'agama', 'pendidikan', 'pekerjaan', 'alamat', 'noTelepon', 'keterangan'],
+      ayah: ['nama', 'ttl', 'agama', 'sukuKewarganegaraan', 'pendidikan', 'pekerjaan', 'alamat', 'status', 'noTelepon', 'keterangan'],
+      ibu: ['nama', 'ttl', 'agama', 'sukuKewarganegaraan', 'pendidikan', 'pekerjaan', 'alamat', 'status', 'noTelepon', 'keterangan'],
+      penjamin: ['nama', 'ttl', 'jenisKelamin', 'agama', 'pendidikan', 'pekerjaan', 'alamat', 'hubungan', 'noTelepon', 'keterangan'],
+    };
+    const KELOMPOK_LABEL = { klien: 'a. Identitas Klien', pasangan: 'b. Identitas Pasangan', ayah: 'c. Identitas Ayah', ibu: 'd. Identitas Ibu', penjamin: 'e. Identitas Penjamin/Wali' };
+    const BAB_NARASI = [
+      ['riwayatHidup', 'Bab 3. Riwayat Hidup dan Perkembangan Klien'],
+      ['kondisiKlien', 'Bab 4. Kondisi Klien'],
+      ['relasiSosial', 'Bab 5. Relasi Sosial Selama Pembinaan'],
+      ['sosialEkonomiPenjamin', 'Bab 6. Kondisi Sosial Ekonomi Penjamin'],
+      ['sosialLingkungan', 'Bab 7. Kondisi Sosial Lingkungan Tempat Tinggal'],
+      ['riwayatTindakPidana', 'Bab 8. Riwayat Tindak Pidana'],
+      ['tanggapanPihak', 'Bab 9. Tanggapan Berbagai Pihak'],
+      ['potensiSumber', 'Bab 10. Potensi Sistem Sumber'],
+      ['evaluasiPembinaan', 'Bab 11. Evaluasi Hasil Perkembangan Program Pembinaan'],
+      ['pelaksanaanPembimbingan', 'Bab 12. Pelaksanaan Pembimbingan Kemasyarakatan'],
+    ];
+
+    function skemaKosong() {
+      const kelompok = (kolom) => Object.fromEntries(kolom.map((k) => [k, '']));
+      return {
+        program: 'CB',
+        sampul: { namaKlien: '', perkara: '', namaPk: '', nipPk: '', jabatanPk: '', namaBalai: 'BALAI PEMASYARAKATAN KELAS I BENGKULU', tahun: String(new Date().getFullYear()) },
+        kop: { kementerian: 'KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA', direktorat: 'DIREKTORAT JENDERAL PEMASYARAKATAN', kanwil: 'KANTOR WILAYAH BENGKULU', balai: 'BALAI PEMASYARAKATAN KELAS I BENGKULU', alamat: '', laman: '', posel: '' },
+        judul: { noRegister: '' },
+        dasar: { suratPermintaan: '', narasi: '' },
+        klien: kelompok(KOLOM_IDENTITAS.klien),
+        pasangan: kelompok(KOLOM_IDENTITAS.pasangan),
+        ayah: kelompok(KOLOM_IDENTITAS.ayah),
+        ibu: kelompok(KOLOM_IDENTITAS.ibu),
+        penjamin: kelompok(KOLOM_IDENTITAS.penjamin),
+        susunanKeluarga: [],
+        riwayatHidup: '', kondisiKlien: '', relasiSosial: '', sosialEkonomiPenjamin: '',
+        sosialLingkungan: '', riwayatTindakPidana: '', tanggapanPihak: '', potensiSumber: '',
+        evaluasiPembinaan: '', pelaksanaanPembimbingan: '',
+        asesmen: { narasiRri: '', kriminogenik: FAKTOR_KRIMINOGENIK.map((faktor) => ({ faktor, nilai: '', kategori: '' })), totalNilai: '', totalKategori: '' },
+        analisis: '', kesimpulan: '', rekomendasi: '',
+        penutup: { narasi: '', kota: 'Bengkulu', tanggal: '', kepalaNama: '', kepalaNip: '', pkNama: '', pkNip: '' },
+        suratPengantar: { nomor: '', sifat: 'Biasa', lampiran: '1 (satu) berkas', perihal: 'Pengiriman Hasil Penelitian Kemasyarakatan', tanggal: '', kepadaJabatan: '', kepadaKota: 'Bengkulu', uraian: '', kepalaNama: '', kepalaNip: '' },
+      };
+    }
+
+    let dataLitmas = skemaKosong();
+    let berkasList = []; // {file, label, status}
+
+    const kelasInput = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900';
+    function kolomInput(jalur, label, nilai, opts = {}) {
+      const lebar = opts.lebar ? ' sm:col-span-2' : '';
+      if (opts.area) {
+        return '<label class="block' + lebar + '"><span class="block text-sm font-bold">' + esc(label) + '</span>' +
+          '<textarea data-jalur="' + jalur + '" rows="' + (opts.rows || 5) + '" class="' + kelasInput + '" placeholder="' + esc(opts.placeholder || '') + '">' + esc(nilai || '') + '</textarea></label>';
+      }
+      return '<label class="block' + lebar + '"><span class="block text-sm font-bold">' + esc(label) + '</span>' +
+        '<input data-jalur="' + jalur + '" type="text" value="' + esc(nilai || '') + '" class="' + kelasInput + '" placeholder="' + esc(opts.placeholder || '') + '" /></label>';
+    }
+    function babDetails(judul, isi, terbuka) {
+      return '<details class="rounded-xl border border-slate-200 dark:border-slate-800"' + (terbuka ? ' open' : '') + '>' +
+        '<summary class="cursor-pointer px-4 py-3 text-sm font-black uppercase tracking-tight">' + esc(judul) + '</summary>' +
+        '<div class="border-t border-slate-200 px-4 py-4 dark:border-slate-800">' + isi + '</div></details>';
+    }
+    function gridKolom(isi) { return '<div class="grid gap-3 sm:grid-cols-2">' + isi + '</div>'; }
+
+    function renderForm() {
+      const d = dataLitmas;
+      let h = '';
+      // Sampul & program
+      h += babDetails('Sampul & Program Integrasi',
+        gridKolom(
+          '<label class="block"><span class="block text-sm font-bold">Program Integrasi</span><select data-jalur="program" class="' + kelasInput + '">' +
+            Object.keys(PROGRAM_LABEL).map((p) => '<option value="' + p + '"' + (d.program === p ? ' selected' : '') + '>' + esc(PROGRAM_LABEL[p]) + '</option>').join('') + '</select></label>' +
+          kolomInput('judul.noRegister', 'No. Register Litmas', d.judul.noRegister) +
+          kolomInput('sampul.namaKlien', 'Nama Klien (sampul)', d.sampul.namaKlien) +
+          kolomInput('sampul.perkara', 'Perkara (sampul)', d.sampul.perkara) +
+          kolomInput('sampul.namaPk', 'Nama PK (dibuat oleh)', d.sampul.namaPk) +
+          kolomInput('sampul.nipPk', 'NIP PK', d.sampul.nipPk) +
+          kolomInput('sampul.jabatanPk', 'Jabatan PK', d.sampul.jabatanPk) +
+          kolomInput('sampul.namaBalai', 'Nama Balai (sampul)', d.sampul.namaBalai) +
+          kolomInput('sampul.tahun', 'Tahun (sampul)', d.sampul.tahun)
+        ), true);
+      // Kop
+      h += babDetails('Kop Surat (isi & pengantar)',
+        gridKolom(
+          kolomInput('kop.kementerian', 'Kementerian', d.kop.kementerian, { lebar: true }) +
+          kolomInput('kop.direktorat', 'Direktorat Jenderal', d.kop.direktorat, { lebar: true }) +
+          kolomInput('kop.kanwil', 'Kantor Wilayah', d.kop.kanwil) +
+          kolomInput('kop.balai', 'Balai', d.kop.balai) +
+          kolomInput('kop.alamat', 'Alamat', d.kop.alamat, { lebar: true }) +
+          kolomInput('kop.laman', 'Laman', d.kop.laman) +
+          kolomInput('kop.posel', 'Pos-el', d.kop.posel)
+        ));
+      // Bab 1
+      h += babDetails('Bab 1. Dasar Pelaksanaan',
+        gridKolom(
+          kolomInput('dasar.suratPermintaan', 'Surat Permintaan (nomor/tanggal/instansi)', d.dasar.suratPermintaan, { lebar: true }) +
+          kolomInput('dasar.narasi', 'Narasi Dasar Pelaksanaan', d.dasar.narasi, { area: true, rows: 5, lebar: true })
+        ));
+      // Bab 2 identitas + susunan keluarga
+      let identitas = '';
+      for (const g of Object.keys(KOLOM_IDENTITAS)) {
+        identitas += '<h3 class="mb-2 mt-4 text-sm font-black first:mt-0">' + esc(KELOMPOK_LABEL[g]) + '</h3>' +
+          gridKolom(KOLOM_IDENTITAS[g].map((k) => kolomInput(g + '.' + k, KOLOM_LABEL[k] || k, d[g][k], { lebar: k === 'alamat' })).join(''));
+      }
+      identitas += '<h3 class="mb-2 mt-5 text-sm font-black">f. Susunan Keluarga</h3>' +
+        '<div class="overflow-x-auto"><table class="w-full min-w-[720px] text-sm"><thead><tr>' +
+        ['No', 'Nama', 'L/P', 'Usia', 'Pendidikan', 'Pekerjaan', 'Status', 'Keterangan', ''].map((t) => '<th class="border-b border-slate-200 px-2 py-1 text-left dark:border-slate-700">' + esc(t) + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        d.susunanKeluarga.map((r, i) => '<tr><td class="px-2 py-1">' + (i + 1) + '</td>' +
+          ['nama', 'lp', 'usia', 'pendidikan', 'pekerjaan', 'status', 'keterangan'].map((k) =>
+            '<td class="px-1 py-1"><input data-susunan="' + i + '.' + k + '" type="text" value="' + esc(r[k] || '') + '" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900" /></td>').join('') +
+          '<td class="px-1 py-1"><button type="button" data-hapus-susunan="' + i + '" class="rounded border border-slate-300 px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Hapus</button></td></tr>').join('') +
+        '</tbody></table></div>' +
+        '<button type="button" id="litmas-tambah-susunan" class="mt-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">+ Tambah Baris Keluarga</button>';
+      h += babDetails('Bab 2. Identitas', identitas);
+      // Bab 3-12 narasi
+      for (const [kunci, judul] of BAB_NARASI) {
+        h += babDetails(judul, kolomInput(kunci, 'Narasi', d[kunci], { area: true, rows: 6 }));
+      }
+      // Bab 13 asesmen
+      let asesmen = kolomInput('asesmen.narasiRri', 'Narasi Hasil Asesmen RRI', d.asesmen.narasiRri, { area: true, rows: 6 }) +
+        '<h3 class="mb-2 mt-4 text-sm font-black">Tabel Kriminogenik</h3>' +
+        '<div class="overflow-x-auto"><table class="w-full min-w-[520px] text-sm"><thead><tr>' +
+        ['No', 'Faktor', 'Nilai', 'Kategori'].map((t) => '<th class="border-b border-slate-200 px-2 py-1 text-left dark:border-slate-700">' + esc(t) + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        d.asesmen.kriminogenik.map((r, i) => '<tr><td class="px-2 py-1">' + (i + 1) + '</td><td class="px-2 py-1">' + esc(r.faktor) + '</td>' +
+          '<td class="px-1 py-1"><input data-krimi="' + i + '.nilai" type="text" value="' + esc(r.nilai || '') + '" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900" /></td>' +
+          '<td class="px-1 py-1"><input data-krimi="' + i + '.kategori" type="text" value="' + esc(r.kategori || '') + '" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900" /></td></tr>').join('') +
+        '</tbody></table></div>' +
+        '<div class="mt-3">' + gridKolom(
+          kolomInput('asesmen.totalNilai', 'Total Nilai Kriminogenik', d.asesmen.totalNilai) +
+          kolomInput('asesmen.totalKategori', 'Kategori Total', d.asesmen.totalKategori)
+        ) + '</div>';
+      h += babDetails('Bab 13. Hasil Asesmen', asesmen);
+      // Bab 14-15
+      h += babDetails('Bab 14. Analisis', kolomInput('analisis', 'Narasi Analisis', d.analisis, { area: true, rows: 6 }));
+      h += babDetails('Bab 15. Kesimpulan dan Rekomendasi',
+        kolomInput('kesimpulan', 'Kesimpulan', d.kesimpulan, { area: true, rows: 5 }) +
+        '<div class="mt-3">' + kolomInput('rekomendasi', 'Rekomendasi', d.rekomendasi, { area: true, rows: 5 }) + '</div>');
+      // Bab 16 penutup + tanda tangan
+      h += babDetails('Bab 16. Penutup & Tanda Tangan',
+        kolomInput('penutup.narasi', 'Narasi Penutup', d.penutup.narasi, { area: true, rows: 4 }) +
+        '<div class="mt-3">' + gridKolom(
+          kolomInput('penutup.kota', 'Kota Tanda Tangan', d.penutup.kota) +
+          kolomInput('penutup.tanggal', 'Tanggal Tanda Tangan', d.penutup.tanggal, { placeholder: 'mis. 13 Desember 2026' }) +
+          kolomInput('penutup.kepalaNama', 'Nama Kepala (Mengetahui)', d.penutup.kepalaNama) +
+          kolomInput('penutup.kepalaNip', 'NIP Kepala', d.penutup.kepalaNip) +
+          kolomInput('penutup.pkNama', 'Nama PK (tanda tangan)', d.penutup.pkNama) +
+          kolomInput('penutup.pkNip', 'NIP PK (tanda tangan)', d.penutup.pkNip)
+        ) + '</div>');
+      // Surat pengantar
+      h += babDetails('Surat Pengantar',
+        gridKolom(
+          kolomInput('suratPengantar.nomor', 'Nomor', d.suratPengantar.nomor) +
+          kolomInput('suratPengantar.tanggal', 'Tanggal Surat', d.suratPengantar.tanggal, { placeholder: 'mis. 13 Desember 2026' }) +
+          kolomInput('suratPengantar.sifat', 'Sifat', d.suratPengantar.sifat) +
+          kolomInput('suratPengantar.lampiran', 'Lampiran', d.suratPengantar.lampiran) +
+          kolomInput('suratPengantar.perihal', 'Perihal', d.suratPengantar.perihal, { lebar: true }) +
+          kolomInput('suratPengantar.kepadaJabatan', 'Yth. Kepala (instansi tujuan)', d.suratPengantar.kepadaJabatan, { placeholder: 'mis. Kepala Lapas Kelas IIA Bengkulu' }) +
+          kolomInput('suratPengantar.kepadaKota', 'di (kota tujuan)', d.suratPengantar.kepadaKota) +
+          kolomInput('suratPengantar.uraian', 'Uraian Tabel (kosongkan = disusun otomatis atas nama klien)', d.suratPengantar.uraian, { area: true, rows: 3, lebar: true }) +
+          kolomInput('suratPengantar.kepalaNama', 'Nama Kepala (tanda tangan)', d.suratPengantar.kepalaNama) +
+          kolomInput('suratPengantar.kepalaNip', 'NIP Kepala', d.suratPengantar.kepalaNip)
+        ));
+      $('litmas-form').innerHTML = h;
+      const tambah = $('litmas-tambah-susunan');
+      if (tambah) tambah.addEventListener('click', () => {
+        bacaForm();
+        dataLitmas.susunanKeluarga.push({ nama: '', lp: '', usia: '', pendidikan: '', pekerjaan: '', status: '', keterangan: '' });
+        renderForm();
+      });
+      document.querySelectorAll('[data-hapus-susunan]').forEach((btn) => btn.addEventListener('click', () => {
+        bacaForm();
+        dataLitmas.susunanKeluarga.splice(Number(btn.getAttribute('data-hapus-susunan')), 1);
+        renderForm();
+      }));
+    }
+
+    function setJalur(obj, jalur, nilai) {
+      const bagian = jalur.split('.');
+      let o = obj;
+      for (let i = 0; i < bagian.length - 1; i++) { if (!o[bagian[i]]) o[bagian[i]] = {}; o = o[bagian[i]]; }
+      o[bagian[bagian.length - 1]] = nilai;
+    }
+    function bacaForm() {
+      document.querySelectorAll('#litmas-form [data-jalur]').forEach((el) => setJalur(dataLitmas, el.getAttribute('data-jalur'), el.value));
+      document.querySelectorAll('#litmas-form [data-susunan]').forEach((el) => {
+        const [i, k] = el.getAttribute('data-susunan').split('.');
+        if (dataLitmas.susunanKeluarga[Number(i)]) dataLitmas.susunanKeluarga[Number(i)][k] = el.value;
+      });
+      document.querySelectorAll('#litmas-form [data-krimi]').forEach((el) => {
+        const [i, k] = el.getAttribute('data-krimi').split('.');
+        if (dataLitmas.asesmen.kriminogenik[Number(i)]) dataLitmas.asesmen.kriminogenik[Number(i)][k] = el.value;
+      });
+      return dataLitmas;
+    }
+    // Isi formulir dari hasil ekstraksi: kolom kosong dari AI tidak
+    // menimpa bawaan kop/sampul/pengantar yang sudah terisi.
+    function isiForm(hasil) {
+      const bawaan = skemaKosong();
+      const gabung = (tujuan, sumber) => {
+        if (!sumber || typeof sumber !== 'object') return tujuan;
+        for (const k of Object.keys(tujuan)) {
+          if (tujuan[k] && typeof tujuan[k] === 'object' && !Array.isArray(tujuan[k])) gabung(tujuan[k], sumber[k]);
+          else if (typeof sumber[k] === 'string' && sumber[k].trim()) tujuan[k] = sumber[k];
+        }
+        return tujuan;
+      };
+      dataLitmas = gabung(bawaan, hasil || {});
+      if (hasil && Array.isArray(hasil.susunanKeluarga)) dataLitmas.susunanKeluarga = hasil.susunanKeluarga;
+      if (hasil && hasil.asesmen && Array.isArray(hasil.asesmen.kriminogenik)) {
+        dataLitmas.asesmen.kriminogenik = FAKTOR_KRIMINOGENIK.map((faktor, i) => {
+          const r = hasil.asesmen.kriminogenik.find((x) => x && x.faktor === faktor) || hasil.asesmen.kriminogenik[i] || {};
+          return { faktor, nilai: r.nilai || '', kategori: r.kategori || '' };
+        });
+      }
+      if (!PROGRAM_LABEL[dataLitmas.program]) dataLitmas.program = 'CB';
+      // Nama klien/PK saling melengkapi antar sampul, identitas, tanda tangan.
+      if (!dataLitmas.sampul.namaKlien) dataLitmas.sampul.namaKlien = dataLitmas.klien.nama;
+      if (!dataLitmas.klien.nama) dataLitmas.klien.nama = dataLitmas.sampul.namaKlien;
+      if (!dataLitmas.sampul.perkara) dataLitmas.sampul.perkara = dataLitmas.klien.perkaraPasal;
+      if (!dataLitmas.penutup.pkNama) dataLitmas.penutup.pkNama = dataLitmas.sampul.namaPk;
+      if (!dataLitmas.penutup.pkNip) dataLitmas.penutup.pkNip = dataLitmas.sampul.nipPk;
+      if (!dataLitmas.suratPengantar.kepalaNama) dataLitmas.suratPengantar.kepalaNama = dataLitmas.penutup.kepalaNama;
+      if (!dataLitmas.suratPengantar.kepalaNip) dataLitmas.suratPengantar.kepalaNip = dataLitmas.penutup.kepalaNip;
+      renderForm();
+      return dataLitmas;
+    }
+
+    // ---------- Berkas dukung ----------
+    function tebakLabel(nama) {
+      const n = String(nama || '').toLowerCase();
+      if (/permintaan|permohonan/.test(n)) return 'Surat Permintaan';
+      if (/primer|data.?klien/.test(n)) return 'Data Primer';
+      if (/rri|asesmen|assessment|kriminogenik/.test(n)) return 'Asesmen RRI';
+      if (/\bkk\b|ktp|kartu.?keluarga|kartu.?tanda/.test(n)) return 'KK/KTP';
+      if (/pernyataan/.test(n)) return 'Pernyataan';
+      if (/jaminan|penjamin/.test(n)) return 'Surat Jaminan';
+      return 'Lainnya';
+    }
+    function ekstensi(nama) { return String(nama || '').toLowerCase().split('.').pop(); }
+    function formatUkuran(bait) {
+      if (bait >= 1024 * 1024) return (bait / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+      return Math.max(1, Math.round(bait / 1024)) + ' KB';
+    }
+    function renderBerkas() {
+      const wadah = $('litmas-berkas-list');
+      if (!berkasList.length) { wadah.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Belum ada berkas dipilih.</p>'; return; }
+      wadah.innerHTML = berkasList.map((b, i) =>
+        '<div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
+        '<label class="flex shrink-0 items-center gap-1 text-xs font-bold" title="Jadikan lampiran PDF gabungan"><input type="checkbox" data-lampiran-berkas="' + i + '"' + (b.lampiran ? ' checked' : '') + ' class="h-4 w-4" /> Lampiran</label>' +
+        '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold">' + esc(b.file.name) + '</span>' +
+        '<span class="block text-xs text-slate-500 dark:text-slate-400">' + formatUkuran(b.file.size) + (b.status ? ' · ' + esc(b.status) : '') + '</span></span>' +
+        '<select data-label-berkas="' + i + '" aria-label="Jenis berkas" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900">' +
+          LABEL_BERKAS.map((l) => '<option value="' + esc(l) + '"' + (b.label === l ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
+        '<span class="flex shrink-0 gap-1"><button type="button" data-naik-berkas="' + i + '" title="Naikkan urutan lampiran" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">↑</button>' +
+        '<button type="button" data-turun-berkas="' + i + '" title="Turunkan urutan lampiran" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">↓</button></span>' +
+        '<button type="button" data-hapus-berkas="' + i + '" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Hapus</button>' +
+        '</div>').join('');
+      wadah.querySelectorAll('[data-label-berkas]').forEach((sel) => sel.addEventListener('change', () => { berkasList[Number(sel.getAttribute('data-label-berkas'))].label = sel.value; }));
+      wadah.querySelectorAll('[data-hapus-berkas]').forEach((btn) => btn.addEventListener('click', () => { berkasList.splice(Number(btn.getAttribute('data-hapus-berkas')), 1); renderBerkas(); }));
+      wadah.querySelectorAll('[data-lampiran-berkas]').forEach((cek) => cek.addEventListener('change', () => { berkasList[Number(cek.getAttribute('data-lampiran-berkas'))].lampiran = cek.checked; }));
+      const tukar = (i, j) => { if (j < 0 || j >= berkasList.length) return; const t = berkasList[i]; berkasList[i] = berkasList[j]; berkasList[j] = t; renderBerkas(); };
+      wadah.querySelectorAll('[data-naik-berkas]').forEach((btn) => btn.addEventListener('click', () => { const i = Number(btn.getAttribute('data-naik-berkas')); tukar(i, i - 1); }));
+      wadah.querySelectorAll('[data-turun-berkas]').forEach((btn) => btn.addEventListener('click', () => { const i = Number(btn.getAttribute('data-turun-berkas')); tukar(i, i + 1); }));
+    }
+    function tambahBerkas(files) {
+      const galat = [];
+      for (const file of Array.from(files || [])) {
+        if (berkasList.length >= MAKS_BERKAS) { galat.push('Maksimal ' + MAKS_BERKAS + ' berkas — berkas selebihnya tidak ditambahkan.'); break; }
+        if (file.size > MAKS_BAIT_BERKAS) { galat.push('"' + file.name + '" lebih dari 15 MB — tidak ditambahkan.'); continue; }
+        const ext = ekstensi(file.name);
+        if (!['pdf', 'docx', 'txt', 'jpg', 'jpeg', 'png'].includes(ext)) { galat.push('"' + file.name + '" bukan PDF/DOCX/TXT/JPG/PNG — tidak ditambahkan.'); continue; }
+        berkasList.push({ file, label: tebakLabel(file.name), status: '', lampiran: true });
+      }
+      renderBerkas();
+      if (galat.length) showStatus(galat.join(' '), false);
+      return berkasList.length;
+    }
+
+    // Pustaka dimuat malas dari CDN (pola regulasi/Sepekan).
+    const pustakaDimuat = {};
+    function muatScript(src) {
+      if (!pustakaDimuat[src]) {
+        pustakaDimuat[src] = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Pustaka gagal dimuat — periksa koneksi lalu coba lagi.'));
+          document.head.appendChild(s);
+        });
+      }
+      return pustakaDimuat[src];
+    }
+    async function muatPdfJs() {
+      if (!window.pdfjsLib) await muatScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      return window.pdfjsLib;
+    }
+    async function muatJsZip() {
+      if (!window.JSZip) await muatScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      return window.JSZip;
+    }
+    function dekodeEntitasXml(s) {
+      return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&');
+    }
+    async function teksDocx(file) {
+      const JSZip = await muatJsZip();
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const entri = zip.file('word/document.xml');
+      if (!entri) throw new Error('DOCX tidak berisi word/document.xml.');
+      const xml = await entri.async('string');
+      return dekodeEntitasXml(xml.replace(/<w:tab[^>]*\/>/g, '\t').replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
+    }
+    function kanvasKeJpeg(kanvas, kualitas) { return kanvas.toDataURL('image/jpeg', kualitas || 0.82); }
+    async function gambarDiperkecil(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('Gambar tidak bisa dibaca.')); img.src = url; });
+        const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const kanvas = document.createElement('canvas');
+        kanvas.width = Math.max(1, Math.round(img.width * skala));
+        kanvas.height = Math.max(1, Math.round(img.height * skala));
+        const ctx = kanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+        ctx.drawImage(img, 0, 0, kanvas.width, kanvas.height);
+        return kanvasKeJpeg(kanvas, 0.85);
+      } finally { URL.revokeObjectURL(url); }
+    }
+    // PDF: ambil teks semua halaman; bila teksnya nyaris kosong (pindai),
+    // render maks 3 halaman pertama jadi gambar untuk AI vision.
+    async function prosesPdf(file) {
+      const pdfjs = await muatPdfJs();
+      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      let teks = '';
+      for (let i = 1; i <= doc.numPages; i++) {
+        const halaman = await doc.getPage(i);
+        const isi = await halaman.getTextContent();
+        teks += isi.items.map((it) => it.str).join(' ') + '\n';
+      }
+      if (teks.replace(/\s/g, '').length >= 100) return { teks: teks.trim(), gambar: [] };
+      const gambar = [];
+      const jumlah = Math.min(3, doc.numPages);
+      for (let i = 1; i <= jumlah; i++) {
+        const halaman = await doc.getPage(i);
+        const vpAwal = halaman.getViewport({ scale: 1 });
+        const skala = Math.min(2, 1240 / vpAwal.width);
+        const vp = halaman.getViewport({ scale: skala });
+        const kanvas = document.createElement('canvas');
+        kanvas.width = Math.floor(vp.width); kanvas.height = Math.floor(vp.height);
+        const ctx = kanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+        await halaman.render({ canvasContext: ctx, viewport: vp }).promise;
+        gambar.push(kanvasKeJpeg(kanvas, 0.82));
+      }
+      return { teks: '', gambar };
+    }
+    async function prosesBerkas(b) {
+      const ext = ekstensi(b.file.name);
+      if (ext === 'txt') return { teks: (await b.file.text()).trim(), gambar: [] };
+      if (ext === 'docx') return { teks: await teksDocx(b.file), gambar: [] };
+      if (ext === 'pdf') return prosesPdf(b.file);
+      return { teks: '', gambar: [await gambarDiperkecil(b.file)] };
+    }
+
+    function tampilPeringatan(daftar) {
+      const wadah = $('litmas-peringatan');
+      if (!daftar || !daftar.length) { wadah.classList.add('hidden'); wadah.innerHTML = ''; return; }
+      wadah.innerHTML = '<b>Peringatan:</b><ul class="mt-1 list-disc pl-5">' + daftar.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>';
+      wadah.classList.remove('hidden');
+    }
+
+    let sedangEkstrak = false;
+    async function ekstrak() {
+      if (sedangEkstrak) return;
+      if (!berkasList.length) { showStatus('Pilih berkas dukung dulu.', false); return; }
+      sedangEkstrak = true;
+      const btn = $('litmas-btn-ekstrak');
+      const statusEl = $('litmas-ekstrak-status');
+      btn.disabled = true; btn.textContent = '✨ Mengekstrak…';
+      tampilPeringatan([]);
+      try {
+        const berkas = [];
+        const gambar = [];
+        const peringatan = [];
+        for (const b of berkasList) {
+          statusEl.textContent = 'Membaca ' + b.file.name + '…';
+          try {
+            const hasil = await prosesBerkas(b);
+            if (hasil.teks) { berkas.push({ label: b.label, teks: hasil.teks }); b.status = 'teks terbaca'; }
+            for (const g of hasil.gambar) {
+              if (gambar.length >= MAKS_GAMBAR_TOTAL) { peringatan.push('Gambar pindai melebihi ' + MAKS_GAMBAR_TOTAL + ' — sebagian halaman pindai tidak dikirim.'); break; }
+              gambar.push({ label: b.label, dataUrl: g });
+            }
+            if (hasil.gambar.length) b.status = hasil.gambar.length + ' halaman pindai';
+            if (!hasil.teks && !hasil.gambar.length) { b.status = 'tidak terbaca'; peringatan.push('"' + b.file.name + '" tidak terbaca — lengkapi kolomnya manual.'); }
+          } catch (e) {
+            b.status = 'gagal dibaca';
+            peringatan.push('"' + b.file.name + '" gagal dibaca (' + (e && e.message ? e.message : 'galat') + ') — lengkapi kolomnya manual.');
+          }
+          renderBerkas();
+        }
+        if (!berkas.length && !gambar.length) throw new Error('Tidak ada berkas yang terbaca — periksa berkasnya lalu coba lagi.');
+        statusEl.textContent = 'AI mengekstrak ' + berkas.length + ' berkas teks' + (gambar.length ? ' + ' + gambar.length + ' gambar pindai' : '') + '…';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 300000);
+        let res;
+        try {
+          res = await fetch('/redaksi/api/litmas/ekstrak', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ berkas, gambar }),
+            signal: controller.signal,
+          });
+        } finally { clearTimeout(timer); }
+        const hasil = await res.json().catch(() => null);
+        if (!res.ok || !hasil || !hasil.ok || !hasil.data) {
+          tampilPeringatan(peringatan.concat((hasil && hasil.peringatan) || []));
+          throw new Error((hasil && hasil.error) || 'Ekstraksi gagal — coba tekan Ekstrak lagi.');
+        }
+        isiForm(hasil.data);
+        tampilPeringatan(peringatan.concat(hasil.peringatan || []));
+        statusEl.textContent = 'Ekstraksi selesai — periksa formulir di bawah sebelum unduh.';
+        showStatus('Formulir terisi dari ekstraksi AI. Wajib periksa seluruh isi sebelum unduh.', true);
+      } catch (e) {
+        statusEl.textContent = '';
+        showStatus(e && e.name === 'AbortError' ? 'Ekstraksi habis waktu (lebih dari 5 menit) — coba lagi.' : (e && e.message ? e.message : 'Ekstraksi gagal.'), false);
+      } finally {
+        sedangEkstrak = false;
+        btn.disabled = false; btn.textContent = '✨ Ekstrak dengan AI';
+      }
+    }
+
+    // ---------- DOCX (ZIP stored + crc32, pola rekap-laporan.mjs) ----------
+    const CRC_TABEL = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+      return t;
+    })();
+    function crc32(u8) {
+      let c = 0xffffffff;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABEL[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function zipStored(files) {
+      const enc = new TextEncoder();
+      const lokal = [], sentral = [];
+      let offset = 0;
+      for (const [nama, isi] of files) {
+        const namaB = enc.encode(nama);
+        const data = typeof isi === 'string' ? enc.encode(isi) : isi;
+        const crc = crc32(data);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+        lh.setUint16(26, namaB.length, true);
+        lokal.push(lh.buffer, namaB, data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+        ch.setUint16(28, namaB.length, true); ch.setUint32(42, offset, true);
+        sentral.push(ch.buffer, namaB);
+        offset += 30 + namaB.length + data.length;
+      }
+      const awalSentral = offset;
+      const ukuranSentral = sentral.reduce((a, b) => a + b.byteLength, 0);
+      const akhir = new DataView(new ArrayBuffer(22));
+      akhir.setUint32(0, 0x06054b50, true); akhir.setUint16(8, files.length, true); akhir.setUint16(10, files.length, true);
+      akhir.setUint32(12, ukuranSentral, true); akhir.setUint32(16, awalSentral, true);
+      const bagian = [...lokal, ...sentral, akhir.buffer];
+      const out = new Uint8Array(bagian.reduce((a, b) => a + b.byteLength, 0));
+      let p = 0;
+      for (const b of bagian) { out.set(new Uint8Array(b), p); p += b.byteLength; }
+      return out;
+    }
+    function escXml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const PERLU = '[perlu dilengkapi]';
+    function nilai(v) { const t = String(v ?? '').trim(); return t || PERLU; }
+
+    // Paragraf Word. opts: ukuran (pt), tebal, miring, garisBawah,
+    // rata (both/center/right/left), spasiBaris (360=1,5; 240=1),
+    // sesudah (twip), sebelum, kapital.
+    function paraXml(teks, opts = {}) {
+      const ukuran = Math.round((opts.ukuran || 11) * 2);
+      const rata = opts.rata || 'both';
+      const spasi = opts.spasiBaris || 360;
+      let pPr = '<w:pPr><w:jc w:val="' + rata + '"/><w:spacing w:line="' + spasi + '" w:lineRule="auto" w:after="' + (opts.sesudah ?? 120) + '" w:before="' + (opts.sebelum || 0) + '"/>';
+      if (opts.garisBawahGanda) pPr += '<w:pBdr><w:bottom w:val="double" w:sz="12" w:space="4" w:color="000000"/></w:pBdr>';
+      pPr += '</w:pPr>';
+      const rPr = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' +
+        (opts.tebal ? '<w:b/>' : '') + (opts.miring ? '<w:i/>' : '') +
+        (opts.garisBawah ? '<w:u w:val="single"/>' : '') + (opts.kapital ? '<w:caps/>' : '') +
+        '<w:sz w:val="' + ukuran + '"/><w:szCs w:val="' + ukuran + '"/></w:rPr>';
+      const baris = String(teks ?? '').split('\n');
+      const runs = baris.map((b, i) => '<w:r>' + rPr + (i > 0 ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + escXml(b) + '</w:t></w:r>').join('');
+      return '<w:p>' + pPr + runs + '</w:p>';
+    }
+    function narasiXml(teks, opts = {}) {
+      const t = String(teks ?? '').trim();
+      if (!t) return paraXml(PERLU, opts);
+      return t.split(/\n\s*\n/).map((par) => paraXml(par.replace(/\s*\n\s*/g, ' '), opts)).join('');
+    }
+    // Tabel Word: baris = larik sel {teks, tebal, rata} atau string;
+    // lebar = larik twip per kolom.
+    function tabelXml(baris, lebar, opts = {}) {
+      const grid = lebar.map((w) => '<w:gridCol w:w="' + w + '"/>').join('');
+      const isi = baris.map((r, ri) => '<w:tr>' + r.map((sel, ci) => {
+        const s = typeof sel === 'string' ? { teks: sel } : sel;
+        const tebal = s.tebal || (opts.kepala && ri === 0);
+        return '<w:tc><w:tcPr><w:tcW w:w="' + lebar[ci] + '" w:type="dxa"/>' +
+          (opts.kepala && ri === 0 ? '<w:shd w:val="clear" w:fill="D9E2F3"/>' : '') +
+          (opts.tanpaGaris ? '' : '<w:tcBorders><w:top w:val="single" w:sz="4" w:color="808080"/><w:left w:val="single" w:sz="4" w:color="808080"/><w:bottom w:val="single" w:sz="4" w:color="808080"/><w:right w:val="single" w:sz="4" w:color="808080"/></w:tcBorders>') + '</w:tcPr>' +
+          paraXml(s.teks ?? '', { ukuran: opts.ukuran || 11, tebal, rata: s.rata || (opts.kepala && ri === 0 ? 'center' : 'left'), spasiBaris: opts.spasiBaris || 360, sesudah: 40 }) +
+          '</w:tc>';
+      }).join('') + '</w:tr>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="' + lebar.reduce((a, b) => a + b, 0) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + grid + '</w:tblGrid>' + isi + '</w:tbl>' + paraXml('', { sesudah: 60 });
+    }
+    function kopXml(d, ukuran) {
+      const k = d.kop;
+      const kontak = [k.alamat, k.laman ? 'Laman: ' + k.laman : '', k.posel ? 'Pos-el: ' + k.posel : ''].filter((x) => String(x).trim()).join(' | ');
+      return paraXml(nilai(k.kementerian), { ukuran: ukuran + 1, tebal: true, rata: 'center', spasiBaris: 240, sesudah: 0 }) +
+        paraXml(nilai(k.direktorat), { ukuran: ukuran + 1, tebal: true, rata: 'center', spasiBaris: 240, sesudah: 0 }) +
+        paraXml(nilai(k.kanwil), { ukuran, tebal: true, rata: 'center', spasiBaris: 240, sesudah: 0 }) +
+        paraXml(nilai(k.balai), { ukuran: ukuran + 2, tebal: true, rata: 'center', spasiBaris: 240, sesudah: 0 }) +
+        paraXml(kontak || PERLU, { ukuran: ukuran - 2, rata: 'center', spasiBaris: 240, sesudah: 160, garisBawahGanda: true });
+    }
+    function dokumenDocx(isiXml, sectPr, pakaiFooter) {
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        (pakaiFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') +
+        '</Types>';
+      const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+      const docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        (pakaiFooter ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '') +
+        '</Relationships>';
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+      const document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<w:body>' + isiXml + sectPr + '</w:body></w:document>';
+      const files = [
+        ['[Content_Types].xml', contentTypes],
+        ['_rels/.rels', rels],
+        ['word/document.xml', document],
+        ['word/_rels/document.xml.rels', docRels],
+        ['word/styles.xml', styles],
+      ];
+      if (pakaiFooter) {
+        const footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' +
+          '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>' +
+          '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
+          '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>' +
+          '</w:p></w:ftr>';
+        files.push(['word/footer1.xml', footer]);
+      }
+      return new Blob([zipStored(files)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+    // F4 21,59x33,02 cm; margin atas 4 bawah 3 kiri 4 kanan 3 cm.
+    const SECT_F4 = '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="12240" w:h="18720"/><w:pgMar w:top="2268" w:right="1701" w:bottom="1701" w:left="2268" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+    // Legal 21,59x35,56 cm; margin 1,27 cm semua sisi.
+    const SECT_LEGAL = '<w:sectPr><w:pgSz w:w="12240" w:h="20160"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+    const LEBAR_ISI_F4 = 12240 - 2268 - 1701; // 8271 twip
+    const LEBAR_ISI_LEGAL = 12240 - 720 - 720; // 10800 twip
+
+    function judulBabXml(nomor, judul) {
+      return paraXml(nomor + '. ' + judul.toUpperCase(), { tebal: true, rata: 'left', sebelum: 240, sesudah: 120 });
+    }
+    function tabelIdentitasXml(d, grup) {
+      return tabelXml(KOLOM_IDENTITAS[grup].map((k) => [
+        { teks: KOLOM_LABEL[k] || k, tebal: true },
+        { teks: ': ' + nilai(d[grup][k]) },
+      ]), [3000, LEBAR_ISI_F4 - 3000]);
+    }
+    function isiLitmasXml(d) {
+      const programLabel = PROGRAM_LABEL[d.program] || d.program || PERLU;
+      let h = '';
+      // Sampul
+      h += paraXml('', { sesudah: 1200 });
+      h += paraXml('PENELITIAN KEMASYARAKATAN UNTUK INTEGRASI', { ukuran: 16, tebal: true, rata: 'center', spasiBaris: 360, sesudah: 120 });
+      h += paraXml(programLabel, { ukuran: 16, tebal: true, rata: 'center', sesudah: 720 });
+      h += tabelXml([
+        [{ teks: 'NAMA KLIEN', tebal: true }, { teks: ': ' + nilai(d.sampul.namaKlien) }],
+        [{ teks: 'PERKARA', tebal: true }, { teks: ': ' + nilai(d.sampul.perkara) }],
+      ], [3000, LEBAR_ISI_F4 - 3000]);
+      h += paraXml('DIBUAT OLEH:', { tebal: true, rata: 'left', sebelum: 480, sesudah: 120 });
+      h += tabelXml([
+        [{ teks: 'NAMA PK', tebal: true }, { teks: ': ' + nilai(d.sampul.namaPk) }],
+        [{ teks: 'NIP', tebal: true }, { teks: ': ' + nilai(d.sampul.nipPk) }],
+        [{ teks: 'JABATAN', tebal: true }, { teks: ': ' + nilai(d.sampul.jabatanPk) }],
+      ], [3000, LEBAR_ISI_F4 - 3000]);
+      h += paraXml('', { sesudah: 1200 });
+      h += paraXml(nilai(d.sampul.namaBalai), { ukuran: 14, tebal: true, rata: 'center', sesudah: 60 });
+      h += paraXml('TAHUN ' + nilai(d.sampul.tahun), { ukuran: 14, tebal: true, rata: 'center' });
+      h += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      // Kop + judul isi
+      h += kopXml(d, 11);
+      h += paraXml('LAPORAN PENELITIAN KEMASYARAKATAN UNTUK INTEGRASI', { ukuran: 13, tebal: true, rata: 'center', sebelum: 240, sesudah: 60 });
+      h += paraXml(programLabel, { ukuran: 13, tebal: true, rata: 'center', sesudah: 240 });
+      h += tabelXml([
+        [{ teks: 'Nama Klien', tebal: true }, { teks: ': ' + nilai(d.klien.nama || d.sampul.namaKlien) }],
+        [{ teks: 'No. Register Litmas', tebal: true }, { teks: ': ' + nilai(d.judul.noRegister) }],
+      ], [3000, LEBAR_ISI_F4 - 3000]);
+      // Bab 1
+      h += judulBabXml(1, 'Dasar Pelaksanaan');
+      if (String(d.dasar.suratPermintaan).trim()) h += paraXml('Surat permintaan: ' + d.dasar.suratPermintaan.trim());
+      h += narasiXml(d.dasar.narasi);
+      // Bab 2
+      h += judulBabXml(2, 'Identitas');
+      for (const g of Object.keys(KOLOM_IDENTITAS)) {
+        h += paraXml(KELOMPOK_LABEL[g], { tebal: true, rata: 'left', sebelum: 160, sesudah: 80 });
+        h += tabelIdentitasXml(d, g);
+      }
+      h += paraXml('f. Susunan Keluarga', { tebal: true, rata: 'left', sebelum: 160, sesudah: 80 });
+      const barisKeluarga = d.susunanKeluarga.length ? d.susunanKeluarga : [{ nama: '', lp: '', usia: '', pendidikan: '', pekerjaan: '', status: '', keterangan: '' }];
+      h += tabelXml(
+        [['No', 'Nama', 'L/P', 'Usia', 'Pendidikan', 'Pekerjaan', 'Status', 'Keterangan']].concat(
+          barisKeluarga.map((r, i) => [String(i + 1), nilai(r.nama), nilai(r.lp), nilai(r.usia), nilai(r.pendidikan), nilai(r.pekerjaan), nilai(r.status), nilai(r.keterangan)])
+        ),
+        [450, 1900, 550, 700, 1400, 1400, 1000, LEBAR_ISI_F4 - 450 - 1900 - 550 - 700 - 1400 - 1400 - 1000],
+        { kepala: true }
+      );
+      // Bab 3-12
+      BAB_NARASI.forEach(([kunci, judul], i) => {
+        h += judulBabXml(i + 3, judul.replace(/^Bab \d+\. /, ''));
+        h += narasiXml(d[kunci]);
+      });
+      // Bab 13
+      h += judulBabXml(13, 'Hasil Asesmen');
+      h += narasiXml(d.asesmen.narasiRri);
+      h += tabelXml(
+        [['No', 'Faktor Kriminogenik', 'Nilai', 'Kategori']].concat(
+          d.asesmen.kriminogenik.map((r, i) => [String(i + 1), r.faktor, nilai(r.nilai), nilai(r.kategori)]),
+          [[{ teks: '', tebal: true }, { teks: 'TOTAL', tebal: true }, { teks: nilai(d.asesmen.totalNilai), tebal: true }, { teks: nilai(d.asesmen.totalKategori), tebal: true }]]
+        ),
+        [600, 4000, 1600, LEBAR_ISI_F4 - 600 - 4000 - 1600],
+        { kepala: true }
+      );
+      // Bab 14-15
+      h += judulBabXml(14, 'Analisis');
+      h += narasiXml(d.analisis);
+      h += judulBabXml(15, 'Kesimpulan dan Rekomendasi');
+      h += paraXml('Kesimpulan', { tebal: true, rata: 'left', sesudah: 80 });
+      h += narasiXml(d.kesimpulan);
+      h += paraXml('Rekomendasi', { tebal: true, rata: 'left', sebelum: 160, sesudah: 80 });
+      h += narasiXml(d.rekomendasi);
+      // Bab 16 penutup + tanda tangan
+      h += judulBabXml(16, 'Penutup');
+      h += narasiXml(d.penutup.narasi);
+      const kotaTanggal = nilai(d.penutup.kota) + ', ' + nilai(d.penutup.tanggal);
+      const selTtd = (baris) => baris.map((b) => paraXml(b.teks, { rata: 'left', spasiBaris: 360, sesudah: b.sesudah ?? 40, tebal: !!b.tebal, garisBawah: !!b.garisBawah })).join('');
+      h += '<w:tbl><w:tblPr><w:tblW w:w="' + LEBAR_ISI_F4 + '" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr>' +
+        '<w:tblGrid><w:gridCol w:w="' + Math.floor(LEBAR_ISI_F4 / 2) + '"/><w:gridCol w:w="' + (LEBAR_ISI_F4 - Math.floor(LEBAR_ISI_F4 / 2)) + '"/></w:tblGrid>' +
+        '<w:tr>' +
+        '<w:tc><w:tcPr><w:tcW w:w="' + Math.floor(LEBAR_ISI_F4 / 2) + '" w:type="dxa"/></w:tcPr>' + selTtd([
+          { teks: 'Mengetahui,' }, { teks: 'Kepala ' + nilai(d.kop.balai), sesudah: 1200 },
+          { teks: nilai(d.penutup.kepalaNama), tebal: true, garisBawah: true, sesudah: 0 },
+          { teks: 'NIP. ' + nilai(d.penutup.kepalaNip) },
+        ]) + '</w:tc>' +
+        '<w:tc><w:tcPr><w:tcW w:w="' + (LEBAR_ISI_F4 - Math.floor(LEBAR_ISI_F4 / 2)) + '" w:type="dxa"/></w:tcPr>' + selTtd([
+          { teks: kotaTanggal }, { teks: 'Pembimbing Kemasyarakatan,', sesudah: 1200 },
+          { teks: nilai(d.penutup.pkNama), tebal: true, garisBawah: true, sesudah: 0 },
+          { teks: 'NIP. ' + nilai(d.penutup.pkNip) },
+        ]) + '</w:tc></w:tr></w:tbl>';
+      return h;
+    }
+    function buatDocxLitmas() {
+      bacaForm();
+      return dokumenDocx(isiLitmasXml(dataLitmas), SECT_F4, true);
+    }
+    function uraianPengantar(d) {
+      if (String(d.suratPengantar.uraian).trim()) return d.suratPengantar.uraian.trim();
+      return 'Pengiriman hasil Penelitian Kemasyarakatan untuk integrasi ' + (PROGRAM_LABEL[d.program] || d.program) +
+        ' atas nama ' + nilai(d.klien.nama || d.sampul.namaKlien) +
+        (String(d.judul.noRegister).trim() ? ' (No. Register Litmas ' + d.judul.noRegister.trim() + ')' : '') + '.';
+    }
+    function isiPengantarXml(d) {
+      const s = d.suratPengantar;
+      const o = { ukuran: 12, spasiBaris: 240 };
+      let h = kopXml(d, 12);
+      h += paraXml(nilai(s.tanggal), { ...o, rata: 'right', sebelum: 240, sesudah: 160 });
+      h += tabelXml([
+        ['Nomor', ': ' + nilai(s.nomor)],
+        ['Sifat', ': ' + nilai(s.sifat)],
+        ['Lampiran', ': ' + nilai(s.lampiran)],
+        ['Perihal', ': ' + nilai(s.perihal)],
+      ], [2200, LEBAR_ISI_LEGAL - 2200], { ukuran: 12, spasiBaris: 240, tanpaGaris: true });
+      h += paraXml('Yth. ' + nilai(s.kepadaJabatan), { ...o, rata: 'left', sebelum: 160, sesudah: 0 });
+      h += paraXml('di ' + nilai(s.kepadaKota), { ...o, rata: 'left', sesudah: 240 });
+      h += paraXml('SURAT PENGANTAR', { ukuran: 14, tebal: true, garisBawah: true, rata: 'center', spasiBaris: 240, sesudah: 240 });
+      h += tabelXml(
+        [['NO', 'URAIAN', 'KETERANGAN'], ['1', uraianPengantar(d), '1 (satu) berkas']],
+        [800, 7000, LEBAR_ISI_LEGAL - 800 - 7000],
+        { kepala: true, ukuran: 12, spasiBaris: 240 }
+      );
+      h += paraXml('Demikian surat pengantar ini disampaikan, atas perhatian dan kerja samanya diucapkan terima kasih.', { ...o, sebelum: 160 });
+      h += paraXml('KEPALA ' + nilai(d.kop.balai) + ',', { ...o, rata: 'left', sebelum: 480, sesudah: 1400 });
+      h += paraXml(nilai(s.kepalaNama), { ...o, tebal: true, garisBawah: true, rata: 'left', sesudah: 0 });
+      h += paraXml('NIP. ' + nilai(s.kepalaNip), { ...o, rata: 'left' });
+      return h;
+    }
+    function buatDocxPengantar() {
+      bacaForm();
+      return dokumenDocx(isiPengantarXml(dataLitmas), SECT_LEGAL, false);
+    }
+
+    // ---------- PDF Litmas (html2canvas + jsPDF, pola Sepekan) ----------
+    // Blok HTML dokumen F4 (816x1247 px pada 96dpi; margin atas/kiri
+    // 4 cm = 151 px, bawah/kanan 3 cm = 113 px; Arial 11pt, spasi 1,5,
+    // justify). Blok disusun ke halaman dengan pengukuran tinggi.
+    function blokPdfLitmas(d) {
+      const programLabel = PROGRAM_LABEL[d.program] || d.program || PERLU;
+      const tengah = 'text-align:center;';
+      const tebal = 'font-weight:700;';
+      const blok = [];
+      const P = (teks, gaya) => '<p style="margin:0 0 8px;text-align:justify;' + (gaya || '') + '">' + esc(teks).replace(/\n/g, '<br>') + '</p>';
+      const narasi = (teks) => {
+        const t = String(teks ?? '').trim();
+        if (!t) { blok.push(P(PERLU)); return; }
+        for (const par of t.split(/\n\s*\n/)) {
+          const bersih = par.replace(/\s*\n\s*/g, ' ');
+          // Paragraf sangat panjang dipecah supaya muat per halaman.
+          const kata = bersih.split(/\s+/);
+          for (let i = 0; i < kata.length; i += 130) blok.push(P(kata.slice(i, i + 130).join(' ')));
+        }
+      };
+      const tabel = (baris, lebarPersen, kepala) =>
+        '<table style="width:100%;border-collapse:collapse;margin:0 0 10px;">' +
+        baris.map((r, ri) => '<tr>' + r.map((sel, ci) =>
+          '<td style="border:1px solid #808080;padding:3px 6px;vertical-align:top;width:' + lebarPersen[ci] + '%;' +
+          ((kepala && ri === 0) ? 'background:#d9e2f3;font-weight:700;text-align:center;' : '') + '">' + esc(sel) + '</td>').join('') + '</tr>').join('') +
+        '</table>';
+      const judulBab = (nomor, judul) => blok.push(P(nomor + '. ' + judul.toUpperCase(), tebal + 'text-align:left;margin-top:16px;'));
+      // Sampul (satu halaman penuh)
+      blok.push('<div data-halaman-baru="1" style="padding-top:90px;">' +
+        P('PENELITIAN KEMASYARAKATAN UNTUK INTEGRASI', tengah + tebal + 'font-size:16pt;') +
+        P(programLabel, tengah + tebal + 'font-size:16pt;margin-bottom:48px;') +
+        tabel([['NAMA KLIEN', ': ' + nilai(d.sampul.namaKlien)], ['PERKARA', ': ' + nilai(d.sampul.perkara)]], [36, 64]) +
+        P('DIBUAT OLEH:', tebal + 'text-align:left;margin-top:32px;') +
+        tabel([['NAMA PK', ': ' + nilai(d.sampul.namaPk)], ['NIP', ': ' + nilai(d.sampul.nipPk)], ['JABATAN', ': ' + nilai(d.sampul.jabatanPk)]], [36, 64]) +
+        '<div style="margin-top:110px;">' + P(nilai(d.sampul.namaBalai), tengah + tebal + 'font-size:14pt;') +
+        P('TAHUN ' + nilai(d.sampul.tahun), tengah + tebal + 'font-size:14pt;') + '</div></div>');
+      // Kop + judul
+      const kontak = [d.kop.alamat, d.kop.laman ? 'Laman: ' + d.kop.laman : '', d.kop.posel ? 'Pos-el: ' + d.kop.posel : ''].filter((x) => String(x).trim()).join(' | ');
+      blok.push('<div data-halaman-baru="1" style="border-bottom:4px double #000;padding-bottom:8px;margin-bottom:14px;">' +
+        P(nilai(d.kop.kementerian), tengah + tebal + 'font-size:12pt;margin-bottom:0;') +
+        P(nilai(d.kop.direktorat), tengah + tebal + 'font-size:12pt;margin-bottom:0;') +
+        P(nilai(d.kop.kanwil), tengah + tebal + 'margin-bottom:0;') +
+        P(nilai(d.kop.balai), tengah + tebal + 'font-size:13pt;margin-bottom:0;') +
+        P(kontak || PERLU, tengah + 'font-size:9pt;margin-bottom:0;') + '</div>');
+      blok.push(P('LAPORAN PENELITIAN KEMASYARAKATAN UNTUK INTEGRASI', tengah + tebal + 'font-size:13pt;margin-bottom:2px;'));
+      blok.push(P(programLabel, tengah + tebal + 'font-size:13pt;'));
+      blok.push(tabel([['Nama Klien', ': ' + nilai(d.klien.nama || d.sampul.namaKlien)], ['No. Register Litmas', ': ' + nilai(d.judul.noRegister)]], [36, 64]));
+      judulBab(1, 'Dasar Pelaksanaan');
+      if (String(d.dasar.suratPermintaan).trim()) blok.push(P('Surat permintaan: ' + d.dasar.suratPermintaan.trim()));
+      narasi(d.dasar.narasi);
+      judulBab(2, 'Identitas');
+      for (const g of Object.keys(KOLOM_IDENTITAS)) {
+        blok.push(P(KELOMPOK_LABEL[g], tebal + 'text-align:left;margin-top:12px;'));
+        const barisIdentitas = KOLOM_IDENTITAS[g].map((k) => [KOLOM_LABEL[k] || k, ': ' + nilai(d[g][k])]);
+        for (let i = 0; i < barisIdentitas.length; i += 8) blok.push(tabel(barisIdentitas.slice(i, i + 8), [36, 64]));
+      }
+      blok.push(P('f. Susunan Keluarga', tebal + 'text-align:left;margin-top:12px;'));
+      const barisKeluarga = d.susunanKeluarga.length ? d.susunanKeluarga : [{ nama: '', lp: '', usia: '', pendidikan: '', pekerjaan: '', status: '', keterangan: '' }];
+      blok.push(tabel(
+        [['No', 'Nama', 'L/P', 'Usia', 'Pendidikan', 'Pekerjaan', 'Status', 'Keterangan']].concat(
+          barisKeluarga.map((r, i) => [String(i + 1), nilai(r.nama), nilai(r.lp), nilai(r.usia), nilai(r.pendidikan), nilai(r.pekerjaan), nilai(r.status), nilai(r.keterangan)])),
+        [5, 23, 7, 8, 17, 17, 12, 11], true));
+      BAB_NARASI.forEach(([kunci, judul], i) => { judulBab(i + 3, judul.replace(/^Bab \d+\. /, '')); narasi(d[kunci]); });
+      judulBab(13, 'Hasil Asesmen');
+      narasi(d.asesmen.narasiRri);
+      blok.push(tabel(
+        [['No', 'Faktor Kriminogenik', 'Nilai', 'Kategori']].concat(
+          d.asesmen.kriminogenik.map((r, i) => [String(i + 1), r.faktor, nilai(r.nilai), nilai(r.kategori)]),
+          [['', 'TOTAL', nilai(d.asesmen.totalNilai), nilai(d.asesmen.totalKategori)]]),
+        [7, 48, 20, 25], true));
+      judulBab(14, 'Analisis'); narasi(d.analisis);
+      judulBab(15, 'Kesimpulan dan Rekomendasi');
+      blok.push(P('Kesimpulan', tebal + 'text-align:left;')); narasi(d.kesimpulan);
+      blok.push(P('Rekomendasi', tebal + 'text-align:left;margin-top:12px;')); narasi(d.rekomendasi);
+      judulBab(16, 'Penutup'); narasi(d.penutup.narasi);
+      blok.push('<table style="width:100%;border-collapse:collapse;margin-top:20px;"><tr>' +
+        '<td style="width:50%;vertical-align:top;padding-right:12px;">' + P('Mengetahui,', 'text-align:left;margin-bottom:0;') +
+          P('Kepala ' + nilai(d.kop.balai), 'text-align:left;margin-bottom:90px;') +
+          P(nilai(d.penutup.kepalaNama), tebal + 'text-align:left;margin-bottom:0;text-decoration:underline;') +
+          P('NIP. ' + nilai(d.penutup.kepalaNip), 'text-align:left;') + '</td>' +
+        '<td style="width:50%;vertical-align:top;">' + P(nilai(d.penutup.kota) + ', ' + nilai(d.penutup.tanggal), 'text-align:left;margin-bottom:0;') +
+          P('Pembimbing Kemasyarakatan,', 'text-align:left;margin-bottom:90px;') +
+          P(nilai(d.penutup.pkNama), tebal + 'text-align:left;margin-bottom:0;text-decoration:underline;') +
+          P('NIP. ' + nilai(d.penutup.pkNip), 'text-align:left;') + '</td></tr></table>');
+      return blok;
+    }
+    async function buatPdfLitmas() {
+      bacaForm();
+      if (!window.html2canvas || !window.jspdf) throw new Error('Pustaka PDF belum termuat — periksa koneksi lalu segarkan halaman.');
+      const wadah = $('litmas-pratinjau-pdf');
+      wadah.innerHTML = '';
+      const gayaHalaman = 'width:816px;height:1247px;padding:151px 113px 113px 151px;box-sizing:border-box;background:#ffffff;color:#000000;' +
+        "font-family:Arial,'Liberation Sans',sans-serif;font-size:11pt;line-height:1.5;position:relative;overflow:hidden;";
+      const halamanBaru = () => {
+        const hal = document.createElement('div');
+        hal.className = 'litmas-pdf-halaman';
+        hal.style.cssText = gayaHalaman;
+        wadah.appendChild(hal);
+        return hal;
+      };
+      let halaman = halamanBaru();
+      for (const blokHtml of blokPdfLitmas(dataLitmas)) {
+        const el = document.createElement('div');
+        el.innerHTML = blokHtml;
+        const simpul = el.firstElementChild;
+        if (simpul && simpul.getAttribute('data-halaman-baru') && halaman.childNodes.length) halaman = halamanBaru();
+        halaman.appendChild(simpul);
+        if (halaman.scrollHeight > halaman.clientHeight && halaman.childNodes.length > 1) {
+          halaman.removeChild(simpul);
+          halaman = halamanBaru();
+          halaman.appendChild(simpul);
+        }
+      }
+      const halamanEls = Array.from(wadah.querySelectorAll('.litmas-pdf-halaman'));
+      halamanEls.forEach((hal, i) => {
+        const nomor = document.createElement('div');
+        nomor.textContent = String(i + 1);
+        nomor.style.cssText = 'position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:11pt;';
+        hal.appendChild(nomor);
+      });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: [215.9, 330.2], orientation: 'portrait' });
+      for (let i = 0; i < halamanEls.length; i++) {
+        const canvas = await window.html2canvas(halamanEls[i], { scale: 1.5, backgroundColor: '#ffffff', logging: false });
+        if (i > 0) pdf.addPage([215.9, 330.2], 'portrait');
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 215.9, 330.2);
+      }
+      const blob = pdf.output('blob');
+      wadah.innerHTML = '';
+      return blob;
+    }
+
+
+    // ---------- PDF gabungan: Litmas + lampiran berkas dukung ----------
+    // Perintah Bosque 13 Des 2026: berkas data dukung (daduk) dijadikan
+    // lampiran saat disatukan dengan file Litmas selesai. Urutan:
+    // Litmas selesai, halaman pemisah LAMPIRAN + daftar lampiran
+    // bernomor, lalu tiap berkas tercentang diawali halaman penanda
+    // "Lampiran N — <label>" diikuti isinya. Penggabungan di peramban
+    // dengan pdf-lib (dimuat malas): halaman PDF dukung disalin apa
+    // adanya, gambar JPG/PNG menjadi halaman F4, DOCX/TXT menjadi
+    // halaman teks hasil ekstraksi (tampilan asli DOCX tidak
+    // dipertahankan — batasan ini juga ditulis di halaman). Berkas
+    // yang gagal digabung dilewati dengan pesan, unduhan tetap jalan.
+    async function muatPdfLib() {
+      if (!window.PDFLib) await muatScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+      return window.PDFLib;
+    }
+    const UKURAN_F4_PT = [612, 936]; // 21,59 x 33,02 cm dalam point
+    function bungkusBarisTeks(teks, maksKarakter) {
+      const baris = [];
+      for (const par of String(teks || '').split('\n')) {
+        const kata = par.split(/\s+/).filter(Boolean);
+        if (!kata.length) { baris.push(''); continue; }
+        let kini = '';
+        for (const k of kata) {
+          if (kini && (kini + ' ' + k).length > maksKarakter) { baris.push(kini); kini = k; }
+          else kini = kini ? kini + ' ' + k : k;
+          while (kini.length > maksKarakter) { baris.push(kini.slice(0, maksKarakter)); kini = kini.slice(maksKarakter); }
+        }
+        if (kini) baris.push(kini);
+      }
+      return baris;
+    }
+    // Teks WinAnsi aman untuk font standar pdf-lib (Helvetica).
+    function teksAmanPdf(s) {
+      return String(s ?? '')
+        .replace(/[\u2014\u2013]/g, '-').replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"').replace(/\u2022/g, '-').replace(/\u2026/g, '...')
+        .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+    }
+    async function buatPdfGabungan() {
+      bacaForm();
+      const terpilih = berkasList.filter((b) => b.lampiran);
+      if (!terpilih.length) throw new Error('Centang minimal satu berkas dukung untuk dijadikan lampiran (atau unggah berkasnya dulu).');
+      const { PDFDocument, StandardFonts, rgb } = await muatPdfLib();
+      const gabungan = await PDFDocument.create();
+      const font = await gabungan.embedFont(StandardFonts.Helvetica);
+      const fontTebal = await gabungan.embedFont(StandardFonts.HelveticaBold);
+      const peringatan = [];
+      // 1. Litmas selesai di depan.
+      const blobLitmas = await buatPdfLitmas();
+      const docLitmas = await PDFDocument.load(await blobLitmas.arrayBuffer());
+      const halamanLitmas = await gabungan.copyPages(docLitmas, docLitmas.getPageIndices());
+      halamanLitmas.forEach((h) => gabungan.addPage(h));
+      const jumlahLitmas = halamanLitmas.length;
+      // 2. Halaman pemisah LAMPIRAN + daftar lampiran bernomor.
+      const pemisah = gabungan.addPage(UKURAN_F4_PT);
+      const lebarTeks = (teks, f, ukuran) => f.widthOfTextAtSize(teks, ukuran);
+      const tengah = (hal, teks, y, f, ukuran) => hal.drawText(teksAmanPdf(teks), { x: (UKURAN_F4_PT[0] - lebarTeks(teksAmanPdf(teks), f, ukuran)) / 2, y, size: ukuran, font: f, color: rgb(0, 0, 0) });
+      tengah(pemisah, 'LAMPIRAN', UKURAN_F4_PT[1] - 170, fontTebal, 26);
+      tengah(pemisah, 'Berkas Data Dukung Penelitian Kemasyarakatan', UKURAN_F4_PT[1] - 205, font, 12);
+      let y = UKURAN_F4_PT[1] - 270;
+      terpilih.forEach((b, i) => {
+        const barisDaftar = bungkusBarisTeks('Lampiran ' + (i + 1) + '. ' + b.label + ' — ' + b.file.name, 78);
+        for (const baris of barisDaftar) {
+          if (y < 90) break;
+          pemisah.drawText(teksAmanPdf(baris), { x: 85, y, size: 12, font, color: rgb(0, 0, 0) });
+          y -= 22;
+        }
+      });
+      // 3. Tiap berkas: penanda Lampiran N lalu isinya.
+      let jumlahLampiran = 1; // halaman pemisah
+      for (let i = 0; i < terpilih.length; i++) {
+        const b = terpilih[i];
+        try {
+          const penanda = gabungan.addPage(UKURAN_F4_PT);
+          tengah(penanda, 'Lampiran ' + (i + 1), UKURAN_F4_PT[1] / 2 + 40, fontTebal, 24);
+          tengah(penanda, b.label, UKURAN_F4_PT[1] / 2, fontTebal, 16);
+          const namaBaris = bungkusBarisTeks(b.file.name, 70);
+          namaBaris.forEach((baris, j) => tengah(penanda, baris, UKURAN_F4_PT[1] / 2 - 32 - j * 18, font, 11));
+          jumlahLampiran++;
+          const ext = ekstensi(b.file.name);
+          if (ext === 'pdf') {
+            const doc = await PDFDocument.load(await b.file.arrayBuffer(), { ignoreEncryption: true });
+            const halaman = await gabungan.copyPages(doc, doc.getPageIndices());
+            halaman.forEach((h) => gabungan.addPage(h));
+            jumlahLampiran += halaman.length;
+          } else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') {
+            const bytes = await b.file.arrayBuffer();
+            const gambar = ext === 'png' ? await gabungan.embedPng(bytes) : await gabungan.embedJpg(bytes);
+            const hal = gabungan.addPage(UKURAN_F4_PT);
+            const margin = 57; // ~2 cm
+            const skala = Math.min((UKURAN_F4_PT[0] - margin * 2) / gambar.width, (UKURAN_F4_PT[1] - margin * 2) / gambar.height, 1);
+            const w = gambar.width * skala, hgt = gambar.height * skala;
+            hal.drawImage(gambar, { x: (UKURAN_F4_PT[0] - w) / 2, y: (UKURAN_F4_PT[1] - hgt) / 2, width: w, height: hgt });
+            jumlahLampiran++;
+          } else {
+            // DOCX/TXT: halaman teks hasil ekstraksi (bukan tampilan asli).
+            const hasil = await prosesBerkas(b);
+            const teks = (hasil.teks || '').trim();
+            if (!teks) throw new Error('teks tidak terbaca');
+            const semuaBaris = bungkusBarisTeks(teks, 92);
+            const perHalaman = 52;
+            for (let awal = 0; awal < semuaBaris.length; awal += perHalaman) {
+              const hal = gabungan.addPage(UKURAN_F4_PT);
+              let yy = UKURAN_F4_PT[1] - 85;
+              for (const baris of semuaBaris.slice(awal, awal + perHalaman)) {
+                if (baris) hal.drawText(teksAmanPdf(baris), { x: 85, y: yy, size: 11, font, color: rgb(0, 0, 0) });
+                yy -= 16;
+              }
+              jumlahLampiran++;
+            }
+            peringatan.push('Lampiran ' + (i + 1) + ' ("' + b.file.name + '") dilampirkan sebagai teks hasil ekstraksi — tampilan asli ' + ext.toUpperCase() + ' tidak dipertahankan.');
+          }
+        } catch (e) {
+          peringatan.push('Lampiran ' + (i + 1) + ' ("' + b.file.name + '") gagal digabung dan dilewati: ' + (e && e.message ? e.message : 'galat') + '.');
+        }
+      }
+      const bytes = await gabungan.save();
+      return {
+        blob: new Blob([bytes], { type: 'application/pdf' }),
+        peringatan,
+        halaman: { litmas: jumlahLitmas, pemisahDanLampiran: jumlahLampiran, total: gabungan.getPageCount() },
+      };
+    }
+    async function unduhPdfGabungan() {
+      const btn = $('litmas-btn-pdf-lampiran');
+      btn.disabled = true; btn.textContent = 'Menggabung PDF…';
+      try {
+        const hasil = await buatPdfGabungan();
+        unduhBlob(hasil.blob, 'Litmas-' + (dataLitmas.program || 'CB') + '-' + slugNama(dataLitmas.klien.nama || dataLitmas.sampul.namaKlien) + '-dengan-Lampiran.pdf');
+        tampilPeringatan(hasil.peringatan);
+        showStatus('PDF Litmas + Lampiran berhasil diunduh (' + hasil.halaman.total + ' halaman: ' + hasil.halaman.litmas + ' Litmas + ' + hasil.halaman.pemisahDanLampiran + ' pemisah/lampiran). Periksa kembali isinya sebelum dikirim.', true);
+      } catch (e) {
+        showStatus('Gagal membuat PDF gabungan: ' + (e && e.message ? e.message : 'galat'), false);
+      } finally {
+        btn.disabled = false; btn.textContent = '⬇ Unduh PDF Litmas + Lampiran';
+      }
+    }
+
+    // ---------- Unduh & inisialisasi ----------
+    function slugNama(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'klien';
+    }
+    function unduhBlob(blob, nama) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nama;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function namaBerkasLitmas(ext) {
+      return 'Litmas-' + (dataLitmas.program || 'CB') + '-' + slugNama(dataLitmas.klien.nama || dataLitmas.sampul.namaKlien) + '.' + ext;
+    }
+    async function unduhPdf() {
+      const btn = $('litmas-btn-pdf');
+      btn.disabled = true; btn.textContent = 'Membuat PDF…';
+      try {
+        const blob = await buatPdfLitmas();
+        unduhBlob(blob, namaBerkasLitmas('pdf'));
+        showStatus('PDF Litmas berhasil diunduh. Periksa kembali isinya sebelum dikirim.', true);
+      } catch (e) {
+        showStatus('Gagal membuat PDF: ' + (e && e.message ? e.message : 'galat'), false);
+      } finally {
+        btn.disabled = false; btn.textContent = '⬇ Unduh Litmas PDF';
+      }
+    }
+
+    $('litmas-berkas-input').addEventListener('change', (ev) => { tambahBerkas(ev.target.files); ev.target.value = ''; });
+    $('litmas-btn-ekstrak').addEventListener('click', ekstrak);
+    $('litmas-btn-docx').addEventListener('click', () => {
+      unduhBlob(buatDocxLitmas(), namaBerkasLitmas('docx'));
+      showStatus('DOCX Litmas berhasil diunduh. Periksa kembali isinya sebelum dikirim.', true);
+    });
+    $('litmas-btn-pengantar').addEventListener('click', () => {
+      bacaForm();
+      unduhBlob(buatDocxPengantar(), 'Surat-Pengantar-Litmas-' + slugNama(dataLitmas.klien.nama || dataLitmas.sampul.namaKlien) + '.docx');
+      showStatus('DOCX Surat Pengantar berhasil diunduh. Periksa kembali isinya sebelum dikirim.', true);
+    });
+    $('litmas-btn-pdf').addEventListener('click', unduhPdf);
+    $('litmas-btn-pdf-lampiran').addEventListener('click', unduhPdfGabungan);
+    $('litmas-btn-kosongkan').addEventListener('click', () => {
+      if (!confirm('Kosongkan seluruh formulir Litmas?')) return;
+      dataLitmas = skemaKosong();
+      renderForm();
+      showStatus('Formulir dikosongkan.', true);
+    });
+
+    renderBerkas();
+    renderForm();
+    // Hook dipanggil setLoggedIn di kelola-umum.js setelah sesi
+    // terverifikasi; formulir sudah dirender, tidak ada data server
+    // yang perlu dimuat (berkas tidak disimpan server).
+    window.__kelolaSetelahLogin = () => { renderForm(); };
+    // Kait uji lokal headless (data dummy saja).
+    window.__litmasUji = {
+      tambahBerkas, ekstrak, isiForm, bacaForm, buatDocxLitmas, buatDocxPengantar, buatPdfLitmas, buatPdfGabungan,
+      prosesBerkas, tebakLabel,
+      getData: () => dataLitmas,
+      getBerkas: () => berkasList,
+    };
+  </script>
+</BaseLayout>
