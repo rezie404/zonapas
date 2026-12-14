@@ -13,6 +13,7 @@ breakingSince: "2026-12-14T08:55:11.357Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 748
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan (Ditjenpas) Bengkulu menggelar rapat rencana pelaksanaan Foris, Senin (14/12/2026), bertempat di Ruang Teleconference Kanwil Ditjenpas Bengkulu.
