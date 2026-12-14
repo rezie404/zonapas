@@ -13,6 +13,7 @@ breakingSince: "2026-12-14T08:55:32.776Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 749
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu melaksanakan apel pagi rutin pada Senin (14/12/2026), bertempat di halaman Kantor Wilayah Ditjenpas Bengkulu. Apel pagi kali ini diwakili oleh Kepala Bidang Pelayanan dan Pembinaan (Kabid Yanbin), Herry Hasubungan Simatupang, serta diikuti oleh jajaran pegawai Kanwil Ditjenpas Bengkulu.
