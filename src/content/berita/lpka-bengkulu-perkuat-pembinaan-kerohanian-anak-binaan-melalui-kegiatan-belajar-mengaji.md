@@ -13,6 +13,7 @@ breakingSince: "2026-12-14T06:03:45.831Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 747
 ---
 
 **Bengkulu** – Membentuk pribadi yang berakhlak mulia dan memiliki landasan keimanan yang kuat menjadi salah satu bagian penting dalam proses pembinaan Anak Binaan. Untuk mendukung hal tersebut, Lembaga Pembinaan Khusus Anak (LPKA) Bengkulu secara konsisten melaksanakan kegiatan pembinaan kerohanian melalui pembelajaran membaca Al-Qur’an.
