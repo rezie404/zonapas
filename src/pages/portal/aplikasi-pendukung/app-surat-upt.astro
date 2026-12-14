@@ -11,7 +11,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
 
 <BaseLayout
   title="Surat ke UPT"
-  description="Menyusun surat Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu ke Kepala UPT dari surat pusat — draf AI, formulir bisa diedit, unduh DOCX/PDF sesuai template surat Kanwil. Untuk Administrator dan akun yang ditunjuk."
+  description="Unggah surat dari pusat, pilih tujuan, surat Kantor Wilayah ke Kepala UPT langsung jadi — unduh DOCX/PDF sesuai template surat Kanwil. Untuk Administrator dan akun yang ditunjuk."
 >
   <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
        ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
@@ -23,7 +23,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">Surat ke UPT</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menyusun surat Kantor Wilayah ke Kepala UPT Pemasyarakatan Bengkulu dari surat pusat (beserta lampirannya). Halaman ini hanya untuk Administrator dan akun yang ditunjuk Administrator.
+        Unggah surat dari pusat, pilih tujuan, lalu ketuk <b>Buat Surat ke UPT</b> — suratnya langsung jadi dan siap diunduh. Halaman ini hanya untuk Administrator dan akun yang ditunjuk Administrator.
       </p>
     </div>
 
@@ -85,11 +85,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         <div class="flex flex-wrap items-center gap-x-2">
           <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>1. Unggah Surat dari Pusat</h2>
           <InfoBubble label="Unggah Surat dari Pusat">
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Unggah surat dari pusat (Kementerian/Direktorat Jenderal) beserta lampirannya bila ada: PDF, DOCX, TXT, atau gambar JPG/PNG, maksimal 5 berkas dan 15 MB per berkas. PDF/DOCX/TXT dibaca teksnya di peramban Anda; PDF pindai tanpa teks (maksimal 3 halaman pertama per berkas) dan gambar dibaca AI vision, total gambar maksimal 12. <b>Berkas tidak disimpan server</b> — teks/gambar hanya dikirim untuk penyusunan draf AI pada saat tombol Susun Draf ditekan. Beri label tiap berkas (tebakan “Surat Pusat”/“Lampiran” dari nama berkas bisa diganti bebas) supaya AI tahu mana surat utamanya dan mana lampirannya.</p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Unggah surat dari pusat (Kementerian/Direktorat Jenderal) beserta lampirannya bila ada: PDF, DOCX, TXT, atau gambar JPG/PNG, maksimal 5 berkas dan 15 MB per berkas. PDF/DOCX/TXT dibaca teksnya di peramban Anda; PDF pindai tanpa teks (maksimal 3 halaman pertama per berkas) dan gambar dibaca AI vision, total gambar maksimal 12. <b>Berkas tidak disimpan server</b> — teks/gambar hanya dikirim untuk penyusunan surat pada saat tombol Buat Surat ke UPT ditekan.</p>
           </InfoBubble>
         </div>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Berkas <b>tidak disimpan server</b> — teks/gambar hanya dikirim untuk penyusunan draf AI. Maksimal 5 berkas, 15 MB per berkas (PDF/DOCX/TXT/JPG/PNG).
+          Berkas <b>tidak disimpan server</b> — teks/gambar hanya dikirim untuk penyusunan surat. Maksimal 5 berkas, 15 MB per berkas (PDF/DOCX/TXT/JPG/PNG).
         </p>
         <div class="mt-3 flex flex-wrap items-center gap-3">
           <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2 text-sm font-bold text-white hover:bg-[#123a66]">
@@ -106,7 +106,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         <div class="flex flex-wrap items-center gap-x-2">
           <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>2. Tujuan Surat</h2>
           <InfoBubble label="Tujuan Surat">
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih <b>Semua Kepala UPT Pemasyarakatan Bengkulu</b> untuk surat yang ditujukan ke seluruh UPT, atau <b>UPT tertentu</b> lalu centang UPT tujuannya. Teks tujuan pada surat menyesuaikan pilihan ini (lihat pratinjau) dan ikut dikirim ke AI supaya isi draf menyebut tujuan yang benar.</p>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Pilih <b>Semua Kepala UPT Pemasyarakatan Bengkulu</b> untuk surat yang ditujukan ke seluruh UPT, atau <b>UPT tertentu</b> lalu centang UPT tujuannya. Teks tujuan pada surat menyesuaikan pilihan ini.</p>
           </InfoBubble>
         </div>
         <div class="mt-3 grid gap-2">
@@ -120,33 +120,37 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
           </label>
         </div>
         <div id="surat-upt-list" class="mt-3 hidden grid gap-2 sm:grid-cols-2"></div>
-        <p class="mt-3 text-sm font-bold">Teks tujuan pada surat:</p>
-        <div id="surat-tujuan-pratinjau" class="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-800/50"></div>
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <button id="surat-btn-susun" type="button" class="rounded-lg bg-[#FACC15] px-4 py-2 text-sm font-black text-[#0A2540] hover:bg-[#fde047] disabled:opacity-50">✨ Susun Draf dengan AI</button>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button id="surat-btn-susun" type="button" class="w-full rounded-xl bg-[#FACC15] px-6 py-4 text-lg font-black text-[#0A2540] hover:bg-[#fde047] disabled:opacity-50 sm:w-auto">✨ Buat Surat ke UPT</button>
           <span id="surat-susun-status" class="text-sm text-slate-600 dark:text-slate-400"></span>
         </div>
         <div id="surat-peringatan" class="mt-3 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100"></div>
       </section>
 
-      <!-- 3. Periksa & edit draf -->
-      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Periksa dan edit draf">
-        <div class="flex flex-wrap items-center gap-x-2">
-          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>3. Periksa &amp; Edit Draf</h2>
-          <InfoBubble label="Periksa dan Edit Draf">
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Hasil susunan AI mengisi formulir ini; semua kolom bisa diedit. Formulir juga bisa diisi manual tanpa AI — nilai baku template surat Kanwil (kode unit WP.08, kode masalah UM, kode angka 01.01, sifat, lampiran, tanggal hari ini, penandatangan, paraf, tembusan) sudah terisi sejak awal; kode masalah/kode angka bisa dipilih atau diketik sendiri dan nomor urut diisi manual. Poin ditulis <b>satu poin per baris</b> dan diberi nomor otomatis di surat. Kolom yang masih kosong tampil sebagai <b>[perlu dilengkapi]</b> di hasil unduhan. <b>Wajib periksa seluruh isi sebelum unduh</b>, terutama nomor surat pusat yang dirujuk, tanggal/batas waktu, dan hal.</p>
-          </InfoBubble>
+      <!-- 3. Surat jadi (muncul setelah dibuat) -->
+      <section id="surat-hasil" class="mt-6 hidden rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Surat jadi">
+        <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>3. Surat Jadi</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Periksa sekilas isinya, lalu unduh. Nomor urut boleh dikosongkan — di surat tampil <b>[perlu dilengkapi]</b> untuk diisi manual.</p>
+        <pre id="surat-pratinjau" class="mt-3 max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 font-sans text-sm leading-relaxed dark:border-slate-800 dark:bg-slate-800/50"></pre>
+        <div class="mt-4 flex flex-wrap items-end gap-3">
+          <label class="block">
+            <span class="block text-sm font-bold">Nomor Urut <span class="font-medium text-slate-500 dark:text-slate-400">(boleh kosong)</span></span>
+            <input id="surat-nomor-urut-cepat" type="text" inputmode="numeric" placeholder="mis. 6" class="mt-1 w-32 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900" />
+          </label>
+          <button id="surat-btn-docx" type="button" class="rounded-lg bg-[#0A2540] px-5 py-3 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh DOCX</button>
+          <button id="surat-btn-pdf" type="button" class="rounded-lg bg-[#0A2540] px-5 py-3 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh PDF</button>
+          <button id="surat-btn-edit" type="button" class="rounded-lg border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-expanded="false">✏️ Edit bila perlu</button>
         </div>
-        <p class="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
-          ⚠️ <b>Wajib periksa sebelum unduh:</b> AI menyusun dari surat pusat dan bisa salah baca. Kolom kosong tampil sebagai <b>[perlu dilengkapi]</b> di dokumen. Periksa nomor, sifat, hal, rujukan surat pusat, poin, dan tembusan terhadap surat aslinya.
-        </p>
-        <div id="surat-pusat-info" class="mt-3 hidden rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-800/50"></div>
-        <div id="surat-form" class="mt-4 grid gap-3"></div>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <button id="surat-btn-docx" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh DOCX</button>
-          <button id="surat-btn-pdf" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">⬇ Unduh PDF</button>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">DOCX dan PDF mengikuti template surat Kanwil: A4, kop berlambang, padat 1 halaman.</p>
+
+        <!-- Edit manual: tersembunyi, hanya dibuka bila perlu -->
+        <div id="surat-edit-wadah" class="mt-5 hidden border-t border-slate-200 pt-5 dark:border-slate-800">
+          <p class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+            ⚠️ AI menyusun dari surat pusat dan bisa salah baca. Kolom kosong tampil sebagai <b>[perlu dilengkapi]</b> di dokumen.
+          </p>
+          <div id="surat-pusat-info" class="mt-3 hidden rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-800/50"></div>
+          <div id="surat-form" class="mt-4 grid gap-3"></div>
         </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">DOCX dan PDF mengikuti template surat Kanwil: A4, kop berlambang, tabel nomor/sifat/lampiran/hal, tujuan, isi berpoin, tabel paraf + tanda tangan Kepala Kantor Wilayah, dan tembusan.</p>
       </section>
 
       <!-- Wadah pratinjau PDF (di luar layar, dipakai html2canvas) -->
@@ -256,9 +260,13 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (!cek.checked) tujuan.upt = tujuan.upt.filter((u) => u !== nama);
         renderTujuan();
       }));
-      $('surat-tujuan-pratinjau').innerHTML = barisTujuan().map((b) => '<span class="block">' + esc(b) + '</span>').join('') +
-        (!tujuan.semua && !tujuan.upt.length
-          ? '<span class="mt-1 block font-bold text-amber-700 dark:text-amber-300">Centang minimal satu UPT tujuan.</span>' : '');
+      if (!tujuan.semua && !tujuan.upt.length) {
+        const ingat = document.createElement('p');
+        ingat.className = 'mt-1 text-sm font-bold text-amber-700 dark:text-amber-300 sm:col-span-2';
+        ingat.textContent = 'Centang minimal satu UPT tujuan.';
+        daftar.appendChild(ingat);
+      }
+      renderPratinjau();
     }
     function aturTujuan(semua) {
       tujuan.semua = !!semua;
@@ -292,15 +300,16 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       d.kodeMasalah = kodeMasalahEfektif(d);
       d.kodeAngka = String(d.kodeAngka ?? '').trim();
       d.nomorUrut = String(d.nomorUrut ?? '').trim();
-      d.nomor = 'WP.08-' + d.kodeMasalah + '.' + d.kodeAngka + '-' + d.nomorUrut;
+      d.nomor = 'WP.08-' + d.kodeMasalah + '.' + d.kodeAngka + '-' + (d.nomorUrut || '[perlu dilengkapi]');
       return d.nomor;
     }
     function galatNomorSurat(d = dataSurat) {
       susunNomorSurat(d);
       if (!/^[A-Z]{2,4}$/.test(d.kodeMasalah)) return 'Kode masalah nomor surat wajib diisi 2–4 huruf kapital, misalnya UM atau PK.';
       if (!/^\d{2}\.\d{2}$/.test(d.kodeAngka)) return 'Kode angka nomor surat wajib diisi format NN.NN, misalnya 01.01.';
-      if (!d.nomorUrut) return 'Nomor urut surat masih kosong — isi nomor urut resmi dari Bagian Tata Usaha dan Umum.';
-      if (!/^[1-9]\d*$/.test(d.nomorUrut)) return 'Nomor urut surat harus angka mulai dari 1 tanpa nol di depan.';
+      // Nomor urut boleh kosong (diisi manual di berkas); yang
+      // terisi wajib angka mulai 1 tanpa nol di depan.
+      if (d.nomorUrut && !/^[1-9]\d*$/.test(d.nomorUrut)) return 'Nomor urut surat harus angka mulai dari 1 tanpa nol di depan.';
       return '';
     }
     function blokNomorSurat(d) {
@@ -357,10 +366,19 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       );
       h += kolomInput('tembusan', 'Tembusan (satu tembusan per baris)', d.tembusan, { area: true, rows: 3 });
       $('surat-form').innerHTML = h;
-      document.querySelectorAll('#surat-form [data-jalur="kodeMasalahPilihan"], #surat-form [data-jalur="kodeMasalahSendiri"], #surat-form [data-jalur="kodeAngka"], #surat-form [data-jalur="nomorUrut"]')
-        .forEach((el) => el.addEventListener('input', () => { bacaForm(); perbaruiNomorSurat(); }));
+      document.querySelectorAll('#surat-form [data-jalur]')
+        .forEach((el) => el.addEventListener('input', () => {
+          if (el.getAttribute('data-jalur') === 'nomorUrut') {
+            const c = $('surat-nomor-urut-cepat');
+            if (c) c.value = el.value;
+          }
+          bacaForm(); perbaruiNomorSurat(); renderPratinjau();
+        }));
+      const cepat = $('surat-nomor-urut-cepat');
+      if (cepat && cepat.value !== String(d.nomorUrut || '')) cepat.value = String(d.nomorUrut || '');
       perbaruiNomorSurat();
       renderInfoPusat();
+      renderPratinjau();
     }
     function renderInfoPusat() {
       const wadah = $('surat-pusat-info');
@@ -400,8 +418,44 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (jalur === 'poin') dataSurat.poin = daftarPoin(el.value);
         else setJalur(dataSurat, jalur, el.value);
       });
+      const cepat = $('surat-nomor-urut-cepat');
+      if (cepat) dataSurat.nomorUrut = cepat.value.trim();
       susunNomorSurat();
       return dataSurat;
+    }
+    // Pratinjau teks surat jadi (sebelum unduh).
+    function renderPratinjau() {
+      const wadah = $('surat-pratinjau');
+      if (!wadah) return;
+      const d = dataSurat;
+      susunNomorSurat(d);
+      const t = (v) => String(v ?? '').trim() || '[perlu dilengkapi]';
+      const baris = [
+        'KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA',
+        'DIREKTORAT JENDERAL PEMASYARAKATAN',
+        'KANTOR WILAYAH BENGKULU',
+        '',
+        'Nomor    : ' + t(d.nomor) + '        ' + t(d.tanggal),
+        'Sifat    : ' + t(d.sifat),
+        'Lampiran : ' + t(d.lampiran),
+        'Hal      : ' + t(d.hal),
+        '',
+        ...barisTujuan(),
+        '',
+        t(d.isiPembuka),
+        '',
+      ];
+      const poin = (d.poin || []).filter((x) => String(x).trim());
+      if (poin.length) poin.forEach((x, i) => baris.push((i + 1) + '. ' + String(x).trim()));
+      else baris.push('1. [perlu dilengkapi]');
+      baris.push('', t(d.isiPenutup), '');
+      baris.push('Paraf: ' + [0, 1].map((i) => t(d.paraf && d.paraf[i] ? d.paraf[i].jabatan : '')).join(' · '));
+      baris.push(t(d.penandatanganJabatan), '', '', t(d.penandatanganNama), '');
+      baris.push('Tembusan:');
+      const tembusan = daftarTembusan(d.tembusan);
+      if (tembusan.length) tembusan.forEach((x, i) => baris.push((i + 1) + '. ' + x));
+      else baris.push('[perlu dilengkapi]');
+      wadah.textContent = baris.join('\n');
     }
     // Isi formulir dari hasil AI: nilai kosong dari AI tidak menimpa
     // isian yang sudah ada (baku template / editan manual).
@@ -474,11 +528,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         '<div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">' +
         '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold">' + esc(b.file.name) + '</span>' +
         '<span class="block text-xs text-slate-500 dark:text-slate-400">' + formatUkuran(b.file.size) + (b.status ? ' · ' + esc(b.status) : '') + '</span></span>' +
-        '<input data-label-berkas="' + i + '" type="text" value="' + esc(b.label) + '" list="surat-label-daftar" aria-label="Label berkas" class="w-36 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900" />' +
         '<button type="button" data-hapus-berkas="' + i + '" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Hapus</button>' +
-        '</div>').join('') +
-        '<datalist id="surat-label-daftar"><option value="Surat Pusat"></option><option value="Lampiran"></option></datalist>';
-      wadah.querySelectorAll('[data-label-berkas]').forEach((inp) => inp.addEventListener('change', () => { berkasList[Number(inp.getAttribute('data-label-berkas'))].label = inp.value.trim() || 'Surat Pusat'; }));
+        '</div>').join('');
       wadah.querySelectorAll('[data-hapus-berkas]').forEach((btn) => btn.addEventListener('click', () => { berkasList.splice(Number(btn.getAttribute('data-hapus-berkas')), 1); renderBerkas(); }));
     }
     function tambahBerkas(files) {
@@ -590,12 +641,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     let sedangSusun = false;
     async function susun() {
       if (sedangSusun) return;
-      if (!berkasList.length) { showStatus('Unggah surat dari pusat dulu — atau isi formulir manual di bawah.', false); return; }
+      if (!berkasList.length) { showStatus('Unggah surat dari pusat dulu.', false); return; }
       if (!tujuan.semua && !tujuan.upt.length) { showStatus('Centang minimal satu UPT tujuan, atau pilih Semua Kepala UPT.', false); return; }
       sedangSusun = true;
       const btn = $('surat-btn-susun');
       const statusEl = $('surat-susun-status');
-      btn.disabled = true; btn.textContent = '✨ Menyusun…';
+      btn.disabled = true; btn.textContent = '✨ Membuat surat…';
       tampilPeringatan([]);
       try {
         const berkas = [];
@@ -611,15 +662,15 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               gambar.push({ label: b.label, dataUrl: g });
             }
             if (hasil.gambar.length) b.status = hasil.gambar.length + ' halaman pindai';
-            if (!hasil.teks && !hasil.gambar.length) { b.status = 'tidak terbaca'; peringatan.push('"' + b.file.name + '" tidak terbaca — lengkapi drafnya manual.'); }
+            if (!hasil.teks && !hasil.gambar.length) { b.status = 'tidak terbaca'; peringatan.push('"' + b.file.name + '" tidak terbaca.'); }
           } catch (e) {
             b.status = 'gagal dibaca';
-            peringatan.push('"' + b.file.name + '" gagal dibaca (' + (e && e.message ? e.message : 'galat') + ') — lengkapi drafnya manual.');
+            peringatan.push('"' + b.file.name + '" gagal dibaca (' + (e && e.message ? e.message : 'galat') + ').');
           }
           renderBerkas();
         }
         if (!berkas.length && !gambar.length) throw new Error('Tidak ada berkas yang terbaca — periksa berkasnya lalu coba lagi.');
-        statusEl.textContent = 'AI menyusun draf dari ' + berkas.length + ' berkas teks' + (gambar.length ? ' + ' + gambar.length + ' gambar pindai' : '') + '…';
+        statusEl.textContent = 'AI membuat surat dari ' + berkas.length + ' berkas teks' + (gambar.length ? ' + ' + gambar.length + ' gambar pindai' : '') + '…';
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 300000);
         let res;
@@ -640,18 +691,24 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (!res.ok || !hasil || !hasil.ok || !hasil.data) {
           // Gagal: isian formulir lama tidak disentuh.
           tampilPeringatan(peringatan.concat((hasil && hasil.peringatan) || []));
-          throw new Error((hasil && hasil.error) || 'Penyusunan draf gagal — coba tekan Susun Draf lagi.');
+          throw new Error((hasil && hasil.error) || 'Pembuatan surat gagal — coba tekan Buat Surat ke UPT lagi.');
         }
         isiForm(hasil.data);
         tampilPeringatan(peringatan.concat(hasil.peringatan || []));
-        statusEl.textContent = 'Draf tersusun — periksa formulir di bawah sebelum unduh.';
-        showStatus('Draf surat terisi dari susunan AI. Wajib periksa seluruh isi sebelum unduh.', true);
+        const hasilEl = $('surat-hasil');
+        if (hasilEl) {
+          hasilEl.classList.remove('hidden');
+          renderPratinjau();
+          hasilEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        statusEl.textContent = 'Surat jadi — periksa pratinjaunya di bawah, lalu unduh.';
+        showStatus('Surat ke UPT sudah jadi. Periksa pratinjaunya, lalu unduh DOCX/PDF.', true);
       } catch (e) {
         statusEl.textContent = '';
-        showStatus(e && e.name === 'AbortError' ? 'Penyusunan draf habis waktu (lebih dari 5 menit) — coba lagi.' : (e && e.message ? e.message : 'Penyusunan draf gagal.'), false);
+        showStatus(e && e.name === 'AbortError' ? 'Pembuatan surat habis waktu (lebih dari 5 menit) — coba lagi.' : (e && e.message ? e.message : 'Pembuatan surat gagal.'), false);
       } finally {
         sedangSusun = false;
-        btn.disabled = false; btn.textContent = '✨ Susun Draf dengan AI';
+        btn.disabled = false; btn.textContent = '✨ Buat Surat ke UPT';
       }
     }
 
@@ -1033,6 +1090,22 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     $('surat-tujuan-semua').addEventListener('change', () => aturTujuan(true));
     $('surat-tujuan-tertentu').addEventListener('change', () => aturTujuan(false));
     $('surat-btn-susun').addEventListener('click', susun);
+    const urutCepat = $('surat-nomor-urut-cepat');
+    if (urutCepat) urutCepat.addEventListener('input', () => {
+      dataSurat.nomorUrut = urutCepat.value.trim();
+      const kolom = document.querySelector('#surat-form [data-jalur="nomorUrut"]');
+      if (kolom) kolom.value = urutCepat.value;
+      susunNomorSurat();
+      perbaruiNomorSurat();
+      renderPratinjau();
+    });
+    const btnEdit = $('surat-btn-edit');
+    if (btnEdit) btnEdit.addEventListener('click', () => {
+      const wadah = $('surat-edit-wadah');
+      const terbuka = wadah.classList.toggle('hidden') === false;
+      btnEdit.setAttribute('aria-expanded', String(terbuka));
+      btnEdit.textContent = terbuka ? '✏️ Tutup edit' : '✏️ Edit bila perlu';
+    });
     $('surat-btn-docx').addEventListener('click', () => {
       bacaForm();
       const galatNomor = galatNomorSurat();
@@ -1053,7 +1126,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // Kait uji lokal headless (data dummy saja).
     window.__suratUptUji = {
       tambahBerkas, susun, isiForm, bacaForm, buatDocxSurat, buatPdfSurat,
-      susunNomorSurat, galatNomorSurat, perbaruiNomorSurat,
+      susunNomorSurat, galatNomorSurat, perbaruiNomorSurat, renderPratinjau, renderForm,
       prosesBerkas, tebakLabel, barisTujuan, aturTujuan, namaBerkasSurat,
       getData: () => dataSurat,
       getBerkas: () => berkasList,
