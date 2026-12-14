@@ -77,6 +77,7 @@
       { slug: 'poster', label: 'Buat Poster' },
       { slug: 'litmas', label: 'Litmas' },
       { slug: 'binwas', label: 'Pembimbingan & Pengawasan' },
+      { slug: 'surat-upt', label: 'Surat ke UPT' },
     ];
     let aksesAplikasi = [];
     let sumberLogin = null;
@@ -1144,6 +1145,7 @@
         '/portal/aplikasi-pendukung/app-buat-poster': ['poster', 'Buat Poster'],
         '/portal/aplikasi-pendukung/app-litmas': ['litmas', 'Litmas'],
         '/portal/aplikasi-pendukung/app-pembimbingan-pengawasan': ['binwas', 'Pembimbingan & Pengawasan'],
+        '/portal/aplikasi-pendukung/app-surat-upt': ['surat-upt', 'Surat ke UPT'],
       };
       const appHalaman = APLIKASI_HALAMAN[pathHalaman];
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {

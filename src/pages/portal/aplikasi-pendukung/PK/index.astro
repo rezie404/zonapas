@@ -31,12 +31,19 @@ const APLIKASI = [
     ikon: '📍',
     href: '/portal/aplikasi-pendukung/app-pembimbingan-pengawasan/',
   },
+  {
+    slug: 'surat-upt',
+    nama: 'Surat ke UPT',
+    deskripsi: 'Susun surat Kanwil ke Kepala UPT dari surat pusat (draf AI), periksa formulirnya, lalu unduh DOCX/PDF sesuai template surat Kanwil.',
+    ikon: '✉️',
+    href: '/portal/aplikasi-pendukung/app-surat-upt/',
+  },
 ];
 ---
 
 <BaseLayout
   title="PK"
-  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas dan Litmas Kanwil Ditjenpas Bengkulu."
+  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas, Litmas, Pembimbingan & Pengawasan, dan Surat ke UPT Kanwil Ditjenpas Bengkulu."
 >
   <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
        ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
@@ -48,7 +55,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">PK</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung, dan Pembimbingan & Pengawasan untuk wajib lapor serta pemantauan tahapan klien.
+        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung, Pembimbingan & Pengawasan untuk wajib lapor serta pemantauan tahapan klien, dan Surat ke UPT untuk menyusun surat Kanwil ke Kepala UPT dari surat pusat.
       </p>
     </div>
 
@@ -128,7 +135,7 @@ const APLIKASI = [
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=32"></script>
+  <script is:inline src="/kelola-umum.js?v=33"></script>
   <script>
     // Filter kartu menu PK per aplikasi (29 Nov 2026): hanya kartu aplikasi
     // yang diizinkan untuk akun ini yang tampil.
