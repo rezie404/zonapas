@@ -464,7 +464,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (!nomor) {
         const pola = teks.match(/\b[A-Z]{2,5}(?:\.[A-Z0-9]{1,4})*-[A-Z]{2,4}\.\d{2}\.\d{2}-\d+\b/)
           || teks.match(/\b[A-Z]{2,5}-\d+\.[A-Z]{2}\.\d{2}\.\d{2}\b/)
-          || teks.match(/\b[A-Z]{2,5}(?:\/[A-Z0-9.]+)+\/?\d{4}\b/);
+          || teks.match(/\b[A-Z]{2,5}(?:\.\d{1,3})?(?:\/[A-Z0-9]+(?:\.[A-Z0-9]+)*)+\/?\d{4}\b/);
         if (pola) nomor = pola[0];
       }
       let tanggal = '';
@@ -482,7 +482,28 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const dekat = i >= 0 ? teks.slice(i, i + 400).match(polaTanggal) : null;
         if (dekat) tanggal = dekat[1];
       }
-      return { nomor, tanggal: tanggal.replace(/\s+/g, ' ').trim() };
+      // Sifat + hal dari kepala surat: label bisa berkelompok di
+      // depan nilai (ekstraksi PDF tabel), jadi cari nilai sesudah
+      // titik dua di bagian atas surat.
+      const kepala = teks.slice(0, 2500);
+      let sifat = '';
+      const cocokSifat = kepala.match(/sifat\s*[:.]\s*(sangat\s+segera|segera|biasa)\b/i)
+        || kepala.match(/:\s*(sangat\s+segera|segera|biasa)\b/i);
+      if (cocokSifat) {
+        const s = cocokSifat[1].toLowerCase().replace(/\s+/g, ' ');
+        sifat = s === 'sangat segera' ? 'Sangat Segera' : s === 'biasa' ? 'Biasa' : 'Segera';
+      }
+      let hal = '';
+      const cocokHal = kepala.match(/hal\s*[:.]\s*([^\n]{5,300}?)(?=\s+Yth\b|\s+Kepada\b|$)/i)
+        || kepala.match(/:\s*(Penyampaian\s+[^\n]{5,300}?)(?=\s+Yth\b|\s+Kepada\b|$)/i);
+      if (cocokHal) {
+        hal = cocokHal[1].replace(/\s+/g, ' ').trim();
+        const potong = hal.lastIndexOf(': ');
+        if (potong > 0 && ((nomor && hal.slice(0, potong).includes(nomor)) || /\b(sangat segera|segera|biasa)\b/i.test(hal.slice(0, potong)))) {
+          hal = hal.slice(potong + 2).trim();
+        }
+      }
+      return { nomor, tanggal: tanggal.replace(/\s+/g, ' ').trim(), sifat, hal };
     }
     function lengkapiPembuka(pembuka, rujukan) {
       let t = String(pembuka || '').trim();
@@ -536,7 +557,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (typeof h[k] === 'string' && h[k].trim()) d[k] = h[k].trim();
       }
       const nomorPusat = h.suratPusat && typeof h.suratPusat.nomor === 'string' ? h.suratPusat.nomor : '';
-      const cocokPusat = nomorPusat.trim().toUpperCase().match(/(?:^|[-.])([A-Z]{2,4})\.(\d{2}\.\d{2})(?:-|$)/);
+      const cocokPusat = nomorPusat.trim().toUpperCase().match(/(?:^|[-.\/])([A-Z]{2,4})\.(\d{2}\.\d{2})(?:[-.\/]|$)/);
       const cocokNomor = typeof h.nomor === 'string'
         ? h.nomor.trim().toUpperCase().match(/^WP\.08-([A-Z]{2,4})\.(\d{2}\.\d{2})-/) : null;
       const kodeUsulan = cocokPusat ? cocokPusat[1]
@@ -577,11 +598,46 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       }
       // Nomor + tanggal surat pusat wajib terisi: AI kosong ->
       // pola dari teks unggahan, lalu lengkapi kalimat pembuka.
-      if ((!d.suratPusat.nomor || !d.suratPusat.tanggal) && teksMentah) {
+      // Sifat mengikuti surat pusat persis (termasuk Biasa); hal
+      // terpotong dilengkapi utuh; pengirim Sekretariat Jenderal
+      // diluruskan jadi Sekretaris Jenderal bila berkas menyebutnya.
+      if (teksMentah) {
         const rujukan = ekstrakRujukanPusat(teksMentah);
-        if (!d.suratPusat.nomor && rujukan.nomor) d.suratPusat.nomor = rujukan.nomor;
+        if (!d.suratPusat.nomor && rujukan.nomor) {
+          d.suratPusat.nomor = rujukan.nomor;
+          const cocokPola = rujukan.nomor.toUpperCase().match(/(?:^|[-.\/])([A-Z]{2,4})\.(\d{2}\.\d{2})(?:[-.\/]|$)/);
+          if (cocokPola) {
+            if (PILIHAN_KODE_MASALAH.some(([kode]) => kode === cocokPola[1])) {
+              d.kodeMasalahPilihan = cocokPola[1];
+              d.kodeMasalahSendiri = '';
+            } else {
+              d.kodeMasalahPilihan = 'SENDIRI';
+              d.kodeMasalahSendiri = cocokPola[1];
+            }
+            d.kodeAngka = cocokPola[2];
+            susunNomorSurat(d);
+          }
+        }
         if (!d.suratPusat.tanggal && rujukan.tanggal) d.suratPusat.tanggal = rujukan.tanggal;
+        if (rujukan.sifat) d.sifat = rujukan.sifat;
+        if (rujukan.hal) {
+          const awalan = (t) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+          if (!d.suratPusat.hal || (rujukan.hal.length > d.suratPusat.hal.length && awalan(rujukan.hal).startsWith(awalan(d.suratPusat.hal)))) {
+            d.suratPusat.hal = rujukan.hal;
+          }
+          if (!d.hal || (rujukan.hal.length > d.hal.length && awalan(rujukan.hal).startsWith(awalan(d.hal)))) {
+            d.hal = rujukan.hal;
+          }
+        }
+        if (/sekretariat jenderal/i.test(d.suratPusat.pengirim) && /sekretaris jenderal/i.test(teksMentah)) {
+          d.suratPusat.pengirim = d.suratPusat.pengirim.replace(/sekretariat jenderal/i, 'Sekretaris Jenderal');
+        }
+        if (/Surat Sekretariat Jenderal/i.test(d.isiPembuka) && /sekretaris jenderal/i.test(teksMentah)) {
+          d.isiPembuka = d.isiPembuka.replace(/Surat Sekretariat Jenderal/i, 'Surat Sekretaris Jenderal');
+        }
       }
+      // Lampiran selalu 1 (satu) berkas: surat pusat dilampirkan.
+      d.lampiran = '1 (satu) berkas';
       d.isiPembuka = lengkapiPembuka(d.isiPembuka, d.suratPusat);
       renderForm();
       return dataSurat;
