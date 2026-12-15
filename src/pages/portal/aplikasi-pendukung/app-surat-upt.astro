@@ -509,7 +509,18 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       let t = String(pembuka || '').trim();
       const nomor = String((rujukan && rujukan.nomor) || '').trim();
       const tanggal = String((rujukan && rujukan.tanggal) || '').trim();
-      if (!t || (!nomor && !tanggal)) return t;
+      if (!t) return t;
+      // Nomor/tanggal karangan AI diganti nilai pola dari berkas.
+      if (nomor) {
+        t = t.replace(/Nomor:\s*([A-Za-z0-9][A-Za-z0-9.\/-]*[A-Za-z0-9])/, (m, n) =>
+          (n === nomor || !/\d/.test(n) || !/[-.\/]/.test(n)) ? m : 'Nomor: ' + nomor);
+      }
+      if (tanggal) {
+        const bulan = 'Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember';
+        const polaTgl = new RegExp('tanggal\\s+(\\d{1,2}\\s+(?:' + bulan + ')\\s+\\d{4})', 'i');
+        t = t.replace(polaTgl, (m, tg) => tg.toLowerCase() === tanggal.toLowerCase() ? m : 'tanggal ' + tanggal);
+      }
+      if (!nomor && !tanggal) return t.replace(/\s{2,}/g, ' ').trim();
       if (nomor && tanggal) t = t.replace(/nomor\s*:\s*tanggal\b/i, 'Nomor: ' + nomor + ' tanggal ' + tanggal);
       if (nomor && !t.includes(nomor)) t = t.replace(/nomor\s*:\s*(?=tanggal\b|perihal\b|[,.;])/i, 'Nomor: ' + nomor + ' ');
       if (tanggal && !t.includes(tanggal)) t = t.replace(/tanggal\s+(?=perihal\b)/i, 'tanggal ' + tanggal + ' ');
@@ -603,7 +614,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // diluruskan jadi Sekretaris Jenderal bila berkas menyebutnya.
       if (teksMentah) {
         const rujukan = ekstrakRujukanPusat(teksMentah);
-        if (!d.suratPusat.nomor && rujukan.nomor) {
+        if (rujukan.nomor && rujukan.nomor !== d.suratPusat.nomor) {
           d.suratPusat.nomor = rujukan.nomor;
           const cocokPola = rujukan.nomor.toUpperCase().match(/(?:^|[-.\/])([A-Z]{2,4})\.(\d{2}\.\d{2})(?:[-.\/]|$)/);
           if (cocokPola) {
@@ -618,7 +629,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             susunNomorSurat(d);
           }
         }
-        if (!d.suratPusat.tanggal && rujukan.tanggal) d.suratPusat.tanggal = rujukan.tanggal;
+        if (rujukan.tanggal) d.suratPusat.tanggal = rujukan.tanggal;
         if (rujukan.sifat) d.sifat = rujukan.sifat;
         if (rujukan.hal) {
           const awalan = (t) => t.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -626,6 +637,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
             d.suratPusat.hal = rujukan.hal;
           }
           if (!d.hal || (rujukan.hal.length > d.hal.length && awalan(rujukan.hal).startsWith(awalan(d.hal)))) {
+            if (d.hal && d.isiPembuka.includes(d.hal)) {
+              d.isiPembuka = d.isiPembuka.split(d.hal).join(rujukan.hal);
+            }
             d.hal = rujukan.hal;
           }
         }
