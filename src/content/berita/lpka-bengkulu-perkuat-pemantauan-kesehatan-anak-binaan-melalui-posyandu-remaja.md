@@ -13,6 +13,7 @@ breakingSince: "2026-12-15T06:31:25.044Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 751
 ---
 
 **Bengkulu** – Memperkuat pemantauan kesehatan Anak Binaan menjadi salah satu perhatian Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu. Komitmen tersebut diwujudkan melalui kegiatan Posyandu Remaja (Posrem) yang bekerja sama dengan Perkumpulan Keluarga Berencana Indonesia (PKBI) dan Puskesmas Bentiring, Selasa (15/12/2026).
