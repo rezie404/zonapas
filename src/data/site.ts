@@ -2,23 +2,28 @@ export interface Category {
   name: string;
   slug: string;
   color: string;
+  colorDark: string;
   description: string;
 }
 
+// colorDark = varian terang warna kategori untuk mode malam (16 Des 2026):
+// warna asli terlalu gelap di latar gelap (Pembinaan #0A2540 kontras 1,21:1),
+// label kategori memakai colorDark saat .dark lewat kelas .label-kategori
+// di global.css. Mode terang tetap memakai color seperti sebelumnya.
 export const CATEGORIES: Category[] = [
-  { name: 'Pembinaan', slug: 'pembinaan', color: '#0A2540', description: 'Pembinaan warga binaan: kepribadian, kemandirian, dan program pembinaan di Lapas, Rutan, dan LPKA.' },
-  { name: 'Pengamanan', slug: 'pengamanan', color: '#8B1E1E', description: 'Pengamanan dan intelijen pemasyarakatan: deteksi dini, pengawasan, dan kesiapsiagaan.' },
-  { name: 'Pelayanan', slug: 'pelayanan', color: '#0E7C5B', description: 'Pelayanan pemasyarakatan: layanan kunjungan, hak warga binaan, dan layanan publik.' },
-  { name: 'Integrasi & Remisi', slug: 'integrasi-remisi', color: '#7C3AED', description: 'Program integrasi (Pembebasan Bersyarat, Cuti Bersyarat) dan remisi bagi warga binaan.' },
-  { name: 'Kepegawaian', slug: 'kepegawaian', color: '#B45309', description: 'Kepegawaian: pembinaan pegawai, disiplin, dan pengembangan SDM pemasyarakatan.' },
-  { name: 'Sinergi', slug: 'sinergi', color: '#0369A1', description: 'Sinergi dan kerja sama Kanwil Ditjenpas Bengkulu dengan pemerintah daerah dan instansi lain.' },
-  { name: 'Kegiatan UPT', slug: 'kegiatan-upt', color: '#15803D', description: 'Kegiatan dan liputan dari UPT Pemasyarakatan di lingkungan Kanwil Ditjenpas Bengkulu.' },
-  { name: 'Pengembangan Kompetensi', slug: 'pengembangan-kompetensi', color: '#0F766E', description: 'Pengembangan kompetensi pegawai dan warga binaan: pelatihan, bimbingan teknis, dan peningkatan kapasitas.' },
-  { name: 'Edukasi', slug: 'edukasi', color: '#BE185D', description: 'Edukasi dan penyuluhan pemasyarakatan bagi masyarakat, pegawai, dan warga binaan.' },
-  { name: 'Pembimbingan', slug: 'pembimbingan', color: '#4338CA', description: 'Pembimbingan warga binaan dan pegawai: pendampingan, konseling, dan pembinaan berkelanjutan.' },
-  { name: 'Sosial', slug: 'sosial', color: '#C026D3', description: 'Kegiatan sosial dan kemasyarakatan: bakti sosial, bantuan sosial, gotong royong, dan kepedulian terhadap masyarakat.' },
-  { name: 'IPKEMINDO', slug: 'ipkemindo', color: '#A16207', description: 'Kegiatan dan berita Ikatan Pembimbing Kemasyarakatan Indonesia (IPKEMINDO): kongres, musyawarah, dan kegiatan organisasi DPW IPKEMINDO Bengkulu.' },
-  { name: 'Umum', slug: 'umum', color: '#64748B', description: 'Berita umum pemasyarakatan yang tidak masuk kategori khusus.' },
+  { name: 'Pembinaan', slug: 'pembinaan', color: '#0A2540', colorDark: '#93C5FD', description: 'Pembinaan warga binaan: kepribadian, kemandirian, dan program pembinaan di Lapas, Rutan, dan LPKA.' },
+  { name: 'Pengamanan', slug: 'pengamanan', color: '#8B1E1E', colorDark: '#FCA5A5', description: 'Pengamanan dan intelijen pemasyarakatan: deteksi dini, pengawasan, dan kesiapsiagaan.' },
+  { name: 'Pelayanan', slug: 'pelayanan', color: '#0E7C5B', colorDark: '#6EE7B7', description: 'Pelayanan pemasyarakatan: layanan kunjungan, hak warga binaan, dan layanan publik.' },
+  { name: 'Integrasi & Remisi', slug: 'integrasi-remisi', color: '#7C3AED', colorDark: '#C4B5FD', description: 'Program integrasi (Pembebasan Bersyarat, Cuti Bersyarat) dan remisi bagi warga binaan.' },
+  { name: 'Kepegawaian', slug: 'kepegawaian', color: '#B45309', colorDark: '#FCD34D', description: 'Kepegawaian: pembinaan pegawai, disiplin, dan pengembangan SDM pemasyarakatan.' },
+  { name: 'Sinergi', slug: 'sinergi', color: '#0369A1', colorDark: '#38BDF8', description: 'Sinergi dan kerja sama Kanwil Ditjenpas Bengkulu dengan pemerintah daerah dan instansi lain.' },
+  { name: 'Kegiatan UPT', slug: 'kegiatan-upt', color: '#15803D', colorDark: '#86EFAC', description: 'Kegiatan dan liputan dari UPT Pemasyarakatan di lingkungan Kanwil Ditjenpas Bengkulu.' },
+  { name: 'Pengembangan Kompetensi', slug: 'pengembangan-kompetensi', color: '#0F766E', colorDark: '#5EEAD4', description: 'Pengembangan kompetensi pegawai dan warga binaan: pelatihan, bimbingan teknis, dan peningkatan kapasitas.' },
+  { name: 'Edukasi', slug: 'edukasi', color: '#BE185D', colorDark: '#F9A8D4', description: 'Edukasi dan penyuluhan pemasyarakatan bagi masyarakat, pegawai, dan warga binaan.' },
+  { name: 'Pembimbingan', slug: 'pembimbingan', color: '#4338CA', colorDark: '#A5B4FC', description: 'Pembimbingan warga binaan dan pegawai: pendampingan, konseling, dan pembinaan berkelanjutan.' },
+  { name: 'Sosial', slug: 'sosial', color: '#C026D3', colorDark: '#F0ABFC', description: 'Kegiatan sosial dan kemasyarakatan: bakti sosial, bantuan sosial, gotong royong, dan kepedulian terhadap masyarakat.' },
+  { name: 'IPKEMINDO', slug: 'ipkemindo', color: '#A16207', colorDark: '#FDE047', description: 'Kegiatan dan berita Ikatan Pembimbing Kemasyarakatan Indonesia (IPKEMINDO): kongres, musyawarah, dan kegiatan organisasi DPW IPKEMINDO Bengkulu.' },
+  { name: 'Umum', slug: 'umum', color: '#64748B', colorDark: '#CBD5E1', description: 'Berita umum pemasyarakatan yang tidak masuk kategori khusus.' },
 ];
 
 export function categoryByName(name: string): Category | undefined {

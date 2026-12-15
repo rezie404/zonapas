@@ -105,3 +105,20 @@ html[data-font="charm"] { --font-sans: "Charm", "Plus Jakarta Sans", ui-sans-ser
   border-radius: 0.75rem;
   margin: 0 0 1.25rem;
 }
+
+/* Label kategori (16 Des 2026): warna kategori asli terlalu gelap di mode
+   malam sehingga tidak terbaca. Elemen label memasang variabel --kat
+   (warna asli) dan --kat-gelap (varian terang colorDark di site.ts);
+   mode terang memakai --kat, mode gelap (.dark) memakai --kat-gelap. */
+.label-kategori {
+  color: var(--kat);
+}
+.dark .label-kategori {
+  color: var(--kat-gelap);
+}
+.garis-kategori {
+  border-color: var(--kat);
+}
+.dark .garis-kategori {
+  border-color: var(--kat-gelap);
+}

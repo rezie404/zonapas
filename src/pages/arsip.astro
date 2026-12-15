@@ -82,7 +82,7 @@ const totalBerita = all.length;
                     return (
                       <li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                         {cat && (
-                          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="shrink-0 text-xs font-bold uppercase tracking-wide" style={`color:${cat.color}`}>
+                          <a href={`/${cat.slug}/`} data-i18n={`kategori.${cat.slug}`} class="label-kategori shrink-0 text-xs font-bold uppercase tracking-wide" style={`--kat:${cat.color};--kat-gelap:${cat.colorDark}`}>
                             {cat.name}
                           </a>
                         )}

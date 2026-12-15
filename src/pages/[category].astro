@@ -31,8 +31,8 @@ const jsonLd = {
       <span class="font-semibold text-slate-800 dark:text-slate-200" data-i18n={`kategori.${cat.slug}`}>{cat.name}</span>
     </nav>
 
-    <div class="mt-4 border-b-4 pb-3" style={`border-color:${cat.color}`}>
-      <h1 class="text-3xl font-black uppercase tracking-tight" style={`color:${cat.color}`} data-i18n={`kategori.${cat.slug}`}>{cat.name}</h1>
+    <div class="garis-kategori mt-4 border-b-4 pb-3" style={`--kat:${cat.color};--kat-gelap:${cat.colorDark}`}>
+      <h1 class="label-kategori text-3xl font-black uppercase tracking-tight" style={`--kat:${cat.color};--kat-gelap:${cat.colorDark}`} data-i18n={`kategori.${cat.slug}`}>{cat.name}</h1>
       <p class="mt-1 text-slate-600 dark:text-slate-400" data-i18n={`kategori_deskripsi.${cat.slug}`}>{cat.description}</p>
     </div>
 

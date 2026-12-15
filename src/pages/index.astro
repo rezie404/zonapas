@@ -173,8 +173,8 @@ const formatTanggalVideo = (d: Date) =>
           const [first, ...rest] = items;
           return (
             <section class="pt-8" aria-label={`Berita ${cat.name}`}>
-              <div class="mb-4 flex items-center justify-between border-b-2 pb-2" style={`border-color:${cat.color}`}>
-                <h2 class="text-xl font-black uppercase tracking-tight" style={`color:${cat.color}`} data-i18n={`kategori.${cat.slug}`}>{cat.name}</h2>
+              <div class="garis-kategori mb-4 flex items-center justify-between border-b-2 pb-2" style={`--kat:${cat.color};--kat-gelap:${cat.colorDark}`}>
+                <h2 class="label-kategori text-xl font-black uppercase tracking-tight" style={`--kat:${cat.color};--kat-gelap:${cat.colorDark}`} data-i18n={`kategori.${cat.slug}`}>{cat.name}</h2>
                 <a href={`/${cat.slug}/`} data-i18n="beranda.lihat_semua" class="text-sm font-bold text-[#D9232E] hover:underline">Lihat Semua &rarr;</a>
               </div>
               <div class="grid gap-4 sm:grid-cols-2">
