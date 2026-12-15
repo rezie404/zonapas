@@ -13,6 +13,7 @@ breakingSince: "2026-12-15T09:34:34.200Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 752
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti kegiatan sosialisasi pengisian Survei Indeks BerAKHLAK melalui aplikasi Star-ASN pada Selasa (15/12/2026). Kegiatan ini dilaksanakan sebagai upaya memberikan pemahaman kepada aparatur sipil negara (ASN) mengenai tata cara pengisian survei sekaligus mendorong penguatan penerapan nilai-nilai dasar ASN BerAKHLAK di lingkungan kerja.
