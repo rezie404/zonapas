@@ -1,6 +1,6 @@
 ---
 title: "Kakanwil Ditjenpas Bengkulu Hadiri, Rakor Pengendalian Capaian Kinerja Kemenimipas Akhir Tahun 2026"
-summary: "Bengkulu – Jakarta – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menghadiri Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian…"
+summary: "Jakarta – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menghadiri Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian Imigrasi dan…"
 category: "Umum"
 tags: ["Umum", "Kanwil"]
 author: "Miko Andriansyah"
@@ -13,10 +13,9 @@ breakingSince: "2026-12-16T10:33:47.039Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
-jurnalpas_id: 758
 ---
 
-**Bengkulu** – Jakarta – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menghadiri Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian Imigrasi dan Pemasyarakatan Akhir Tahun 2026 pada 14–16 Desember 2026 di Hotel Aryaduta Menteng, Jakarta. Kegiatan ini diikuti jajaran pimpinan dan Kepala Kantor Wilayah Imigrasi serta Pemasyarakatan.
+**Jakarta** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menghadiri Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian Imigrasi dan Pemasyarakatan Akhir Tahun 2026 pada 14–16 Desember 2026 di Hotel Aryaduta Menteng, Jakarta. Kegiatan ini diikuti jajaran pimpinan dan Kepala Kantor Wilayah Imigrasi serta Pemasyarakatan.
 
 Rapat koordinasi ini membahas evaluasi capaian kinerja kementerian serta penyusunan Perjanjian Kinerja, Rencana Aksi, Manajemen Risiko, dan Program Aksi Prioritas Tahun 2027. Pembahasan tersebut menjadi landasan dalam memperkuat perencanaan dan pelaksanaan tugas di lingkungan Kementerian Imigrasi dan Pemasyarakatan.
 
