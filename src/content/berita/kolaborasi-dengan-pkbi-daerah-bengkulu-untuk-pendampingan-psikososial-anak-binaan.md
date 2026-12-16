@@ -13,6 +13,7 @@ breakingSince: "2026-12-16T04:37:04.464Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 754
 ---
 
 **Bengkulu** – Setiap anak berhak mendapat kesempatan untuk tumbuh dan menjadi pribadi yang lebih baik. Semangat itulah yang terus dihidupkan LPKA Kelas II Bengkulu melalui penguatan program pembinaan kepribadian berbasis pendampingan psikososial. 
