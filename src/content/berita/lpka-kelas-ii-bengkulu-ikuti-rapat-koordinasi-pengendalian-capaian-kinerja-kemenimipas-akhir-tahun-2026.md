@@ -13,6 +13,7 @@ breakingSince: "2026-12-16T05:12:52.351Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 757
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu mengikuti Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian Imigrasi dan Pemasyarakatan Akhir Tahun 2026 yang dilaksanakan secara daring melalui Zoom Meeting. Kegiatan ini mengusung tema "Akselerasi Kinerja Kementerian Imigrasi dan Pemasyarakatan dalam Mendukung Pertumbuhan Berkualitas melalui Layanan Keimigrasian Ramah Investasi dan Industri serta Pemasyarakatan yang Produktif".
