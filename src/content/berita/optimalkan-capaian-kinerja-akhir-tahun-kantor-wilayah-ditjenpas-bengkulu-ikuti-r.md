@@ -13,6 +13,7 @@ breakingSince: "2026-12-16T05:09:55.266Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 755
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengikuti Rapat Koordinasi Pengendalian Capaian Kinerja Kementerian Imigrasi dan Pemasyarakatan Akhir Tahun 2026 pada Rabu (16/12/2026). Kegiatan ini menjadi bagian dari upaya penguatan koordinasi dan pengendalian pelaksanaan program kerja serta pencapaian target kinerja di lingkungan Kementerian Imigrasi dan Pemasyarakatan.
