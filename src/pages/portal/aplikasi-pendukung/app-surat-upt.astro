@@ -631,7 +631,8 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (!pustakaDimuat[src]) {
         pustakaDimuat[src] = new Promise((resolve, reject) => {
           const s = document.createElement('script');
-          s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Pustaka gagal dimuat — periksa koneksi lalu coba lagi.'));
+          s.src = src; s.onload = resolve;
+          s.onerror = () => { delete pustakaDimuat[src]; reject(new Error('Pustaka gagal dimuat — periksa koneksi lalu coba lagi.')); };
           document.head.appendChild(s);
         });
       }
@@ -690,14 +691,16 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       for (let i = 1; i <= jumlah; i++) {
         const halaman = await doc.getPage(i);
         const vpAwal = halaman.getViewport({ scale: 1 });
-        const skala = Math.min(2, 1240 / vpAwal.width);
+        // Lebar 1600 + kualitas 0,85 (16 Des 2026): render 1100/0,78
+        // membuat teks kecil surat pindai sulit dibaca AI vision.
+        const skala = Math.min(3, 1600 / vpAwal.width);
         const vp = halaman.getViewport({ scale: skala });
         const kanvas = document.createElement('canvas');
         kanvas.width = Math.floor(vp.width); kanvas.height = Math.floor(vp.height);
         const ctx = kanvas.getContext('2d');
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
         await halaman.render({ canvasContext: ctx, viewport: vp }).promise;
-        gambar.push(kanvasKeJpeg(kanvas, 0.82));
+        gambar.push(kanvasKeJpeg(kanvas, 0.85));
       }
       return { teks: '', gambar };
     }
@@ -731,8 +734,22 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         const berkas = [];
         const gambar = [];
         const peringatan = [];
+        const sidikTerlihat = new Set();
         for (const b of berkasList) {
           statusEl.textContent = 'Membaca ' + b.file.name + '…';
+          // Berkas yang sama diunggah dua kali (nama beda, isi sama)
+          // cukup dibaca/dikirim sekali — duplikatnya dilewati supaya
+          // AI tidak bekerja dua kali untuk surat yang sama.
+          try {
+            const sidik = b.file.size + ':' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.file.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
+            if (sidikTerlihat.has(sidik)) {
+              b.status = 'duplikat — dilewati';
+              peringatan.push('"' + b.file.name + '" sama persis dengan berkas sebelumnya — cukup dikirim sekali.');
+              renderBerkas();
+              continue;
+            }
+            sidikTerlihat.add(sidik);
+          } catch { /* sidik gagal: lanjut baca seperti biasa */ }
           try {
             const hasil = await prosesBerkas(b);
             if (hasil.teks) { berkas.push({ label: b.label, teks: hasil.teks }); b.status = 'teks terbaca'; }
@@ -750,22 +767,33 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         }
         if (!berkas.length && !gambar.length) throw new Error('Tidak ada berkas yang terbaca — periksa berkasnya lalu coba lagi.');
         statusEl.textContent = 'AI membuat surat dari ' + berkas.length + ' berkas teks' + (gambar.length ? ' + ' + gambar.length + ' gambar pindai' : '') + '…';
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 300000);
+        const badanKirim = JSON.stringify({
+          berkas,
+          gambar,
+          tujuan: { semua: tujuan.semua, upt: tujuan.semua ? [] : DAFTAR_UPT.filter((u) => tujuan.upt.includes(u)) },
+        });
+        // Koneksi putus di tengah jalan ("Failed to fetch") dicoba
+        // lagi sekali otomatis; galat jaringan tidak ditampilkan
+        // mentah ke pengguna.
         let res;
-        try {
-          res = await fetch('/redaksi/api/surat-upt/susun', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify({
-              berkas,
-              gambar,
-              tujuan: { semua: tujuan.semua, upt: tujuan.semua ? [] : DAFTAR_UPT.filter((u) => tujuan.upt.includes(u)) },
-            }),
-            signal: controller.signal,
-          });
-        } finally { clearTimeout(timer); }
+        for (let coba = 0; coba < 2; coba++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 150000);
+          try {
+            res = await fetch('/redaksi/api/surat-upt/susun', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              credentials: 'same-origin',
+              body: badanKirim,
+              signal: controller.signal,
+            });
+            break;
+          } catch (e) {
+            if (e && e.name === 'AbortError') throw e;
+            if (coba === 0) { statusEl.textContent = 'Koneksi ke server terputus — mencoba lagi…'; continue; }
+            throw new Error('Koneksi ke server terputus saat AI membuat surat. Periksa koneksi internet, lalu tekan Buat Surat ke UPT lagi.');
+          } finally { clearTimeout(timer); }
+        }
         const hasil = await res.json().catch(() => null);
         if (!res.ok || !hasil || !hasil.ok || !hasil.data) {
           // Gagal: isian formulir lama tidak disentuh.
@@ -784,7 +812,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         showStatus('Surat ke UPT sudah jadi. Periksa pratinjaunya, lalu unduh DOCX/PDF.', true);
       } catch (e) {
         statusEl.textContent = '';
-        showStatus(e && e.name === 'AbortError' ? 'Pembuatan surat habis waktu (lebih dari 5 menit) — coba lagi.' : (e && e.message ? e.message : 'Pembuatan surat gagal.'), false);
+        showStatus(e && e.name === 'AbortError' ? 'Pembuatan surat habis waktu — tekan Buat Surat ke UPT lagi.' : (e && e.message ? e.message : 'Pembuatan surat gagal.'), false);
       } finally {
         sedangSusun = false;
         btn.disabled = false; btn.textContent = '✨ Buat Surat ke UPT';
