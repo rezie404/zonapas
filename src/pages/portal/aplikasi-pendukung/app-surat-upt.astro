@@ -354,11 +354,11 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       let h = gridKolom(
         blokNomorSurat(d) +
         kolomInput('tanggal', 'Tanggal Surat', d.tanggal, { placeholder: 'mis. 15 Desember 2026' }) +
-        kolomInput('sifat', 'Sifat', d.sifat, { daftar: 'surat-sifat-daftar', placeholder: 'Sangat Segera / Segera / Biasa' }) +
+        kolomInput('sifat', 'Sifat', d.sifat, { daftar: 'surat-sifat-daftar', placeholder: 'Penting / Sangat Segera / Segera / Biasa' }) +
         kolomInput('lampiran', 'Lampiran', d.lampiran) +
         kolomInput('hal', 'Hal', d.hal, { lebar: true, placeholder: 'Hal surat ke UPT' })
       );
-      h += '<datalist id="surat-sifat-daftar"><option value="Sangat Segera"></option><option value="Segera"></option><option value="Biasa"></option></datalist>';
+      h += '<datalist id="surat-sifat-daftar"><option value="Penting"></option><option value="Sangat Segera"></option><option value="Segera"></option><option value="Biasa"></option></datalist>';
       h += kolomInput('isiPembuka', 'Isi Pembuka', d.isiPembuka, { area: true, rows: 5, placeholder: 'Menindaklanjuti Surat … Nomor: … tanggal … perihal …, disampaikan hal-hal sebagai berikut:' });
       h += kolomInput('poin', 'Poin (satu poin per baris, nomor otomatis)', (d.poin || []).join('\n'), { area: true, rows: 7, placeholder: 'Poin pertama\nPoin kedua' });
       h += kolomInput('isiPenutup', 'Isi Penutup', d.isiPenutup, { area: true, rows: 3 });
@@ -427,7 +427,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     function renderPratinjau() {
       const wadah = $('surat-pratinjau');
       if (!wadah) return;
-      const d = dataSurat;
+      const d = salinanSuratRapih(dataSurat);
       susunNomorSurat(d);
       const t = (v) => String(v ?? '').trim();
       const baris = [
@@ -448,16 +448,29 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         '',
       ];
       const poin = (d.poin || []).filter((x) => String(x).trim());
-      if (poin.length) poin.forEach((x, i) => baris.push((i + 1) + '. ' + String(x).trim()));
-      else baris.push('1.');
+      poin.forEach((x, i) => baris.push((i + 1) + '. ' + String(x).trim()));
       baris.push('', t(d.isiPenutup), '');
       baris.push('Paraf: ' + [0, 1, 2].map((i) => { const pf = (d.paraf && d.paraf[i]) || {}; return t(pf.jabatan) + (t(pf.tanggal) ? ' (' + t(pf.tanggal) + ')' : ''); }).join(' · '));
       baris.push(t(d.penandatanganJabatan), '', '', t(d.penandatanganNama));
-      wadah.textContent = baris.join('\n');
+      wadah.innerHTML = tautanHtml(baris.join('\n'));
     }
     // Cadangan pola nomor/tanggal surat pusat dari teks unggahan
     // bila AI/server gagal mengisinya — nomor + tanggal rujukan
     // wajib terisi di kalimat pembuka bila tertulis di berkas.
+    function normalisasiTanggalPusat(mentah) {
+      const t = String(mentah || '').replace(/\s+/g, ' ').trim();
+      const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const singkat = { jan:0, feb:1, mar:2, apr:3, mei:4, jun:5, jul:6, agu:7, agt:7, sep:8, sept:8, okt:9, nov:10, des:11 };
+      let m = t.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})$/);
+      if (m) {
+        const idx = namaBulan.findIndex((b) => b.toLowerCase() === m[2].toLowerCase());
+        const i2 = idx >= 0 ? idx : singkat[m[2].toLowerCase()];
+        if (i2 !== undefined && i2 >= 0) return Number(m[1]) + ' ' + namaBulan[i2] + ' ' + m[3];
+      }
+      m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      if (m && namaBulan[Number(m[2]) - 1]) return Number(m[1]) + ' ' + namaBulan[Number(m[2]) - 1] + ' ' + m[3];
+      return '';
+    }
     function ekstrakRujukanPusat(teksMentah) {
       const teks = String(teksMentah || '');
       const bulan = 'Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember';
@@ -471,21 +484,28 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         if (pola) nomor = pola[0];
       }
       let tanggal = '';
-      const polaTanggal = new RegExp('(\\d{1,2}\\s+(?:' + bulan + ')\\s+\\d{4})', 'i');
+      const polaTanggal = new RegExp('((?:\\d{1,2}\\s+(?:' + bulan + '|Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Agt|Sep|Sept|Okt|Nov|Des)\\.?\\s+\\d{4})|(?:(?<![\\w/.])\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{4}(?![\\w/])))', 'i');
+      const polaKota = new RegExp('[A-Z][A-Za-z. ]{2,30},\\s*' + polaTanggal.source, 'i');
       const labelTanggal = teks.match(new RegExp('tanggal\\s*[:.]\\s*' + polaTanggal.source, 'i'));
       if (labelTanggal) tanggal = labelTanggal[1];
       if (!tanggal) {
-        const atas = teks.slice(0, 2000);
-        const kotaTanggal = atas.match(new RegExp('[A-Z][A-Za-z. ]{2,30},\\s*' + polaTanggal.source, 'i'));
+        const kotaTanggal = teks.slice(0, 6000).match(polaKota);
         if (kotaTanggal) tanggal = kotaTanggal[1];
-        else { const pertama = atas.match(polaTanggal); if (pertama) tanggal = pertama[1]; }
       }
       if (!tanggal && nomor) {
         const i = teks.indexOf(nomor);
-        const dekat = i >= 0 ? teks.slice(i, i + 400).match(polaTanggal) : null;
+        const dekat = i >= 0 ? teks.slice(Math.max(0, i - 400), i + nomor.length + 800).match(polaTanggal) : null;
         if (dekat) tanggal = dekat[1];
       }
-      return { nomor, tanggal: tanggal.replace(/\s+/g, ' ').trim() };
+      if (!tanggal) {
+        const semuaKota = [...teks.matchAll(new RegExp(polaKota.source, 'gi'))];
+        if (semuaKota.length) tanggal = semuaKota[semuaKota.length - 1][1];
+      }
+      if (!tanggal) {
+        const pertama = teks.slice(0, 6000).match(polaTanggal);
+        if (pertama) tanggal = pertama[1];
+      }
+      return { nomor, tanggal: normalisasiTanggalPusat(tanggal) };
     }
     function lengkapiPembuka(pembuka, rujukan) {
       let t = String(pembuka || '').trim();
@@ -495,6 +515,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (nomor && tanggal) t = t.replace(/nomor\s*:\s*tanggal\b/i, 'Nomor: ' + nomor + ' tanggal ' + tanggal);
       if (nomor && !t.includes(nomor)) t = t.replace(/nomor\s*:\s*(?=tanggal\b|perihal\b|[,.;])/i, 'Nomor: ' + nomor + ' ');
       if (tanggal && !t.includes(tanggal)) t = t.replace(/tanggal\s+(?=perihal\b)/i, 'tanggal ' + tanggal + ' ');
+      if (tanggal && !t.includes(tanggal) && nomor && t.includes(nomor)) {
+        t = t.replace(nomor + ' perihal', nomor + ' tanggal ' + tanggal + ' perihal');
+      }
       return t.replace(/\s{2,}/g, ' ').trim();
     }
     // Daftar nama UPT satu-satu di isi pembuka (hasil AI menyebut
@@ -528,6 +551,40 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       }
       return hasil;
     }
+    // Tautan menyatu di pembuka dipindah jadi poin tersendiri
+    // (foto Bosque 16 Des 2026: tautan di pembuka + poin "1."
+    // kosong). Dipakai pratinjau/DOCX/PDF lewat salinan rapih.
+    function pindahkanTautanPembuka(pembuka, poin) {
+      let t = String(pembuka || '').trim();
+      const hasilPoin = gabungPoinSejenis(Array.isArray(poin) ? poin : []);
+      const tautan = [...t.matchAll(/https?:\/\/[^\s;]+(?:\s*\([^)]*\))?/g)]
+        .map((m) => m[0].trim().replace(/[.,;]+$/, ''));
+      if (!tautan.length) return { pembuka: t, poin: hasilPoin };
+      for (const u of tautan) if (!hasilPoin.includes(u)) hasilPoin.push(u);
+      t = t.replace(/https?:\/\/[^\s;]+(?:\s*\([^)]*\))?/g, ' ')
+        .replace(/\bdan\/atau\b/gi, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\s+([.,;:])/g, '$1')
+        .trim();
+      t = t.replace(/(?:\bdan\b\s*)?[.,;:]?\s*$/i, '').trim();
+      if (/link berikut$/i.test(t)) t += ':';
+      else if (!/link berikut:$/i.test(t)) t = t.replace(/[.,;:]?$/, '') + ' yang dapat diunduh melalui link berikut:';
+      return { pembuka: t.replace(/\s{2,}/g, ' ').trim(), poin: hasilPoin };
+    }
+    function salinanSuratRapih(d) {
+      // Tautan inline di pembuka dipertahankan (contoh benar
+      // Bosque dan/atau tanpa daftar); poin kosong dibuang.
+      return { ...d, poin: (d.poin || []).filter((x) => String(x).trim()) };
+    }
+    // Tautan aktif biru bergaris bawah untuk pratinjau/PDF.
+    function tautanHtml(teks) {
+      return esc(teks).replace(/https?:\/\/[^\s]+/g, (u) => {
+        const bersih = u.replace(/[.,;]+$/, '');
+        const ekor = u.slice(bersih.length);
+        const tampil = bersih.split(/([\/.?=&_-])/).map((r) => r.length > 14 ? r.replace(/(.{14})/g, '$1<wbr>') : r).join('<wbr>');
+        return '<a href="' + bersih + '" target="_blank" rel="noopener" style="color:#0563C1;text-decoration:underline;">' + tampil + '</a>' + ekor;
+      });
+    }
     // Isi formulir dari hasil AI: nilai kosong dari AI tidak menimpa
     // isian yang sudah ada (baku template / editan manual).
     function isiForm(hasil, teksMentah) {
@@ -559,7 +616,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // Nomor urut tidak pernah diambil dari AI; isian manual pengguna
       // dipertahankan. Nomor akhir selalu disusun dari bagian-bagiannya.
       susunNomorSurat(d);
-      if (Array.isArray(h.poin) && h.poin.length) d.poin = gabungPoinSejenis(daftarPoin(h.poin.join('\n')));
+      // Poin kosong dari hasil baru menimpa poin lama (tautan inline
+      // tanpa daftar) supaya poin sisa tidak tampil sebagai "1.".
+      if (Array.isArray(h.poin)) d.poin = gabungPoinSejenis(daftarPoin(h.poin.join('\n')));
       if (Array.isArray(h.paraf)) {
         d.paraf = [0, 1, 2].map((i) => {
           const p = h.paraf[i] && typeof h.paraf[i] === 'object' ? h.paraf[i] : {};
@@ -873,8 +932,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // Titik patah sesudah tanda baca tautan DAN tiap 14 karakter
       // pada ruas panjang (ID Drive dsb.) supaya Word benar-benar
       // bisa mematahkan tautan di mana pun baris berakhir.
-      return String(teks ?? '').replace(/https?:\/\/[^\s]+/g, (u) =>
-        u.replace(/([\/.?=&_-])/g, '$1\u200b').replace(/[^\u200b]{15,}/g, (r) => r.replace(/(.{14})/g, '$1\u200b')));
+      return String(teks ?? '').replace(/https?:\/\/[^\s]+/g, (u) => {
+        const pisah = u.indexOf('://') + 3;
+        return u.slice(0, pisah) + u.slice(pisah)
+          .replace(/([\/.?=&_-])/g, '$1\u200b')
+          .replace(/[^\u200b]{15,}/g, (r) => r.replace(/(.{14})/g, '$1\u200b'));
+      });
     }
     function base64KeBait(b64) {
       const bin = atob(b64);
@@ -888,6 +951,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // sesudah/sebelum (twip), indKiri/indBarisPertama/indGantung (twip),
     // garisBawahParagraf (garis kop), numId (numbering otomatis
     // Word), runAwal (run gambar lambang di paragraf kop pertama).
+    // Hyperlink asli Word (biru + garis bawah, bisa diklik):
+    // relasi eksternal dikumpulkan selama isiSuratXml berjalan,
+    // lalu ditulis dokumenDocx ke document.xml.rels.
+    let tautanDocx = [];
     function paraXml(teks, opts = {}) {
       const ukuran = Math.round((opts.ukuran || 11) * 2);
       const rata = opts.rata || 'both';
@@ -910,8 +977,33 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         (opts.tebal ? '<w:b/>' : '') + (opts.miring ? '<w:i/>' : '') +
         '<w:sz w:val="' + ukuran + '"/><w:szCs w:val="' + ukuran + '"/>' +
         (opts.garisBawah ? '<w:u w:val="single"/>' : '') + '</w:rPr>';
+      const rPrTautan = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' +
+        '<w:color w:val="0563C1"/><w:sz w:val="' + ukuran + '"/><w:szCs w:val="' + ukuran + '"/>' +
+        '<w:u w:val="single"/></w:rPr>';
+      const runTeks = (b) => b ? '<w:r>' + rPr + '<w:t xml:space="preserve">' + escXml(b) + '</w:t></w:r>' : '';
+      const runsBaris = (b) => {
+        let out = '';
+        let sisa = b;
+        // ZWSP titik patah tautan termasuk \s di JS; pola URL
+        // hanya berhenti di spasi/tab/baris biasa.
+        const pola = /https?:\/\/[^ \t\r\n]+/;
+        let m;
+        while ((m = pola.exec(sisa))) {
+          const mentah = m[0];
+          const bersih = mentah.replace(/\u200b+$/, '').replace(/[.,;]+$/, '');
+          const ekor = mentah.slice(bersih.length);
+          out += runTeks(sisa.slice(0, m.index));
+          const href = bersih.replace(/\u200b/g, '');
+          let idx = tautanDocx.indexOf(href);
+          if (idx < 0) { tautanDocx.push(href); idx = tautanDocx.length - 1; }
+          out += '<w:hyperlink r:id="rIdTautan' + (idx + 1) + '"><w:r>' + rPrTautan +
+            '<w:t xml:space="preserve">' + escXml(bersih) + '</w:t></w:r></w:hyperlink>' + runTeks(ekor);
+          sisa = sisa.slice(m.index + mentah.length);
+        }
+        return out + runTeks(sisa);
+      };
       const baris = String(teks ?? '').split('\n');
-      const runs = baris.map((b, i) => '<w:r>' + rPr + (i > 0 ? '<w:br/>' : '') + '<w:t xml:space="preserve">' + escXml(b) + '</w:t></w:r>').join('');
+      const runs = baris.map((b, i) => (i > 0 ? '<w:r>' + rPr + '<w:br/></w:r>' : '') + runsBaris(b)).join('');
       return '<w:p>' + pPr + (opts.runAwal || '') + runs + '</w:p>';
     }
     function narasiXml(teks, opts = {}) {
@@ -989,7 +1081,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       '<w:pgMar w:top="851" w:right="1440" w:bottom="1440" w:left="1440" w:header="709" w:footer="709" w:gutter="0"/>' +
       '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>';
 
-    function isiSuratXml(d) {
+    function isiSuratXml(d0) {
+      const d = salinanSuratRapih(d0);
+      tautanDocx = [];
       let h = kopXml();
       // Tabel nomor/sifat/lampiran/hal tanpa garis; tanggal di kanan
       // sebaris Nomor (kolom template 1244/284/4284/3119).
@@ -1014,11 +1108,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       // contoh), rata kiri-kanan.
       const poin = (d.poin || []).filter((p) => String(p).trim());
       const opsiPoin = { rata: 'both', spasiBaris: 360, sesudah: 0, indKiri: 284, indGantung: 284, numId: 1 };
-      if (!poin.length) {
-        h += paraXml('', opsiPoin);
-      } else {
-        poin.forEach((p) => { h += paraXml(patahTautan(String(p).trim()), opsiPoin); });
-      }
+      poin.forEach((p) => { h += paraXml(patahTautan(String(p).trim()), opsiPoin); });
       h += narasiXml(d.isiPenutup, { rata: 'both', spasiBaris: 360, sesudah: 0, indBarisPertama: 720 });
       h += paraXml('', { rata: 'both', spasiBaris: 360, sesudah: 0, indBarisPertama: 720 });
       h += paraXml('', { rata: 'left', spasiBaris: 360, sesudah: 0, indBarisPertama: 720 });
@@ -1064,6 +1154,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.jpeg"/>' +
         '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
+        tautanDocx.map((u, i) => '<Relationship Id="rIdTautan' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + escXml(u) + '" TargetMode="External"/>').join('') +
         '</Relationships>';
       const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
@@ -1137,10 +1228,10 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     }
     // Blok HTML A4 (794x1123 px pada 96dpi; margin atas 851 twip
     // = 57 px, bawah/kiri/kanan 1440 twip = 96 px; Arial 11pt).
-    function blokPdfSurat(d) {
+    function blokPdfSurat(d0) {
+      const d = salinanSuratRapih(d0);
       const blok = [];
-      const escTautan = (teks) => esc(teks).replace(/https?:\/\/[^\s]+/g, (u) =>
-        u.split(/([\/.?=&_-])/).map((r) => r.length > 14 ? r.replace(/(.{14})/g, '$1<wbr>') : r).join('<wbr>'));
+      const escTautan = (teks) => tautanHtml(teks);
       const P = (teks, gaya) => '<p style="margin:0;text-align:justify;overflow-wrap:anywhere;' + (gaya || '') + '">' + escTautan(teks).replace(/\n/g, '<br>') + '</p>';
       // Kop tabel 2 kolom seperti DOCX: lambang 0,75 inci (72 px)
       // di sel kiri sejajar tengah vertikal, teks kop tengah di
@@ -1185,9 +1276,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         '<li style="margin:0;padding-left:19px;text-indent:-19px;text-align:justify;overflow-wrap:anywhere;line-height:1.5;">' +
         '<span style="display:inline-block;width:19px;text-indent:0;">' + (i + 1) + '.</span>' +
         escTautan(teks) + '</li>';
-      blok.push(
+      if (poin.length) blok.push(
         '<ol style="margin:0;padding:0;list-style:none;">' +
-        (poin.length ? poin.map((p, i) => itemPoin(String(p).trim(), i)).join('') : itemPoin('', 0)) +
+        poin.map((p, i) => itemPoin(String(p).trim(), i)).join('') +
         '</ol>');
       narasi(d.isiPenutup);
       const paraf = [0, 1, 2].map((i) => (d.paraf && d.paraf[i]) || { jabatan: '', tanggal: '' });
@@ -1241,9 +1332,18 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
       for (let i = 0; i < halamanEls.length; i++) {
+        const kotakHalaman = halamanEls[i].getBoundingClientRect();
+        const tautanHalaman = Array.from(halamanEls[i].querySelectorAll('a[href]')).map((a) => {
+          const r = a.getBoundingClientRect();
+          return { url: a.href, x: r.left - kotakHalaman.left, y: r.top - kotakHalaman.top, w: r.width, h: r.height };
+        }).filter((t) => t.w > 0 && t.h > 0);
         const canvas = await window.html2canvas(halamanEls[i], { scale: 1.5, backgroundColor: '#ffffff', logging: false });
         if (i > 0) pdf.addPage('a4', 'portrait');
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+        // Tautan biru di gambar PDF dibuat bisa diklik (anotasi).
+        for (const t of tautanHalaman) {
+          pdf.link(t.x * 210 / 794, t.y * 297 / 1123, t.w * 210 / 794, t.h * 297 / 1123, { url: t.url });
+        }
       }
       const blob = pdf.output('blob');
       wadah.innerHTML = '';
@@ -1324,7 +1424,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     window.__suratUptUji = {
       tambahBerkas, susun, isiForm, bacaForm, buatDocxSurat, buatPdfSurat,
       susunNomorSurat, galatNomorSurat, perbaruiNomorSurat, renderPratinjau, renderForm,
-      ekstrakRujukanPusat, lengkapiPembuka, rapikanPembuka, gabungPoinSejenis,
+      ekstrakRujukanPusat, lengkapiPembuka, rapikanPembuka, gabungPoinSejenis, pindahkanTautanPembuka, salinanSuratRapih,
       prosesBerkas, tebakLabel, barisTujuan, aturTujuan, namaBerkasSurat,
       getData: () => dataSurat,
       getBerkas: () => berkasList,
