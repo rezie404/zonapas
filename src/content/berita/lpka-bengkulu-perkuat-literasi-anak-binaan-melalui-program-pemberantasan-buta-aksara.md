@@ -13,6 +13,7 @@ breakingSince: "2026-12-17T07:23:35.474Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 765
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus menunjukkan komitmennya dalam meningkatkan kualitas pembinaan melalui kegiatan pemberantasan buta aksara bagi Anak Binaan Pemasyarakatan (Anbinpas), , Kamis, 17 Desember 2026. Program ini menjadi langkah nyata dalam mendukung pemenuhan hak pendidikan anak binaan, khususnya penguasaan kemampuan dasar membaca dan menulis.
