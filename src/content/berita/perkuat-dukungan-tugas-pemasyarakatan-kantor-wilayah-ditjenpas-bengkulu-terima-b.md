@@ -13,6 +13,7 @@ breakingSince: "2026-12-17T06:22:32.557Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 763
 ---
 
 **Jakarta** – Kanwil Ditjenpas Bengkulu menerima kedatangan Bawah Kendali Operasi (BKO) Alumni Politeknik Imigrasi dan Pemasyarakatan (Poltekimipas) Angkatan 57 untuk wilayah Bengkulu pada Kamis (17/12/2026). Penerimaan ini merupakan bagian dari koordinasi penempatan dan pelaksanaan tugas para alumni di lingkungan Unit Pelaksana Teknis Pemasyarakatan wilayah Bengkulu.
