@@ -1,5 +1,5 @@
 ---
-title: "Dukung Pengembangan Kompetensi Kepemimpinan, Kepala Kantor Wilayah Ditjenpas Bengkulu Hadiri Penutupan Pka Angkatan II"
+title: "Dukung Pengembangan Kompetensi Kepemimpinan, Kepala Kantor Wilayah Ditjenpas Bengkulu Hadiri Penutupan PKA Angkatan II"
 summary: "Lubuk Linggau – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, menghadiri Penutupan Pelatihan Kepemimpinan Administrator Angkatan…"
 category: "Umum"
 tags: ["Umum", "Kanwil"]
