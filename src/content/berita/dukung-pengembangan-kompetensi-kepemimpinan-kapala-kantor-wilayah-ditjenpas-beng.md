@@ -1,5 +1,5 @@
 ---
-title: "Dukung Pengembangan Kompetensi Kepemimpinan, Kapala Kantor Wilayah Ditjenpas Bengkulu Hadiri Penutupan Pka Angkatan II"
+title: "Dukung Pengembangan Kompetensi Kepemimpinan, Kepala Kantor Wilayah Ditjenpas Bengkulu Hadiri Penutupan Pka Angkatan II"
 summary: "Lubuk Linggau – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, menghadiri Penutupan Pelatihan Kepemimpinan Administrator Angkatan…"
 category: "Umum"
 tags: ["Umum", "Kanwil"]
@@ -7,13 +7,12 @@ author: "Miko Andriansyah"
 publishDate: 2026-12-18
 image: "/images/dukung-pengembangan-kompetensi-kepemimpinan-kapala-kantor-wilayah-ditjenpas-beng.jpg"
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
-featured: false
+featured: true
 breaking: true
 breakingSince: "2026-12-18T06:03:04.933Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
-jurnalpas_id: 770
 ---
 
 **Lubuk Linggau** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, menghadiri Penutupan Pelatihan Kepemimpinan Administrator Angkatan II Pemerintah Kota Lubuk Linggau pada Jumat (18/12/2026). Dalam kegiatan tersebut, Kakanwil Ditjenpas Bengkulu juga hadir dalam kapasitasnya sebagai mentor bagi Kepala Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu yang menjadi salah satu peserta pelatihan.
