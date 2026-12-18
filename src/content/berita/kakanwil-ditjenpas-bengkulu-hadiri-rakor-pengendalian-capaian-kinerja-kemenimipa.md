@@ -7,7 +7,7 @@ author: "Miko Andriansyah"
 publishDate: 2026-12-16
 image: "/images/kakanwil-ditjenpas-bengkulu-hadiri-rakor-pengendalian-capaian-kinerja-kemenimipa.jpg"
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
-featured: true
+featured: false
 breaking: true
 breakingSince: "2026-12-16T10:33:47.039Z"
 upt: "Kanwil Ditjenpas Bengkulu"
