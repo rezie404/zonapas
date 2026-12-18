@@ -12,6 +12,7 @@ breaking: true
 breakingSince: "2026-12-18T04:04:16.918Z"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 769
 ---
 
 **Bengkulu** – Kepala Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu, Elizama Gori, menyapa langsung keluarga Anak Binaan yang datang berkunjung pada jam besukan di LPKA Kelas II Bengkulu, Jumat (18/12/2026). Kegiatan ini dilakukan untuk memastikan seluruh Anak Binaan dan keluarga memperoleh layanan terbaik selama masa pembinaan.
