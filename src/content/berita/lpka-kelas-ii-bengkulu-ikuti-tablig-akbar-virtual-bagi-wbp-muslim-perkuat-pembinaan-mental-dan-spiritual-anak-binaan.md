@@ -13,6 +13,7 @@ breakingSince: "2026-12-18T03:41:24.465Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 767
 ---
 
 **Bengkulu** – Dalam rangka memperkuat pembinaan mental dan spiritual, Anak Binaan Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu mengikuti kegiatan Tablig Akbar bagi Warga Binaan Pemasyarakatan (WBP) beragama Islam secara virtual melalui Zoom Meeting. Kegiatan berlangsung di Aula LPKA Kelas II Bengkulu, Jumat (18/12/2026).
