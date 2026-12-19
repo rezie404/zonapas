@@ -13,6 +13,7 @@ breakingSince: "2026-12-19T03:58:41.510Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 772
 ---
 
 **Bengkulu** – Pegawai dan seluruh Anak Binaan Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu melaksanakan senam pagi bersama di lapangan LPKA Kelas II Bengkulu, Sabtu (19/12/2026). Kegiatan ini diikuti oleh pegawai, peserta Magang Hub, dan seluruh Anak Binaan.
