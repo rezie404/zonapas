@@ -1149,7 +1149,10 @@
         '/portal/aplikasi-pendukung/app-surat-upt': ['surat-upt', 'Surat ke UPT'],
         '/portal/aplikasi-pendukung/app-waterpas': ['waterpas', 'Waterpas'],
       };
-      const appHalaman = APLIKASI_HALAMAN[pathHalaman];
+      // Waterpas punya subhalaman sendiri-sendiri (20 Des 2026): semua
+      // halaman di bawah app-waterpas/ memakai slug waterpas yang sama.
+      const appHalaman = APLIKASI_HALAMAN[pathHalaman]
+        || (pathHalaman.indexOf('/portal/aplikasi-pendukung/app-waterpas/') === 0 ? ['waterpas', 'Waterpas'] : null);
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {
         tampilkanAksesDitolak('Halaman ' + appHalaman[1] + ' hanya untuk Administrator dan akun yang ditunjuk Administrator untuk aplikasi itu. Anda dialihkan ke Portal…');
         setTimeout(() => { window.location.href = '/portal/'; }, 2500);
