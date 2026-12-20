@@ -241,12 +241,18 @@ const LOGO_LAMBANG_B64 = '/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAIBAQEBAQIBAQECAgICAg
     ];
 
     const JADWAL = [
-      { waktu: 'Desember 2026', tahap: 'Penetapan', kegiatan: 'Penetapan SK program WP.8/457/PK.01/2026 dan SK tim/pembina WP.8/461/OT.03.01/2026.' },
-      { waktu: 'Januari 2027', tahap: 'Persiapan', kegiatan: 'Sosialisasi ke seluruh UPT; penetapan baseline dari data Juli–Desember 2026; penandatanganan pakta integritas; penyusunan Rencana Aksi UPT.' },
-      { waktu: 'Februari–April 2027', tahap: 'Pelaksanaan serentak', kegiatan: 'Seluruh UPT melaksanakan WATERPAS dengan pendampingan intensif Pembina UPT; evaluasi bulanan; dokumentasi praktik baik; evaluasi tiga bulan pertama.' },
-      { waktu: 'Setiap bulan', tahap: 'Laporan bulanan UPT', kegiatan: 'Kepala UPT menyampaikan laporan bulanan kepada Kakanwil paling lambat tanggal 5 bulan berikutnya; Pembina UPT melaporkan hasil pendampingan setiap bulan melalui Ketua Tim Kerja Wilayah.' },
-      { waktu: 'Triwulanan sejak TW II 2027', tahap: 'Penilaian', kegiatan: 'Penilaian Tim Penilai Wilayah pada minggu kedua bulan setelah triwulan berakhir; nilai, peringkat, dan usulan predikat disampaikan kepada Kakanwil.' },
-      { waktu: 'Desember 2027–Januari 2028', tahap: 'Evaluasi', kegiatan: 'Analisis dampak, penyempurnaan pedoman dan instrumen, laporan tahunan kepada Direktur Jenderal.' },
+      { id: 'penetapan', waktu: 'Desember 2026', tahap: 'Penetapan', kegiatan: 'Penetapan SK program WP.8/457/PK.01/2026 dan SK tim/pembina WP.8/461/OT.03.01/2026.',
+        siapkan: ['Pelajari kedua SK (program dan tim/pembina)', 'Catat tugas Pembina UPT dan susunan tim/penilai', 'Sampaikan perkenalan sebagai Pembina UPT ke Kepala Lapas Arga Makmur'] },
+      { id: 'persiapan-jan', waktu: 'Januari 2027', tahap: 'Persiapan', kegiatan: 'Sosialisasi ke seluruh UPT; penetapan baseline dari data Juli–Desember 2026; penandatanganan pakta integritas; penyusunan Rencana Aksi UPT.',
+        siapkan: ['Siapkan bahan sosialisasi WATERPAS ke Lapas Arga Makmur', 'Minta data baseline Juli–Desember 2026 dari UPT', 'Pastikan pakta integritas ditandatangani seluruh pegawai', 'Dampingi draf Rencana Aksi UPT sampai jadi'] },
+      { id: 'intensif-feb-apr', waktu: 'Februari–April 2027', tahap: 'Pelaksanaan serentak', kegiatan: 'Seluruh UPT melaksanakan WATERPAS dengan pendampingan intensif Pembina UPT; evaluasi bulanan; dokumentasi praktik baik; evaluasi tiga bulan pertama.',
+        siapkan: ['Susun jadwal kunjungan/koordinasi pendampingan', 'Siapkan catatan temuan tiap kunjungan', 'Pantau capaian indikator dan beri saran perbaikan', 'Dokumentasikan praktik baik untuk evaluasi tiga bulan pertama'] },
+      { id: 'laporan-bulanan', waktu: 'Setiap bulan', tahap: 'Laporan bulanan UPT', kegiatan: 'Kepala UPT menyampaikan laporan bulanan kepada Kakanwil paling lambat tanggal 5 bulan berikutnya; Pembina UPT melaporkan hasil pendampingan setiap bulan melalui Ketua Tim Kerja Wilayah.',
+        siapkan: ['Periksa capaian indikator bulan berjalan sudah terisi', 'Periksa data dukung sudah masuk dan tertaut', 'Siapkan saran perbaikan untuk UPT', 'Susun laporan pembina ke Kakanwil melalui Ketua Tim Kerja Wilayah'] },
+      { id: 'penilaian-triwulan', waktu: 'Triwulanan sejak TW II 2027', tahap: 'Penilaian', kegiatan: 'Penilaian Tim Penilai Wilayah pada minggu kedua bulan setelah triwulan berakhir; nilai, peringkat, dan usulan predikat disampaikan kepada Kakanwil.',
+        siapkan: ['Lengkapi checklist data dukung per indikator', 'Antisipasi verifikasi lapangan Tim Penilai', 'Siapkan penjelasan capaian dan kendala UPT', 'Bila nilai di bawah 70: siapkan draf rencana perbaikan 14 hari dan pantau pelaksanaannya'] },
+      { id: 'evaluasi-akhir', waktu: 'Desember 2027–Januari 2028', tahap: 'Evaluasi', kegiatan: 'Analisis dampak, penyempurnaan pedoman dan instrumen, laporan tahunan kepada Direktur Jenderal.',
+        siapkan: ['Rangkum capaian dan dampak pendampingan setahun', 'Catat kendala dan usulan penyempurnaan pedoman/instrumen', 'Siapkan bahan laporan tahunan untuk Kakanwil'] },
     ];
 
     const PENILAI = [
@@ -285,7 +291,7 @@ const LOGO_LAMBANG_B64 = '/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAIBAQEBAQIBAQECAgICAg
     let simpanLagi = false;
 
     function dataKosong() {
-      return { versi: 1, ruang: {}, gugur: {}, renaksi: [], pendampingan: [], perbaikan: [] };
+      return { versi: 1, ruang: {}, gugur: {}, renaksi: [], pendampingan: [], perbaikan: [], persiapan: {} };
     }
     function ruangData(id) {
       if (!data.ruang[id] || typeof data.ruang[id] !== 'object') {
@@ -401,6 +407,7 @@ const LOGO_LAMBANG_B64 = '/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAIBAQEBAQIBAQECAgICAg
           data = Object.assign(dataKosong(), j.data);
           if (!data.ruang || typeof data.ruang !== 'object') data.ruang = {};
           if (!data.gugur || typeof data.gugur !== 'object') data.gugur = {};
+          if (!data.persiapan || typeof data.persiapan !== 'object') data.persiapan = {};
           for (const k of ['renaksi', 'pendampingan', 'perbaikan']) if (!Array.isArray(data[k])) data[k] = [];
           tandaiSimpan('Data dimuat dari server');
         } else {
@@ -687,10 +694,27 @@ const LOGO_LAMBANG_B64 = '/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAIBAQEBAQIBAQECAgICAg
     // ---------- Jadwal & arsip rujukan ----------
     function renderJadwalArsip() {
       $('wp-jadwal').innerHTML =
-        '<div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left text-sm">' +
-        '<thead><tr class="border-b-2 border-[#0A2540] dark:border-white"><th class="py-2 pr-3 font-black">Waktu</th><th class="py-2 pr-3 font-black">Tahap</th><th class="py-2 font-black">Kegiatan</th></tr></thead><tbody>' +
-        JADWAL.map((j) => '<tr class="border-b border-slate-200 align-top dark:border-slate-800"><td class="py-2 pr-3 font-bold whitespace-nowrap">' + esc(j.waktu) + '</td><td class="py-2 pr-3 font-bold">' + esc(j.tahap) + '</td><td class="py-2">' + esc(j.kegiatan) + '</td></tr>').join('') +
-        '</tbody></table></div>';
+        '<p class="text-sm text-slate-600 dark:text-slate-400">Setiap pengingat dilengkapi <b>checklist persiapan</b> — apa saja yang perlu disiapkan untuk tenggat itu. Centang yang sudah siap; centangnya tersimpan di server.</p>' +
+        '<div class="mt-3 grid gap-3">' +
+        JADWAL.map((j) => {
+          const cek = (data.persiapan && data.persiapan[j.id]) || {};
+          const siap = j.siapkan.filter((_, i) => cek[i]).length;
+          return '<div class="rounded-xl border border-slate-200 p-4 dark:border-slate-800">' +
+            '<div class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="font-black">' + esc(j.tahap) + '</span>' +
+            '<span class="text-xs font-bold text-slate-500 dark:text-slate-400">' + esc(j.waktu) + '</span>' +
+            '<span class="ml-auto text-xs font-bold ' + (siap === j.siapkan.length ? 'text-green-700 dark:text-green-300' : 'text-slate-500 dark:text-slate-400') + '">' + (siap === j.siapkan.length ? '✓ ' : '') + 'persiapan ' + siap + '/' + j.siapkan.length + '</span></div>' +
+            '<p class="mt-1.5 text-sm">' + esc(j.kegiatan) + '</p>' +
+            '<p class="mt-3 text-sm font-black">Yang perlu disiapkan:</p>' +
+            '<div class="mt-1.5 grid gap-1.5">' + j.siapkan.map((item, i) =>
+              '<label class="flex items-start gap-2.5 text-sm"><input type="checkbox" data-persiapan="' + j.id + ':' + i + '"' + (cek[i] ? ' checked' : '') + ' class="mt-0.5 h-4 w-4 shrink-0" /><span' + (cek[i] ? ' class="line-through opacity-60"' : '') + '>' + esc(item) + '</span></label>'
+            ).join('') + '</div></div>';
+        }).join('') + '</div>';
+      document.querySelectorAll('[data-persiapan]').forEach((el) => el.addEventListener('change', () => {
+        const [id, i] = el.getAttribute('data-persiapan').split(':');
+        if (!data.persiapan[id] || typeof data.persiapan[id] !== 'object') data.persiapan[id] = {};
+        data.persiapan[id][i] = el.checked;
+        jadwalSimpan(); renderJadwalArsip();
+      }));
       const daftarPasangan = (judul, pasangan) =>
         '<div class="rounded-xl border border-slate-200 p-4 dark:border-slate-800"><h3 class="font-black">' + judul + '</h3><ul class="mt-2 grid gap-1.5 text-sm">' +
         pasangan.map(([a, b]) => '<li><b>' + esc(a) + ':</b> ' + esc(b) + '</li>').join('') + '</ul></div>';
@@ -905,6 +929,7 @@ const LOGO_LAMBANG_B64 = '/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAIBAQEBAQIBAQECAgICAg
       renderPendampingan();
       renderPerbaikan();
       renderLaporan();
+      renderJadwalArsip();
     }
     function inisialisasi() {
       const ym = bulanIniWib();
