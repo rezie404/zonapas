@@ -38,12 +38,19 @@ const APLIKASI = [
     ikon: '✉️',
     href: '/portal/aplikasi-pendukung/app-surat-upt/',
   },
+  {
+    slug: 'waterpas',
+    nama: 'Waterpas',
+    deskripsi: 'Pendampingan Pembina UPT Lapas Kelas IIB Arga Makmur untuk program WATERPAS: dashboard nilai ruang tertib berbobot resmi, Rencana Aksi, capaian bulanan, checklist data dukung, dan laporan bulanan pembina.',
+    ikon: '💧',
+    href: '/portal/aplikasi-pendukung/app-waterpas/',
+  },
 ];
 ---
 
 <BaseLayout
   title="PK"
-  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas, Litmas, Pembimbingan & Pengawasan, dan Surat ke UPT Kanwil Ditjenpas Bengkulu."
+  description="Menu PK (Pembimbing Kemasyarakatan) Aplikasi Pendukung — Dashboard BINTORWASDAL Litmas, Litmas, Pembimbingan & Pengawasan, Surat ke UPT, dan Waterpas Kanwil Ditjenpas Bengkulu."
 >
   <!-- Data pulau JSON: HARUS memakai set:html — Astro tidak mengevaluasi
        ekspresi {…} di dalam tag <script>, jadi penulisan {JSON.stringify(…)}
@@ -55,7 +62,7 @@ const APLIKASI = [
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">PK</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung, Pembimbingan & Pengawasan untuk wajib lapor serta pemantauan tahapan klien, dan Surat ke UPT untuk menyusun surat Kanwil ke Kepala UPT dari surat pusat.
+        Menu PK (Pembimbing Kemasyarakatan) — Dashboard BINTORWASDAL Litmas untuk pemantauan tata kelola Litmas di Bapas, Litmas untuk menyusun laporan Penelitian Kemasyarakatan dari berkas dukung, Pembimbingan & Pengawasan untuk wajib lapor serta pemantauan tahapan klien, Surat ke UPT untuk menyusun surat Kanwil ke Kepala UPT dari surat pusat, dan Waterpas untuk pendampingan Pembina UPT Lapas Kelas IIB Arga Makmur.
       </p>
     </div>
 
@@ -135,7 +142,7 @@ const APLIKASI = [
     </div>
   </div>
 
-  <script is:inline src="/kelola-umum.js?v=33"></script>
+  <script is:inline src="/kelola-umum.js?v=34"></script>
   <script>
     // Filter kartu menu PK per aplikasi (29 Nov 2026): hanya kartu aplikasi
     // yang diizinkan untuk akun ini yang tampil.

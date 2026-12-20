@@ -78,6 +78,7 @@
       { slug: 'litmas', label: 'Litmas' },
       { slug: 'binwas', label: 'Pembimbingan & Pengawasan' },
       { slug: 'surat-upt', label: 'Surat ke UPT' },
+      { slug: 'waterpas', label: 'Waterpas' },
     ];
     let aksesAplikasi = [];
     let sumberLogin = null;
@@ -1146,6 +1147,7 @@
         '/portal/aplikasi-pendukung/app-litmas': ['litmas', 'Litmas'],
         '/portal/aplikasi-pendukung/app-pembimbingan-pengawasan': ['binwas', 'Pembimbingan & Pengawasan'],
         '/portal/aplikasi-pendukung/app-surat-upt': ['surat-upt', 'Surat ke UPT'],
+        '/portal/aplikasi-pendukung/app-waterpas': ['waterpas', 'Waterpas'],
       };
       const appHalaman = APLIKASI_HALAMAN[pathHalaman];
       if (appHalaman && !bisaAksesPendamping(appHalaman[0])) {
