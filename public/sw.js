@@ -39,3 +39,81 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith(fetch(event.request));
 });
+
+// --- Unggahan video ZonaPasTV di latar belakang (Background Fetch) ---
+// Halaman Tulis Video menyerahkan pengiriman file ke service worker ini
+// supaya unggahan tetap berjalan walau halaman ditutup / pengguna membuka
+// aplikasi lain di HP. Hasilnya (ID video YouTube atau tanda gagal)
+// ditulis ke IndexedDB 'zonapas-unggah' yang sama dengan yang dibaca
+// halaman; pencatatan ke ZonaPasTV dilakukan halaman saat dibuka lagi.
+function idbBukaSW() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('zonapas-unggah', 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore('status'); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbUbahStatusSW(ubah) {
+  try {
+    const db = await idbBukaSW();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('status', 'readwrite');
+      const store = tx.objectStore('status');
+      const ambil = store.get('video');
+      ambil.onsuccess = () => {
+        const st = ambil.result || {};
+        ubah(st);
+        store.put(st, 'video');
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch (e) { /* abaikan: halaman akan memeriksa posisi ke YouTube */ }
+}
+
+self.addEventListener('backgroundfetchsuccess', (event) => {
+  event.waitUntil((async () => {
+    let ytId = '';
+    let privasi = '';
+    try {
+      const records = await event.registration.matchAll();
+      for (const record of records) {
+        const res = await record.responseReady;
+        if (res && (res.status === 200 || res.status === 201)) {
+          const d = await res.clone().json().catch(() => null);
+          if (d && d.id) { ytId = d.id; privasi = (d.status && d.status.privacyStatus) || ''; }
+        }
+      }
+    } catch (e) { /* hasil diperiksa halaman lewat posisi sesi */ }
+    if (ytId) {
+      await idbUbahStatusSW((st) => { st.ytId = ytId; st.privasi = privasi; delete st.bgGagal; });
+      event.updateUI({ title: 'Video selesai terunggah ke YouTube — ketuk untuk mencatatnya ke ZonaPasTV.' }).catch(() => {});
+    } else {
+      await idbUbahStatusSW((st) => { st.bgGagal = true; });
+      event.updateUI({ title: 'Unggahan video belum selesai — ketuk untuk melanjutkan.' }).catch(() => {});
+    }
+  })());
+});
+
+self.addEventListener('backgroundfetchfail', (event) => {
+  event.waitUntil((async () => {
+    await idbUbahStatusSW((st) => { st.bgGagal = true; });
+    event.updateUI({ title: 'Unggahan video terputus — ketuk untuk melanjutkan dari posisi terakhir.' }).catch(() => {});
+  })());
+});
+
+self.addEventListener('backgroundfetchabort', (event) => {
+  event.waitUntil(idbUbahStatusSW((st) => { st.bgGagal = true; }));
+});
+
+self.addEventListener('backgroundfetchclick', (event) => {
+  event.waitUntil((async () => {
+    const daftar = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const klien of daftar) {
+      if (klien.url.includes('/portal/kelola-berita/tulis-video')) { await klien.focus(); return; }
+    }
+    await self.clients.openWindow('/portal/kelola-berita/tulis-video/');
+  })());
+});

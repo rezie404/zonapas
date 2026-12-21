@@ -174,7 +174,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <script>
 
     // Hook: dimuat setelah login (dipanggil setLoggedIn di kelola-umum.js).
-    window.__kelolaSetelahLogin = () => { muatStatusYoutube(); muatVideo(); };
+    window.__kelolaSetelahLogin = () => { muatStatusYoutube(); muatVideo(); periksaUnggahanTertunda(); };
 
     async function muatStatusYoutube() {
       const el = $('yt-status');
@@ -398,24 +398,90 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       }).catch(() => baku);
     }
 
-    async function unggahKeYoutube(file, judul, deskripsi, onProgress) {
+
+    // ---------- Status unggahan tersimpan (IndexedDB) ----------
+    // Supaya unggahan tidak mulai dari nol bila Bosque pindah aplikasi,
+    // halaman tertutup, atau browser dimatikan Android: file hasil olahan,
+    // sesi resumable YouTube, judul/deskripsi/sampul disimpan di IndexedDB.
+    // Saat halaman ini dibuka lagi, unggahan tertunda dilanjutkan otomatis
+    // dari byte terakhir yang sudah diterima YouTube.
+    function idbBuka() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('zonapas-unggah', 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore('status'); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSimpan(nilai) {
+      try {
+        const db = await idbBuka();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('status', 'readwrite');
+          if (nilai === null) tx.objectStore('status').delete('video');
+          else tx.objectStore('status').put(nilai, 'video');
+          tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) { /* IndexedDB tidak tersedia: unggahan tetap jalan tanpa simpan status */ }
+    }
+    async function idbAmbil() {
+      try {
+        const db = await idbBuka();
+        const nilai = await new Promise((resolve, reject) => {
+          const req = db.transaction('status', 'readonly').objectStore('status').get('video');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return nilai;
+      } catch (e) { return null; }
+    }
+
+    // Wake Lock: layar tidak tidur selama unggahan di halaman ini berjalan
+    // (dilepas otomatis browser saat pindah aplikasi; diambil lagi saat
+    // kembali ke halaman ini).
+    let wakeLockUnggah = null;
+    async function ambilWakeLock() {
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+          wakeLockUnggah = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) { /* tidak didukung/ditolak: unggahan tetap jalan */ }
+    }
+    function lepasWakeLock() {
+      try { if (wakeLockUnggah) wakeLockUnggah.release(); } catch (e) {}
+      wakeLockUnggah = null;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sedangMengunggah) ambilWakeLock();
+    });
+    let sedangMengunggah = false;
+
+    async function unggahKeYoutube(file, judul, deskripsi, onProgress, awal, onSesi) {
       let token = await mintaTokenYoutube();
       const meta = { snippet: { title: judul, description: deskripsi || '', categoryId: '25' }, status: { privacyStatus: 'public' } };
       const bukaSesi = async (tk) => {
-        const r = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+        const r = await cobaJaringan(() => fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', 'X-Upload-Content-Type': file.type || 'video/mp4', 'X-Upload-Content-Length': String(file.size) },
           body: JSON.stringify(meta),
-        });
+        }), 4);
         if (r.status === 401) return null;
         if (!r.ok) throw new Error(await pesanYoutube(r, 'YouTube menolak pembuatan sesi unggah (' + r.status + ').'));
         return r.headers.get('Location');
       };
-      let sesi = await bukaSesi(token);
-      if (!sesi) { token = await mintaTokenYoutube(); sesi = await bukaSesi(token); }
-      if (!sesi) throw new Error('Token YouTube kedaluwarsa. Coba lagi.');
+      // Lanjutkan sesi lama bila ada (unggahan tertunda dari kunjungan
+      // sebelumnya) — tidak membuat sesi/video baru.
+      let sesi = (awal && awal.sesi) || null;
+      if (!sesi) {
+        sesi = await bukaSesi(token);
+        if (!sesi) { token = await mintaTokenYoutube(); sesi = await bukaSesi(token); }
+        if (!sesi) throw new Error('Token YouTube kedaluwarsa. Coba lagi.');
+        if (onSesi) { try { await onSesi(sesi); } catch (e) {} }
+      }
       const posisiTerkirim = async (tk) => {
-        const r = await fetch(sesi, { method: 'PUT', headers: { Authorization: 'Bearer ' + tk, 'Content-Range': 'bytes */' + file.size } });
+        const r = await cobaJaringan(() => fetch(sesi, { method: 'PUT', headers: { Authorization: 'Bearer ' + tk, 'Content-Range': 'bytes */' + file.size } }), 4);
         if (r.status === 308) {
           const m = (r.headers.get('Range') || '').match(/bytes=0-(\d+)/);
           return m ? Number(m[1]) + 1 : 0;
@@ -427,19 +493,97 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       let terkirim = 0;
       let hasil = null;
       let gantiToken = 0;
+      let gagalJaringan = 0;
+      if (awal && awal.sesi) {
+        // Tanya posisi byte terakhir yang sudah diterima YouTube.
+        let pos = await posisiTerkirim(token);
+        if (pos === null) { token = await mintaTokenYoutube(); pos = await posisiTerkirim(token); }
+        if (pos && pos.selesai) return pos;
+        terkirim = (typeof pos === 'number' && pos > 0) ? pos : 0;
+        onProgress(terkirim, file.size);
+      }
+      // Background Fetch (Chrome/Android): serahkan pengiriman file ke
+      // service worker supaya unggahan TETAP BERJALAN walau halaman
+      // ditutup / Bosque membuka aplikasi lain. Hasilnya ditulis service
+      // worker ke IndexedDB; halaman ini (atau kunjungan berikutnya)
+      // yang mencatatnya ke ZonaPasTV. Bila tidak didukung/gagal mulai,
+      // jatuh ke unggahan potongan biasa di halaman ini.
+      try {
+        const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.ready : null;
+        if (reg && reg.backgroundFetch && terkirim < file.size) {
+          const sisa = file.slice(terkirim);
+          const permintaan = new Request(sesi, {
+            method: 'PUT',
+            headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type || 'video/mp4', 'Content-Range': 'bytes ' + terkirim + '-' + (file.size - 1) + '/' + file.size },
+            body: sisa,
+          });
+          const bg = await reg.backgroundFetch.fetch('unggah-video-zonapas', permintaan, {
+            title: 'Mengunggah video ZonaPasTV: ' + judul,
+            icons: [{ src: '/favicon.png', sizes: '192x192', type: 'image/png' }],
+            downloadTotal: 0,
+          });
+          showStatus('Unggahan berjalan di latar belakang — Bosque boleh membuka aplikasi lain, unggahan tetap lanjut. Jangan hapus data situs ini sampai selesai.', true);
+          bg.addEventListener('progress', () => {
+            const up = bg.uploaded || 0;
+            onProgress(Math.min(terkirim + up, file.size), file.size);
+          });
+          // Tunggu hasil lewat IndexedDB (ditulis service worker). Bila
+          // halaman ditutup di tengah, penantian ini berhenti tetapi
+          // unggahan latar belakangnya tetap berjalan.
+          const hasilBg = await new Promise((resolve) => {
+            const cek = async () => {
+              const st = await idbAmbil();
+              if (st && st.ytId) return resolve({ selesai: true, id: st.ytId, privasi: st.privasi || '' });
+              if (st && st.bgGagal) return resolve(null);
+              const regs = await reg.backgroundFetch.get('unggah-video-zonapas').catch(() => null);
+              if (!regs) {
+                // Registrasi hilang tanpa hasil tercatat: beri jeda sekali
+                // lagi untuk service worker menulis hasil, lalu menyerah
+                // ke jalur potongan biasa.
+                setTimeout(async () => {
+                  const st2 = await idbAmbil();
+                  resolve(st2 && st2.ytId ? { selesai: true, id: st2.ytId, privasi: st2.privasi || '' } : null);
+                }, 3000);
+                return;
+              }
+              setTimeout(cek, 4000);
+            };
+            cek();
+          });
+          if (hasilBg && hasilBg.id) { onProgress(file.size, file.size); return hasilBg; }
+          // Background Fetch gagal: lanjutkan jalur potongan biasa dari
+          // posisi terakhir (sesi yang sama, tidak mengulang dari nol).
+          const stGagal = await idbAmbil();
+          if (stGagal && stGagal.bgGagal) { delete stGagal.bgGagal; await idbSimpan(stGagal); }
+          let pos2 = await posisiTerkirim(token);
+          if (pos2 === null) { token = await mintaTokenYoutube(); pos2 = await posisiTerkirim(token); }
+          if (pos2 && pos2.selesai) return pos2;
+          terkirim = (typeof pos2 === 'number' && pos2 > 0) ? pos2 : terkirim;
+          onProgress(terkirim, file.size);
+        }
+      } catch (eBg) { /* Background Fetch tidak tersedia: jalur potongan biasa */ }
       while (terkirim < file.size) {
         const akhir = Math.min(terkirim + YT_CHUNK, file.size);
         let r;
         try {
           r = await fetch(sesi, { method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type || 'video/mp4', 'Content-Range': 'bytes ' + terkirim + '-' + (akhir - 1) + '/' + file.size }, body: file.slice(terkirim, akhir) });
         } catch (e) {
-          const pos = await posisiTerkirim(token);
+          // Koneksi putus di tengah potongan: tanya posisi terakhir ke
+          // YouTube lalu lanjutkan dari sana. Dibatasi 6 kali putus
+          // berturut-turut supaya tidak berputar selamanya; status
+          // tersimpan di IndexedDB membuat kunjungan berikutnya lanjut
+          // dari byte terakhir, bukan dari nol.
+          gagalJaringan++;
+          if (gagalJaringan > 6) throw new Error('Koneksi terputus berulang kali saat mengunggah. Periksa sinyal/internet lalu buka halaman ini lagi — unggahan akan dilanjutkan otomatis dari posisi terakhir, tidak mulai dari nol.');
+          let pos = null;
+          try { pos = await posisiTerkirim(token); } catch (ePos) { await jeda(5000); continue; }
           if (pos && pos.selesai) { hasil = pos; break; }
           if (pos === null) { token = await mintaTokenYoutube(); continue; }
           terkirim = pos || terkirim;
           onProgress(terkirim, file.size);
           continue;
         }
+        gagalJaringan = 0;
         if (r.status === 308) { terkirim = akhir; onProgress(terkirim, file.size); continue; }
         if (r.status === 200 || r.status === 201) {
           const d = await r.json();
@@ -615,6 +759,107 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // Penghitung karakter judul (batas YouTube 100 karakter).
     on('v-judul', 'input', () => { const el = $('v-judul-hitung'); if (el) el.textContent = String(($('v-judul').value || '').length) + '/100 karakter'; });
 
+
+    // Catat video yang SUDAH terunggah ke YouTube ke ZonaPasTV: unggah
+    // foto sampul (bila ada) + tulis .md. Dipakai jalur unggah biasa dan
+    // jalur lanjut-otomatis (unggahan latar belakang/tertunda yang selesai
+    // saat halaman dibuka lagi). Mengembalikan { finalSlug, posterPath,
+    // tanggal, catatanSampul }.
+    async function catatVideoKeZonaPas(judul, deskripsi, slugDasar, sampul, hasil) {
+      let posterPath = '';
+      let catatanSampul = '';
+      if (sampul) {
+        const stampSampul = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
+        const namaSampul = 'sampul-video-' + slugDasar + '-' + stampSampul + '.jpg';
+        try {
+          await tulisFileRepo('public/images/' + namaSampul, sampul.split(',')[1], 'Unggah foto sampul video: ' + namaSampul);
+          posterPath = '/images/' + namaSampul;
+        } catch (errSampul) {
+          catatanSampul = ' Foto sampul gagal diunggah (' + (errSampul && errSampul.message ? errSampul.message : 'galat') + ') — kartu video memakai gambar mini YouTube.';
+        }
+      }
+      const tanggal = new Date().toISOString().slice(0, 10);
+      const md = buildVideoMarkdown({
+        title: judul,
+        description: deskripsi,
+        video: 'https://www.youtube.com/watch?v=' + hasil.id,
+        poster: posterPath,
+        publishDate: tanggal,
+        author: (identitas && identitas.nama) || 'Rezie',
+      });
+      let finalSlug = slugDasar;
+      let percobaan = 0;
+      try {
+        while (true) {
+          try {
+            await tulisFileRepo('src/content/video/' + finalSlug + '.md', b64encodeUnicode(md), 'Tambah video ZonaPasTV: ' + judul);
+            break;
+          } catch (err) {
+            if (err.status === 422 && percobaan < 2) { percobaan++; finalSlug = slugDasar + '-' + (percobaan + 1); continue; }
+            throw err;
+          }
+        }
+      } catch (errMd) {
+        throw new Error('Video sudah terunggah ke YouTube (https://www.youtube.com/watch?v=' + hasil.id + ') tetapi gagal dicatat di ZonaPasTV: ' + (errMd && errMd.message ? errMd.message : 'galat') + '. Jangan unggah ulang — videonya akan jadi duplikat di channel. Tambahkan video ini secara manual lewat CMS Decap (/admin/ → Video ZonaPasTV) dengan tautan di atas.');
+      }
+      return { finalSlug, posterPath, tanggal, catatanSampul };
+    }
+
+    function tampilkanVideoBaru(judul, deskripsi, ytId, catat) {
+      if (!videos.some((x) => x.slug === catat.finalSlug)) {
+        videos.unshift({
+          slug: catat.finalSlug,
+          path: 'src/content/video/' + catat.finalSlug + '.md',
+          sha: '',
+          data: { title: judul, description: deskripsi, video: 'https://www.youtube.com/watch?v=' + ytId, poster: catat.posterPath, publishDate: catat.tanggal, author: (identitas && identitas.nama) || 'Rezie' },
+        });
+        renderVideoList();
+      }
+    }
+
+    // Lanjutkan unggahan tertunda (21 Des 2026): bila ada status tersimpan
+    // di IndexedDB — unggahan latar belakang yang selesai, atau unggahan
+    // yang terputus di tengah — selesaikan otomatis saat halaman dibuka.
+    async function periksaUnggahanTertunda() {
+      if (sedangMengunggah || peran !== 'admin') return;
+      const st = await idbAmbil();
+      if (!st || !st.judul) return;
+      sedangMengunggah = true;
+      mulaiJagaSesi();
+      ambilWakeLock();
+      try {
+        let hasil = null;
+        if (st.ytId) {
+          hasil = { selesai: true, id: st.ytId, privasi: st.privasi || '' };
+          showStatus('Video "' + st.judul + '" sudah selesai terunggah ke YouTube di latar belakang — mencatatnya ke ZonaPasTV…', true);
+        } else if (st.blob) {
+          showStatus('Melanjutkan unggahan video "' + st.judul + '" yang tertunda — tidak mulai dari nol.', true);
+          const file = new File([st.blob], st.namaFile || 'video.mp4', { type: st.tipe || 'video/mp4' });
+          aturProgres(0, file.size, 'Melanjutkan unggahan…');
+          hasil = await unggahKeYoutube(file, st.judul, st.deskripsi || '', (tk, total) => aturProgres(tk, total, 'Mengunggah ke YouTube…'), { sesi: st.sesi || null }, async (sesiBaru) => {
+            st.sesi = sesiBaru; await idbSimpan(st);
+          });
+          st.ytId = hasil.id; st.privasi = hasil.privasi || '';
+          await idbSimpan(st);
+        } else {
+          await idbSimpan(null);
+          return;
+        }
+        const catat = await catatVideoKeZonaPas(st.judul, st.deskripsi || '', st.slugDasar || slugify(st.judul), st.sampulDataUrl || null, hasil);
+        await idbSimpan(null);
+        tampilkanVideoBaru(st.judul, st.deskripsi || '', hasil.id, catat);
+        const privasi = hasil.privasi && hasil.privasi !== 'public' ? ' (YouTube menyimpannya sebagai ' + hasil.privasi + ' — periksa pengaturan channel bila seharusnya publik.)' : '';
+        showStatus('Video "' + st.judul + '" terunggah ke YouTube dan ditambahkan ke ZonaPasTV' + privasi + '.' + catat.catatanSampul + ' Tayang di beranda setelah rebuild sekitar 1–2 menit.', true);
+        const wrap = $('yt-progress-wrap'); if (wrap) wrap.classList.add('hidden');
+      } catch (err) {
+        showStatus('Unggahan tertunda "' + st.judul + '" belum bisa dilanjutkan: ' + (err && err.message ? err.message : 'galat') + ' Statusnya tetap tersimpan dan akan dicoba lagi saat halaman ini dibuka berikutnya.', false);
+      } finally {
+        sedangMengunggah = false;
+        berhentiJagaSesi();
+        lepasWakeLock();
+      }
+    }
+
     on('form-video', 'submit', async (e) => {
       e.preventDefault();
       if (peran !== 'admin') return;
@@ -630,9 +875,12 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       if (!judul) { showStatus('Judul video wajib diisi.', false); return; }
       if (!file) { showStatus('Pilih file video dulu.', false); return; }
       if (!youtubeTerhubung) { showStatus('YouTube belum terhubung. Hubungkan channel YouTube dulu lewat tombol di atas formulir.', false); return; }
+      if (sedangMengunggah) { showStatus('Masih ada unggahan yang berjalan/tertunda — tunggu sampai selesai dulu.', false); return; }
+      sedangMengunggah = true;
       btn.disabled = true;
       btn.textContent = 'Mengolah video…';
       mulaiJagaSesi();
+      ambilWakeLock();
       // ID video YouTube yang sudah berhasil terunggah (null = belum ada
       // yang terunggah). Bila pencatatan .md gagal SETELAH YouTube
       // berhasil, pesan galat WAJIB menyebut itu — "Gagal mengunggah
@@ -658,84 +906,41 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         }
         btn.textContent = 'Mengunggah…';
         aturProgres(0, fileUnggah.size, 'Memulai unggahan…');
-        const hasil = await unggahKeYoutube(fileUnggah, judul, deskripsi, (tk, total) => aturProgres(tk, total, 'Mengunggah ke YouTube…'));
-        ytId = hasil.id;
-        // Foto sampul (bila admin menangkap frame): unggah JPEG frame ke
-        // repo lewat Worker dulu (tulisFileRepo; gh() hanya fallback).
-        // Jalur ditulis ke frontmatter `poster`; kartu video memakai
-        // poster ini, bukan gambar mini YouTube. Gagal unggah sampul
-        // TIDAK menggagalkan pencatatan video — kartu memakai gambar
-        // mini YouTube dan kegagalannya dicatat di pesan sukses.
-        let posterPath = '';
-        let catatanSampul = '';
-        if (sampulDataUrl) {
-          const stampSampul = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
-          const namaSampul = 'sampul-video-' + slugDasar + '-' + stampSampul + '.jpg';
-          const base64Sampul = sampulDataUrl.split(',')[1];
-          try {
-            await tulisFileRepo('public/images/' + namaSampul, base64Sampul, 'Unggah foto sampul video: ' + namaSampul);
-            posterPath = '/images/' + namaSampul;
-          } catch (errSampul) {
-            catatanSampul = ' Foto sampul gagal diunggah (' + (errSampul && errSampul.message ? errSampul.message : 'galat') + ') — kartu video memakai gambar mini YouTube.';
-          }
-        }
-        const tanggal = new Date().toISOString().slice(0, 10);
-        const md = buildVideoMarkdown({
-          title: judul,
-          description: deskripsi,
-          video: 'https://www.youtube.com/watch?v=' + hasil.id,
-          poster: posterPath,
-          publishDate: tanggal,
-          author: (identitas && identitas.nama) || 'Rezie',
+        // Simpan status + file hasil olahan supaya unggahan bisa lanjut
+        // di latar belakang / dilanjutkan otomatis bila halaman tertutup.
+        const statusUnggah = { judul, deskripsi, slugDasar, sampulDataUrl: sampulDataUrl || null, sesi: null, blob: fileUnggah, namaFile: fileUnggah.name || file.name || 'video.mp4', tipe: fileUnggah.type || file.type || 'video/mp4', ytId: null, privasi: '' };
+        await idbSimpan(statusUnggah);
+        const hasil = await unggahKeYoutube(fileUnggah, judul, deskripsi, (tk, total) => aturProgres(tk, total, 'Mengunggah ke YouTube…'), null, async (sesiBaru) => {
+          statusUnggah.sesi = sesiBaru; await idbSimpan(statusUnggah);
         });
-        // Tulis data video lewat Worker dulu (tulisFileRepo; gh() hanya
-        // fallback) — urutan lama (gh dulu bila ada token) gagal di HP
-        // Bos Besar tepat setelah video terkirim ke YouTube (B5).
-        // Slug bentrok (422) -> coba slug-2, slug-3.
-        // PENTING: .md TIDAK BISA ditulis sebelum unggah YouTube (butuh
-        // ID videonya), jadi bila tulis .md gagal di sini, video SUDAH
-        // ada di YouTube — lempar pesan yang menyebut itu + tautannya,
-        // supaya admin tidak mengunggah ulang (duplikat).
-        let finalSlug = slugDasar;
-        let percobaan = 0;
-        try {
-          while (true) {
-            try {
-              const isi = b64encodeUnicode(md);
-              await tulisFileRepo('src/content/video/' + finalSlug + '.md', isi, 'Tambah video ZonaPasTV: ' + judul);
-              break;
-            } catch (err) {
-              if (err.status === 422 && percobaan < 2) { percobaan++; finalSlug = slugDasar + '-' + (percobaan + 1); continue; }
-              throw err;
-            }
-          }
-        } catch (errMd) {
-          throw new Error('Video sudah terunggah ke YouTube (https://www.youtube.com/watch?v=' + ytId + ') tetapi gagal dicatat di ZonaPasTV: ' + (errMd && errMd.message ? errMd.message : 'galat') + '. Jangan unggah ulang — videonya akan jadi duplikat di channel. Tambahkan video ini secara manual lewat CMS Decap (/admin/ → Video ZonaPasTV) dengan tautan di atas.');
-        }
+        ytId = hasil.id;
+        statusUnggah.ytId = hasil.id; statusUnggah.privasi = hasil.privasi || '';
+        await idbSimpan(statusUnggah);
+        const catat = await catatVideoKeZonaPas(judul, deskripsi, slugDasar, sampulDataUrl, hasil);
+        const finalSlug = catat.finalSlug;
+        const posterPath = catat.posterPath;
+        const tanggal = catat.tanggal;
+        const catatanSampul = catat.catatanSampul;
+        await idbSimpan(null);
         const privasi = hasil.privasi && hasil.privasi !== 'public' ? ' (YouTube menyimpannya sebagai ' + hasil.privasi + ' — periksa pengaturan channel bila seharusnya publik.)' : '';
         showStatus('Video "' + judul + '" terunggah ke YouTube dan ditambahkan ke ZonaPasTV' + privasi + '.' + catatanOlahan + catatanSampul + ' Tayang di beranda setelah rebuild sekitar 1–2 menit.', true);
         $('form-video').reset();
         resetTrim();
         resetSampul();
         const wrap = $('yt-progress-wrap'); if (wrap) wrap.classList.add('hidden');
-        // Video baru masuk daftar di memori — indeks video baru
-        // memuatnya setelah rebuild (05 Des 2026).
-        if (!videos.some((x) => x.slug === finalSlug)) {
-          videos.unshift({
-            slug: finalSlug,
-            path: 'src/content/video/' + finalSlug + '.md',
-            sha: '',
-            data: { title: judul, description: deskripsi, video: 'https://www.youtube.com/watch?v=' + ytId, poster: posterPath, publishDate: tanggal, author: (identitas && identitas.nama) || 'Rezie' },
-          });
-          renderVideoList();
-        }
+        tampilkanVideoBaru(judul, deskripsi, ytId, catat);
       } catch (err) {
         // Bila YouTube sudah berhasil (ytId terisi), pesan galat sudah
         // menyebut itu secara lengkap (lihat blok tulis .md di atas) —
         // jangan ditambahi awalan "Gagal mengunggah video".
-        showStatus((ytId ? '' : 'Gagal mengunggah video: ') + err.message, false);
+        const pesanGalat = /failed to fetch|network|load failed/i.test(err.message || '')
+          ? 'Koneksi terputus saat mengunggah. Periksa sinyal/internet lalu buka halaman ini lagi — unggahan akan dilanjutkan otomatis dari posisi terakhir, tidak mulai dari nol.'
+          : err.message;
+        showStatus((ytId ? '' : 'Gagal mengunggah video: ') + pesanGalat, false);
       } finally {
+        sedangMengunggah = false;
         berhentiJagaSesi();
+        lepasWakeLock();
         btn.disabled = false;
         btn.textContent = 'Unggah ke YouTube';
       }
