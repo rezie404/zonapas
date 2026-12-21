@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T02:55:35.169Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 774
 ---
 
 **Bengkulu** – Bengkulu, 21 Desember 2026 – LPKA Kelas II Bengkulu menggelar upacara peringatan Hari Bela Negara Tahun 2026 di Lapangan Upacara LPKA Bengkulu, Senin (21/12/2026). Kegiatan berlangsung khidmat sebagai bentuk penghormatan terhadap sejarah perjuangan bangsa sekaligus momentum memperkuat semangat nasionalisme, patriotisme, dan cinta tanah air.
