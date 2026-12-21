@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T12:22:10.588Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 781
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menerima kedatangan peserta BKO Politeknik Imigrasi dan Pemasyarakatan (Poltekimipas) Angkatan 57 di lingkungan Kanwil Ditjenpas Bengkulu. Kegiatan ini menjadi bagian dari penerimaan dan penguatan awal bagi para peserta sebelum melaksanakan tugas serta menjalankan kegiatan di lingkungan Pemasyarakatan.
