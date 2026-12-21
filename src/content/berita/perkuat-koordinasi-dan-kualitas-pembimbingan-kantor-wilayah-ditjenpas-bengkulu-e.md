@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T04:48:33.979Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 775
 ---
 
 **Bengkulu** – Kanwil Ditjenpas Bengkulu menggelar koordinasi secara virtual bersama tiga Pos Balai Pemasyarakatan (Bapas), yaitu Pos Bapas Curup, Manna, dan Arga Makmur pada Senin (21/12/2026). Kegiatan ini dilaksanakan dalam rangka mengevaluasi pelaksanaan operasional serta memperkuat koordinasi dalam penyelenggaraan tugas pembimbingan kemasyarakatan.
