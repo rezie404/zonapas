@@ -359,7 +359,30 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // mengembalikan ID video -> simpan .md seperti biasa. Token 401 di tengah
     // jalan: minta token baru lalu lanjutkan dari byte terakhir yang sudah
     // diterima YouTube (tanya posisi lewat PUT bytes */total).
-    const YT_CHUNK = 8 * 1024 * 1024;
+    const YT_CHUNK = 2 * 1024 * 1024;
+
+    // Jeda milidetik (dipakai jalur percobaan ulang unggahan).
+    function jeda(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+    // Jalankan permintaan jaringan dengan percobaan ulang otomatis bila
+    // koneksi putus (fetch menolak, mis. "Failed to fetch" di sinyal
+    // lemah): jeda bertingkat 2/4/8/15/30 detik, maksimal `maksCoba`
+    // kali percobaan. Respons HTTP apa pun (termasuk galat 4xx/5xx)
+    // dikembalikan apa adanya — yang diulang hanya kegagalan jaringan.
+    async function cobaJaringan(buatPermintaan, maksCoba) {
+      const batas = maksCoba || 4;
+      const jedaMs = [2000, 4000, 8000, 15000, 30000];
+      let galatTerakhir = null;
+      for (let coba = 0; coba < batas; coba++) {
+        try {
+          return await buatPermintaan();
+        } catch (e) {
+          galatTerakhir = e;
+          if (coba < batas - 1) await jeda(jedaMs[Math.min(coba, jedaMs.length - 1)]);
+        }
+      }
+      throw new Error('Koneksi terputus saat menghubungi YouTube. Periksa sinyal/internet lalu coba lagi — unggahan yang sudah berjalan akan dilanjutkan dari posisi terakhir, tidak mulai dari nol.');
+    }
 
     async function mintaTokenYoutube() {
       // Pakai workerPost (bukan fetch mentah): minta token harus ikut
