@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InteraksiArtikel from '../../components/InteraksiArtikel.astro';
 import NewsCard from '../../components/NewsCard.astro';
-import { SITE, categoryByName, formatDate, formatDateShort, readingMinutes, slugify } from '../../data/site';
+import { SITE, categoryByName, formatDate, formatDateShort, slugify } from '../../data/site';
 import { uptByName } from '../../data/upt';
 import { getAuthor } from '../../data/authors';
 
@@ -28,7 +28,6 @@ const url = `${SITE.url}/berita/${slug}/`;
 const cat = categoryByName(category);
 const uptInfo = upt ? uptByName(upt) : undefined;
 const authorInfo = getAuthor(author);
-const minutes = readingMinutes(entry.body);
 
 // Berita terkait: kategori sama dulu, lalu tag yang sama
 const all = await getCollection('berita');
@@ -131,8 +130,6 @@ const jsonLd = [
         </span>
         <span class="text-slate-300 dark:text-slate-600">|</span>
         <span class="text-slate-600 dark:text-slate-300" data-tanggal-panjang={publishDate.toISOString().slice(0, 10)}>{formatDate(publishDate)}</span>
-        <span class="text-slate-300 dark:text-slate-600">|</span>
-        <span class="text-slate-600 dark:text-slate-300" data-i18n="artikel.menit_baca" data-i18n-n={minutes}>{minutes} menit baca</span>
         <span data-jumlah-baca class="hidden text-slate-600 dark:text-slate-300"></span>
       </div>
 
