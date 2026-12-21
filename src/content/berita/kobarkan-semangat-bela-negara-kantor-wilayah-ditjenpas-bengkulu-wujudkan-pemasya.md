@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T04:48:36.009Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 776
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu meneguhkan komitmen untuk mewujudkan penyelenggaraan Pemasyarakatan yang profesional, akuntabel, dan berintegritas dengan semangat Bela Negara pada Senin (21/12/2026). Komitmen ini menjadi landasan bagi seluruh jajaran dalam menjalankan tugas dan tanggung jawab sebagai aparatur negara serta memberikan pengabdian terbaik kepada masyarakat.
