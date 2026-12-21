@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T07:09:34.074Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 780
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu melaksanakan kegiatan pembinaan kepramukaan bagi Anak Binaan pada Senin, 21 Desember 2026, pukul 09.15 hingga 11.00 WIB. Kegiatan yang berlangsung di Lapangan dan Aula LPKA Kelas II Bengkulu ini diikuti oleh 9 Anak Binaan dan didampingi oleh Staf Pembinaan bersama peserta MagangHub.
