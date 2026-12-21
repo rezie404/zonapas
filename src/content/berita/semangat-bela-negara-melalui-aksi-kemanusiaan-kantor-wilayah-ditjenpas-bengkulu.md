@@ -13,6 +13,7 @@ breakingSince: "2026-12-21T06:57:50.093Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 778
 ---
 
 **Bengkulu** – Dalam rangka memperingati Hari Bela Negara, Kanwil Ditjenpas Bengkulu melaksanakan kegiatan donor darah di lingkungan kantor pada Senin (21/12/2026). Kegiatan ini menjadi wujud nyata semangat Bela Negara yang diwujudkan melalui aksi kemanusiaan dan kepedulian terhadap sesama.
