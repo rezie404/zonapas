@@ -13,6 +13,7 @@ breakingSince: "2026-12-22T05:18:27.679Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 789
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menggelar Upacara Peringatan Hari Ibu ke-98 Tahun 2026 pada Selasa (22/12/2026), pukul 08.00 WIB, bertempat di Lapangan Upacara Kanwil Ditjenpas Bengkulu. Upacara dilaksanakan sebagai bentuk penghormatan terhadap perjuangan dan kontribusi perempuan dalam berbagai bidang kehidupan, sekaligus memperingati momentum bersejarah Hari Ibu di Indonesia.
