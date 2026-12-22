@@ -11,8 +11,15 @@
  *   - Baru (A) tanpa ID      → BUAT post baru di JurnalPas (status publish).
  *   - Baru (A) dengan ID     → UBAH post itu (defensif; seharusnya tidak terjadi).
  *   - Diubah (M) dengan ID   → UBAH post itu (bukan buat baru).
- *   - Diubah (M) tanpa ID    → LEWATI dengan log jelas (mencegah duplikat artikel
- *                               lama yang berasal dari JurnalPas).
+ *   - Diubah (M) tanpa ID    → cari judulnya di JurnalPas: tepat satu cocok →
+ *                               UBAH post itu + catat ID-nya (pulih); tidak ada
+ *                               yang cocok DAN artikel masih baru (publishDate
+ *                               ≤14 hari) → BUAT post baru (pemulihan artikel
+ *                               yang terlewat sinkron, mis. run pertama
+ *                               dibatalkan lalu penerbitan ulang terbaca M —
+ *                               kejadian 22 Des 2026 artikel Hari Ibu Kanwil);
+ *                               ambigu (>1 cocok) atau artikel lama → LEWATI
+ *                               (mencegah duplikat & banjir artikel lama).
  *
  * Setelah berhasil membuat post baru, ID post JurnalPas ditulis kembali ke
  * frontmatter artikel sebagai `jurnalpas_id` dan di-commit dengan pesan yang
@@ -520,7 +527,10 @@ export function wpClient({ site = DEFAULT_SITE, token }) {
     // Cari post dari judul (perbaikan ID yang hilang): API WordPress.com
     // mengembalikan daftar post yang judulnya MENGANDUNG kata kunci —
     // pencocokan persis dilakukan pemanggil (cariIdDariJudul).
-    searchPosts: (q) => call('/posts?search=' + encodeURIComponent(q) + '&number=20'),
+    // number=100: pencarian judul untuk pemulihan ID harus melihat cukup
+    // banyak kandidat — post sejudul yang terlewat dari 20 hasil pertama
+    // bisa membuat artikel dikira belum ada lalu terduplikat.
+    searchPosts: (q) => call('/posts?search=' + encodeURIComponent(q) + '&number=100'),
   };
 }
 
@@ -624,19 +634,44 @@ export function normalisasiJudulWp(judul) {
  * yang dibandingkan — "Star - Proaksi" sama dengan "Star-proaksi").
  */
 export function cariIdDariJudul(posts, judul) {
+  const status = statusJudulDiJurnalPas(posts, judul);
+  return status.keadaan === 'satu' ? status.id : null;
+}
+
+/**
+ * Keadaan judul artikel di JurnalPas (22 Des 2026): bedakan "tidak ada"
+ * dari "ambigu" — yang pertama boleh dibuatkan post baru (artikel terlewat
+ * sinkron), yang kedua harus dilewati (jangan tebak, mencegah duplikat).
+ * Pencocokan sama seperti cariIdDariJudul: persis setelah normalisasi,
+ * lalu longgar tanda baca/spasi bila tidak ada yang cocok persis.
+ */
+export function statusJudulDiJurnalPas(posts, judul) {
   const cari = normalisasiJudulWp(judul);
-  if (!cari) return null;
+  if (!cari) return { keadaan: 'ambigu', jumlah: 0 };
   const daftar = Array.isArray(posts) ? posts : [];
   const cocok = daftar.filter((p) => normalisasiJudulWp(p && p.title) === cari);
-  if (cocok.length === 1) return cocok[0].ID;
-  if (cocok.length > 1) return null;
-  // Pelonggaran (13 Nov 2026): toleransi tanda baca/spasi — hanya
-  // huruf/angka yang dibandingkan. Tetap null bila 0 atau >1 cocok.
+  if (cocok.length === 1) return { keadaan: 'satu', id: cocok[0].ID };
+  if (cocok.length > 1) return { keadaan: 'ambigu', jumlah: cocok.length };
   const longgar = (s) => normalisasiJudulWp(s).replace(/[^a-z0-9]/g, '');
   const cariLonggar = longgar(judul);
-  if (!cariLonggar) return null;
+  if (!cariLonggar) return { keadaan: 'ambigu', jumlah: 0 };
   const cocokLonggar = daftar.filter((p) => longgar(p && p.title) === cariLonggar);
-  return cocokLonggar.length === 1 ? cocokLonggar[0].ID : null;
+  if (cocokLonggar.length === 1) return { keadaan: 'satu', id: cocokLonggar[0].ID };
+  if (cocokLonggar.length > 1) return { keadaan: 'ambigu', jumlah: cocokLonggar.length };
+  return { keadaan: 'tidak-ada', jumlah: 0 };
+}
+
+/**
+ * True bila publishDate artikel masih dalam maksHari terakhir (atau di
+ * masa depan). Pemulihan "buat baru" untuk artikel M tanpa ID hanya untuk
+ * artikel baru — artikel lama tanpa ID (mis. arsip sebelum filter
+ * kontributor) tidak boleh membanjiri JurnalPas saat dispatch manual
+ * menganggap semua artikel diubah.
+ */
+export function artikelMasihBaru(publishDate, sekarang = new Date(), maksHari = 14) {
+  const t = Date.parse(String(publishDate || ''));
+  if (!Number.isFinite(t)) return false;
+  return sekarang.getTime() - t <= maksHari * 24 * 60 * 60 * 1000;
 }
 
 async function processFile({ root, site, client, dryRun, change, categoriesCache, kontributor }) {
@@ -673,18 +708,35 @@ async function processFile({ root, site, client, dryRun, change, categoriesCache
   // Perbaikan ID yang hilang (12 Nov 2026): artikel yang diubah tanpa
   // jurnalpas_id sebelumnya dilewati SELAMANYA — termasuk bila ID-nya
   // hilang karena commit-back gagal. Coba pulihkan dengan mencocokkan
-  // judul persis di JurnalPas; bila tidak ada atau ambigu, tetap lewati
-  // (jangan buat duplikat). Hanya di jalur kirim sungguhan (client ada).
+  // judul persis di JurnalPas. Pelonggaran 22 Des 2026: bila judul TIDAK
+  // ADA di JurnalPas dan artikel masih baru (publishDate ≤14 hari),
+  // buat post baru — kasusnya artikel diterbitkan dua kali beruntun,
+  // run sinkron pertama dibatalkan, penerbitan kedua terbaca M tanpa ID
+  // lalu dilewati selamanya (artikel Hari Ibu Kanwil, 22 Des 2026).
+  // Ambigu (>1 post sejudul) tetap dilewati — jangan tebak. Artikel lama
+  // tanpa ID tetap dilewati supaya dispatch manual (semua artikel = M)
+  // tidak membanjiri JurnalPas dengan arsip lama. Hanya di jalur kirim
+  // sungguhan (client ada); filter kontributor di atas sudah memastikan
+  // penulisnya terdaftar di JurnalPas.
   if (action === 'skip' && status === 'M' && !hasId && !dryRun && client) {
     try {
       const res = await client.searchPosts(fm.title);
-      const id = cariIdDariJudul(res && res.posts, fm.title);
-      if (Number.isInteger(id)) {
-        fm.jurnalpas_id = id;
+      const statusJudul = statusJudulDiJurnalPas(res && res.posts, fm.title);
+      if (statusJudul.keadaan === 'satu' && Number.isInteger(statusJudul.id)) {
+        fm.jurnalpas_id = statusJudul.id;
         action = 'update';
-        reason = `tanpa jurnalpas_id — dipulihkan dari JurnalPas (cocok judul, post ID ${id})`;
+        reason = `tanpa jurnalpas_id — dipulihkan dari JurnalPas (cocok judul, post ID ${statusJudul.id})`;
         recovered = true;
-        console.log(`PULIH ${path} — jurnalpas_id ${id} ditemukan dari judul; akan diperbarui, bukan dibuat baru.`);
+        console.log(`PULIH ${path} — jurnalpas_id ${statusJudul.id} ditemukan dari judul; akan diperbarui, bukan dibuat baru.`);
+      } else if (statusJudul.keadaan === 'tidak-ada' && artikelMasihBaru(fm.publishDate)) {
+        action = 'create';
+        reason = 'tanpa jurnalpas_id dan judul belum ada di JurnalPas — dibuat baru (pemulihan artikel terlewat sinkron)';
+        recovered = true;
+        console.log(`PULIH-BUAT ${path} — judul belum ada di JurnalPas dan artikel masih baru; akan dibuatkan post.`);
+      } else if (statusJudul.keadaan === 'tidak-ada') {
+        reason = 'diubah tanpa jurnalpas_id dan artikel sudah lama — dilewati (tidak dibuatkan post arsip lama)';
+      } else {
+        reason = `diubah tanpa jurnalpas_id dan judul ambigu di JurnalPas (${statusJudul.jumlah} post sejudul) — dilewati untuk mencegah duplikat`;
       }
     } catch (err) {
       console.log(`  ! Gagal mencari post dari judul untuk ${path}: ${err.message} — tetap dilewati.`);
@@ -837,8 +889,10 @@ export async function main(argv = process.argv.slice(2)) {
   // Ditulis setiap run — array kosong bila tidak ada — supaya skrip
   // notifikasi tidak pernah membaca file basi dari run sebelumnya.
   // Hanya decision "create" yang masuk; dry-run memakai "dry-run-create"
-  // sehingga tidak ikut terkirim.
-  const dibuat = results.filter((r) => r.decision === 'create').map((r) => ({ path: r.path }));
+  // sehingga tidak ikut terkirim. Create hasil pemulihan (recovered,
+  // artikel terlewat sinkron) tidak ikut — bukan artikel yang baru terbit
+  // di ZonaPas, pelanggan tidak perlu diemaili ulang.
+  const dibuat = results.filter((r) => r.decision === 'create' && !r.recovered).map((r) => ({ path: r.path }));
   mkdirSync(join(root, '.github'), { recursive: true });
   writeFileSync(join(root, '.github', 'notify-created.json'), `${JSON.stringify(dibuat, null, 2)}\n`);
   if (dibuat.length) console.log(`Artikel baru untuk notifikasi email: ${dibuat.map((n) => n.path).join(', ')}.`);

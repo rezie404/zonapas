@@ -21,6 +21,8 @@ import {
   ensureCategory,
   wpClient,
   cariIdDariJudul,
+  statusJudulDiJurnalPas,
+  artikelMasihBaru,
   normalisasiJudulWp,
   namaKontributorDariPengguna,
   penulisAdalahKontributor,
@@ -348,6 +350,7 @@ test('main() perbaikan ID: M tanpa ID + judul cocok satu post -> update + jurnal
   const remote = mkdtempSync(join(tmpdir(), 'jurnalpas-sync-remote-'));
   execFileSync('git', ['init', '-q', '--bare', remote]);
   execFileSync('git', ['remote', 'add', 'origin', remote], { cwd: dir });
+  execFileSync('git', ['push', '-q', 'origin', 'main'], { cwd: dir }); // remote harus punya main, kalau tidak pull --rebase commit-back gagal
   const calls = mockFetch([
     // Filter kontributor (20 Nov 2026): main() mengambil daftar pengguna
     // dulu — mock harus menyediakannya, kalau tidak run gagal exit 1.
@@ -409,4 +412,108 @@ test('filter kontributor: nama tampil WP boleh berupa nama pengguna — alias Mi
   assert.ok(penulisAdalahKontributor('Humas Pas Bengkulu', kontributor), 'Humas Pas Bengkulu lolos langsung');
   assert.ok(!penulisAdalahKontributor('Wiratomo Prakoso', kontributor), 'Wiratomo tetap dilewati');
   assert.ok(!penulisAdalahKontributor('', kontributor), 'tanpa penulis dilewati');
+});
+
+// ---------------------------------------------------------------------------
+// Pemulihan artikel terlewat sinkron (22 Des 2026): M tanpa ID, judul tidak
+// ada di JurnalPas, artikel masih baru -> dibuatkan post; lama/ambigu -> lewati
+// ---------------------------------------------------------------------------
+
+test('statusJudulDiJurnalPas: satu / tidak-ada / ambigu dibedakan', () => {
+  assert.deepEqual(statusJudulDiJurnalPas([{ ID: 5, title: 'Judul A' }], 'Judul A'), { keadaan: 'satu', id: 5 });
+  assert.deepEqual(statusJudulDiJurnalPas([], 'Judul A'), { keadaan: 'tidak-ada', jumlah: 0 });
+  assert.deepEqual(statusJudulDiJurnalPas([{ ID: 1, title: 'Lain' }], 'Judul A'), { keadaan: 'tidak-ada', jumlah: 0 });
+  assert.deepEqual(
+    statusJudulDiJurnalPas([{ ID: 1, title: 'Sama' }, { ID: 2, title: 'Sama' }], 'Sama'),
+    { keadaan: 'ambigu', jumlah: 2 },
+  );
+  // Longgar tanda baca tetap menemukan satu yang cocok.
+  assert.deepEqual(statusJudulDiJurnalPas([{ ID: 9, title: 'Star-proaksi' }], 'Star - Proaksi'), { keadaan: 'satu', id: 9 });
+});
+
+test('artikelMasihBaru: batas 14 hari, tanggal rusak = lama', () => {
+  const kini = new Date('2026-12-22T12:00:00Z');
+  assert.ok(artikelMasihBaru('2026-12-22', kini));
+  assert.ok(artikelMasihBaru('2026-12-09', kini));
+  assert.ok(!artikelMasihBaru('2026-12-01', kini));
+  assert.ok(!artikelMasihBaru('2026-01-08', kini));
+  assert.ok(!artikelMasihBaru('', kini));
+  assert.ok(!artikelMasihBaru(undefined, kini));
+});
+
+async function jalankanMainPemulihan({ publishDate, hasilCari }) {
+  const dir = mkdtempSync(join(tmpdir(), 'jurnalpas-sync-test-'));
+  const berita = join(dir, 'src', 'content', 'berita');
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(berita, { recursive: true });
+  const isi = `---\ntitle: "Artikel Terlewat"\nsummary: "R."\ncategory: Umum\ntags: []\nauthor: Miko Andriansyah\npublishDate: ${publishDate}\nimage: "/images/cover-x.jpg"\nimageCaption: "Dok."\nfeatured: false\nbreaking: false\nupt: "Kanwil Ditjenpas Bengkulu"\nsource: "zonapas"\n---\n\nParagraf.\n`;
+  writeFileSync(join(berita, 'terlewat.md'), isi);
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Tes'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'tes@example.com'], { cwd: dir });
+  execFileSync('git', ['add', '.'], { cwd: dir });
+  execFileSync('git', ['commit', '-q', '-m', 'awal'], { cwd: dir });
+  const remote = mkdtempSync(join(tmpdir(), 'jurnalpas-sync-remote-'));
+  execFileSync('git', ['init', '-q', '--bare', remote]);
+  execFileSync('git', ['remote', 'add', 'origin', remote], { cwd: dir });
+  execFileSync('git', ['push', '-q', 'origin', 'main'], { cwd: dir }); // remote harus punya main, kalau tidak pull --rebase commit-back gagal
+  const calls = mockFetch([
+    ['/users?number=100', { found: 2, users: [
+      { name: 'Humas Pas Bengkulu', login: 'rezienovianputra', nice_name: 'humas-pas-bengkulu', roles: ['administrator'] },
+      { name: 'mikoandriansyah23', login: 'mikoandriansyah23', nice_name: 'mikoandriansyah23', roles: ['contributor'] },
+    ] }],
+    ['/categories?number=100', { found: 1, categories: [{ ID: 55, name: 'Kanwil Ditjenpas Bengkulu' }] }],
+    ['/posts?search=', hasilCari],
+    ['/posts/new', { ID: 888, URL: 'https://jurnalpas.wordpress.com/2026/12/22/artikel-terlewat/' }],
+  ]);
+  process.env.WP_COM_ACCESS_TOKEN = 'token-uji';
+  const logs = [];
+  const origLog = console.log;
+  console.log = (...a) => logs.push(a.join(' '));
+  let code;
+  try {
+    code = await main(['--root', dir, '--files', 'M\tsrc/content/berita/terlewat.md']);
+  } finally {
+    console.log = origLog;
+    globalThis.fetch = undefined;
+    delete process.env.WP_COM_ACCESS_TOKEN;
+  }
+  return { code, logs: logs.join('\n'), calls, berkas: readFileSync(join(berita, 'terlewat.md'), 'utf8') };
+}
+
+test('main() pemulihan: M tanpa ID + judul tidak ada + artikel baru -> dibuat + ID tercatat, tanpa notifikasi email', async () => {
+  const hariIni = new Date().toISOString().slice(0, 10);
+  const { code, logs, calls, berkas } = await jalankanMainPemulihan({
+    publishDate: hariIni,
+    hasilCari: { found: 0, posts: [] },
+  });
+  assert.equal(code, 0);
+  assert.match(logs, /PULIH-BUAT src\/content\/berita\/terlewat\.md/);
+  assert.match(logs, /DIBUAT src\/content\/berita\/terlewat\.md -> JurnalPas post ID 888/);
+  assert.equal(calls.filter((c) => c.url.includes('/posts/new')).length, 1);
+  assert.match(berkas, /jurnalpas_id: 888/);
+  assert.doesNotMatch(logs, /Artikel baru untuk notifikasi email/);
+});
+
+test('main() pemulihan: M tanpa ID + judul tidak ada + artikel lama -> dilewati, tidak dibuat', async () => {
+  const { code, logs, calls, berkas } = await jalankanMainPemulihan({
+    publishDate: '2026-01-08',
+    hasilCari: { found: 0, posts: [] },
+  });
+  assert.equal(code, 0);
+  assert.match(logs, /SKIP src\/content\/berita\/terlewat\.md — diubah tanpa jurnalpas_id dan artikel sudah lama/);
+  assert.equal(calls.filter((c) => c.url.includes('/posts/new')).length, 0);
+  assert.doesNotMatch(berkas, /jurnalpas_id/);
+});
+
+test('main() pemulihan: M tanpa ID + judul ambigu -> dilewati, tidak dibuat (anti-duplikat)', async () => {
+  const hariIni = new Date().toISOString().slice(0, 10);
+  const { code, logs, calls } = await jalankanMainPemulihan({
+    publishDate: hariIni,
+    hasilCari: { found: 2, posts: [{ ID: 1, title: 'Artikel Terlewat' }, { ID: 2, title: 'Artikel Terlewat' }] },
+  });
+  assert.equal(code, 0);
+  assert.match(logs, /judul ambigu di JurnalPas \(2 post sejudul\)/);
+  assert.equal(calls.filter((c) => c.url.includes('/posts/new')).length, 0);
 });

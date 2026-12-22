@@ -22,3 +22,4 @@ Peringatan Hari Ibu tahun ini mengusung tema “Perempuan Berdaya, Indonesia Ber
 Melalui pelaksanaan upacara ini, Kanwil Ditjenpas Bengkulu berharap semangat Hari Ibu dapat menjadi inspirasi untuk memperkuat penghargaan terhadap peran perempuan serta mendorong kontribusi nyata dalam pembangunan bangsa. Peringatan ini juga menjadi momentum untuk meneguhkan komitmen bersama dalam mewujudkan perempuan yang berdaya, terlindungi, dan memiliki kesempatan yang setara demi Indonesia yang lebih maju.
 
 ![IMG 8026](/images/isi-semarak-hari-ibu-ke-98-kanwil-ditjenpas-bengkulu-gelar-upacara-peringatan-hari-ibu-tahun-2026-20261222113011733370.jpg)
+
