@@ -13,6 +13,7 @@ breakingSince: "2026-12-22T05:18:11.746Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 784
 ---
 
 **Bengkulu** – Kanwil Ditjenpas Bengkulu melaksanakan pelantikan dan pengambilan sumpah/janji jabatan pejabat non-manajerial di lingkungan Kanwil Ditjenpas Bengkulu pada Selasa (22/12/2026). Kegiatan ini merupakan bagian dari upaya penguatan organisasi serta penataan sumber daya manusia guna mendukung pelaksanaan tugas dan fungsi Pemasyarakatan.
