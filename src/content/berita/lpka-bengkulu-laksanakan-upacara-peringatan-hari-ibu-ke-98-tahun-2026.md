@@ -13,6 +13,7 @@ breakingSince: "2026-12-22T02:55:16.137Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 783
 ---
 
 **Bengkulu** – LPKA Kelas II Bengkulu telah melaksanakan Upacara Peringatan Hari Ibu ke-98 Tahun 2026 dengan tema “Perempuan Berdaya, Indonesia Berjaya; Menyongsong Indonesia Emas 2045” pada Selasa, 22 Desember 2026, pukul 08.00 WIB s.d. selesai, bertempat di Lapangan Upacara LPKA Kelas II Bengkulu.
