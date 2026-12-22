@@ -9,7 +9,7 @@ image: "/images/semarak-hari-ibu-ke-98-kanwil-ditjenpas-bengkulu-gelar-upacara-p
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
 featured: false
 breaking: true
-breakingSince: "2026-12-22T05:18:13.104Z"
+breakingSince: "2026-12-22T05:18:27.679Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
