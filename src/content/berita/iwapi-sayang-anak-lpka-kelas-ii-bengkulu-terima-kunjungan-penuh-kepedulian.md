@@ -13,6 +13,7 @@ breakingSince: "2026-12-22T05:57:58.413Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 786
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu menerima kunjungan Dewan Pimpinan Daerah (DPD) Ikatan Wanita Pengusaha Indonesia (IWAPI) Provinsi Bengkulu dalam kegiatan bertajuk "IWAPI Sayang Anak" pada (hari, tanggal). Kunjungan ini menjadi wujud kepedulian dan dukungan terhadap pembinaan Anak Binaan.
