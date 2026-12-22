@@ -13,6 +13,7 @@ breakingSince: "2026-12-22T09:00:11.428Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 787
 ---
 
 **Bengkulu** – Dalam rangka meningkatkan kesiapsiagaan menjelang perayaan Natal 2026 dan Tahun Baru 2027, Kanwil Ditjenpas Bengkulu menggelar rapat koordinasi bersama seluruh Kepala Unit Pelaksana Teknis (UPT) Pemasyarakatan di lingkungan wilayah Bengkulu pada Selasa (22/12/2026). Kegiatan ini menjadi langkah strategis untuk memperkuat koordinasi dan meningkatkan kewaspadaan dalam menjaga keamanan dan ketertiban selama periode perayaan Nataru.
