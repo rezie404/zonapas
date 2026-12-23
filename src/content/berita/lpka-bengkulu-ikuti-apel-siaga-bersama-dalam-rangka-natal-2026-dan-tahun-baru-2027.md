@@ -13,6 +13,7 @@ breakingSince: "2026-12-23T02:54:32.822Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 791
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu mengikuti Apel Siaga Kewaspadaan Natal 2026 dan Tahun Baru 2027 di Lapas Kelas IIA Bengkulu. Hadir Kepala Sub Bagian Umum, Frengki LH Sinaga, beserta 8 personel LPKA Bengkulu, bersama seluruh Unit Pelaksana Teknis (UPT) Pemasyarakatan se-Kota Bengkulu.
