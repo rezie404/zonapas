@@ -1,7 +1,7 @@
 ---
 title: "Siaga Nataru, Perkuat Siaga Pengamanan, Kanwil Ditjenpas Bengkulu Gelar Apel Siaga Di Lapas Kelas IIA Bengkulu"
 summary: "Bengkulu – Dalam rangka meningkatkan kesiapsiagaan menghadapi perayaan Natal 2026 dan Tahun Baru 2027, Kanwil Ditjenpas Bengkulu melaksanakan apel siaga yang…"
-category: "Umum"
+category: "Pengamanan"
 tags: ["Upacara", "Nataru"]
 author: "Rezie Novian Putra"
 publishDate: 2026-12-23
@@ -13,7 +13,6 @@ breakingSince: "2026-12-23T05:29:31.736Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
-jurnalpas_id: 799
 ---
 
 **Bengkulu** – Dalam rangka meningkatkan kesiapsiagaan menghadapi perayaan Natal 2026 dan Tahun Baru 2027, Kanwil Ditjenpas Bengkulu melaksanakan apel siaga yang bertempat di Lembaga Pemasyarakatan (Lapas) Kelas IIA Bengkulu pada Rabu (23/12/2026). Kegiatan ini menjadi bentuk komitmen jajaran Pemasyarakatan dalam memastikan kesiapan pengamanan serta menjaga stabilitas keamanan dan ketertiban menjelang perayaan Nataru.
