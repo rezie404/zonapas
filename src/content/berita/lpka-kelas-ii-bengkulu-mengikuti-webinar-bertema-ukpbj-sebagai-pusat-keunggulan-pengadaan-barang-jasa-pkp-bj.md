@@ -13,6 +13,7 @@ breakingSince: "2026-12-23T03:33:02.747Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 793
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu mengikuti webinar bertema "UKPBJ Sebagai Pusat Keunggulan Pengadaan Barang/Jasa (PKP-BJ): Strategi Konsolidasi Pengadaan dan Kriteria Praktik Bisnis Mapan" secara daring melalui Zoom Meeting, Rabu (23/12/2026), mulai pukul 09.00 WIB.
