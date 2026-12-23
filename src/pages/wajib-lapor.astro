@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h1 class="text-2xl font-black uppercase tracking-tight sm:text-3xl">📍 Wajib Lapor</h1>
       <div class="mt-2 h-1.5 w-20 rounded bg-[#FACC15]" aria-hidden="true"></div>
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Untuk klien Bapas: tulis nama lengkap, ambil selfie, ambil lokasi, lalu ketuk <b>Kirim Wajib Lapor</b>. Tidak perlu login.
+        Untuk klien Bapas: tulis nama lengkap, ambil selfie — lokasi Anda otomatis ditarik bersamaan — lalu ketuk <b>Kirim Wajib Lapor</b>. Tidak perlu login.
       </p>
     </div>
 
@@ -41,7 +41,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <!-- Selfie -->
       <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" aria-label="Selfie">
         <h2 class="text-base font-black uppercase tracking-tight">📸 Selfie *</h2>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Ambil foto wajah Anda saat ini. Pastikan wajah terlihat jelas.</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Ambil foto wajah Anda saat ini. Pastikan wajah terlihat jelas. Begitu selfie siap, lokasi Anda otomatis ditarik bersamaan — izinkan akses lokasi bila diminta.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button id="wl-btn-kamera" type="button" class="rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">📷 Buka Kamera</button>
           <button id="wl-btn-ambil-foto" type="button" class="hidden rounded-lg bg-[#FACC15] px-4 py-2.5 text-sm font-black text-[#0A2540] hover:bg-[#fde047]">Ambil Foto</button>
@@ -66,11 +66,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <!-- Lokasi -->
       <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" aria-label="Lokasi">
         <h2 class="text-base font-black uppercase tracking-tight">📍 Lokasi</h2>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Ketuk tombol di bawah lalu izinkan akses lokasi, supaya PK pendamping tahu Anda melapor dari mana.</p>
-        <button id="wl-btn-lokasi" type="button" class="mt-3 rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">📍 Ambil Lokasi</button>
-        <p id="wl-lokasi-info" class="mt-2 text-sm text-slate-600 dark:text-slate-400">Lokasi belum diambil.</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Lokasi otomatis ditarik bersamaan dengan selfie, supaya PK pendamping tahu Anda melapor dari mana. Tombol di bawah hanya untuk mengambil ulang bila pengambilan otomatis gagal.</p>
+        <button id="wl-btn-lokasi" type="button" class="mt-3 rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">📍 Ambil Ulang Lokasi</button>
+        <p id="wl-lokasi-info" class="mt-2 text-sm text-slate-600 dark:text-slate-400">Lokasi akan otomatis diambil bersamaan dengan selfie.</p>
         <p id="wl-lokasi-peringatan" class="mt-2 hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
-          ⚠️ Laporan akan terkirim <b>tanpa lokasi</b>. PK pendamping akan melihat tanda “Tanpa lokasi”. Bila bisa, izinkan akses lokasi lalu ketuk Ambil Lokasi lagi sebelum mengirim.
+          ⚠️ Laporan akan terkirim <b>tanpa lokasi</b>. PK pendamping akan melihat tanda “Tanpa lokasi”. Bila bisa, izinkan akses lokasi lalu ketuk Ambil Ulang Lokasi sebelum mengirim.
         </p>
       </section>
 
@@ -103,6 +103,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     // 'ok' | 'belum_diambil' | 'ditolak' | 'gagal'
     let lokasi = null;
     let lokasiStatus = 'belum_diambil';
+    let lokasiSedangDiambil = false;
 
     function tampilGalat(pesan) {
       const el = $('wl-galat');
@@ -131,6 +132,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       $('wl-foto-hasil').src = fotoDataUrl;
       $('wl-pratinjau-foto').classList.toggle('hidden', !fotoDataUrl);
       $('wl-btn-ulangi-foto').classList.toggle('hidden', !fotoDataUrl);
+      // Geotagging otomatis bersamaan dengan selfie: begitu selfie siap
+      // (kamera langsung maupun fallback file), lokasi langsung ditarik
+      // tanpa perlu mengetuk tombol Ambil Ulang Lokasi.
+      if (fotoDataUrl) ambilLokasi();
     }
     function hentikanKamera() {
       if (aliranKamera) { aliranKamera.getTracks().forEach((t) => t.stop()); aliranKamera = null; }
@@ -198,18 +203,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         info.textContent = 'Lokasi gagal diambil (GPS lemah / waktu habis). Coba lagi di tempat terbuka, atau kirim tanpa lokasi.';
         peringatan.classList.remove('hidden');
       } else {
-        info.textContent = 'Lokasi belum diambil.';
+        info.textContent = 'Lokasi akan otomatis diambil bersamaan dengan selfie.';
         peringatan.classList.add('hidden');
       }
     }
     function ambilLokasi() {
       return new Promise((resolve) => {
+        if (lokasiSedangDiambil) { resolve(lokasi); return; }
         if (!navigator.geolocation) {
           lokasi = null; lokasiStatus = 'gagal'; tampilLokasi(); resolve(null); return;
         }
-        $('wl-lokasi-info').textContent = 'Mengambil lokasi… izinkan akses lokasi bila diminta.';
+        lokasiSedangDiambil = true;
+        $('wl-lokasi-info').textContent = '📍 Mengambil lokasi bersamaan dengan selfie… izinkan akses lokasi bila diminta.';
         navigator.geolocation.getCurrentPosition(
           (pos) => {
+            lokasiSedangDiambil = false;
             lokasi = {
               lat: pos.coords.latitude,
               lng: pos.coords.longitude,
@@ -221,6 +229,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             resolve(lokasi);
           },
           (err) => {
+            lokasiSedangDiambil = false;
             lokasi = null;
             lokasiStatus = err && err.code === 1 ? 'ditolak' : 'gagal';
             tampilLokasi();
@@ -308,6 +317,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       getFoto: () => fotoDataUrl,
       getLokasi: () => lokasi,
       getLokasiStatus: () => lokasiStatus,
+      getLokasiSedangDiambil: () => lokasiSedangDiambil,
       setLokasi: (l, status) => { lokasi = l; lokasiStatus = status || (l ? 'ok' : 'belum_diambil'); tampilLokasi(); },
     };
   </script>
