@@ -135,9 +135,9 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
               <input type="date" id="f-pemilih-tanggal" aria-hidden="true" tabindex="-1" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" />
             </div>
             <div>
-              <label for="f-upt" class="mb-1 block text-sm font-bold">UPT Terkait</label>
-              <select id="f-upt" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
-                <option value="">— Tanpa UPT —</option>
+              <label for="f-upt" class="mb-1 block text-sm font-bold">UPT Terkait *</label>
+              <select id="f-upt" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                <option value="">— Pilih UPT Terkait —</option>
                 {UPTS.map((u) => <option value={u.name}>{u.name}</option>)}
                 <option value="satker-lainnya">Satker Lainnya (ketik sendiri)</option>
               </select>
@@ -311,7 +311,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
   <!-- Pemeriksa typo (public/cek-typo.mjs) — dimuat sebagai modul terpisah
        supaya logikanya bisa diuji lewat node; diekspos ke window.__cekTypo. -->
   <script type="module" src="/cek-typo.mjs"></script>
-  <script is:inline src="/kelola-umum.js?v=33"></script>
+  <script is:inline src="/kelola-umum.js?v=36"></script>
   <script>
 
 

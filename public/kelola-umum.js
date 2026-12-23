@@ -764,11 +764,13 @@
       if (breakingChecked) {
         breakingSince = (editing && editing.breakingSince) || (editingAntrean && editingAntrean.breakingSince) || new Date().toISOString();
       }
-      // UPT Terkait (05 Des 2026): "Satker Lainnya" tanpa ketikan ditolak
-      // saat simpan — sama seperti Kota ("Lainnya" tanpa ketikan).
+      // UPT Terkait wajib diisi (23 Des 2026): tidak boleh kosong;
+      // "Satker Lainnya" tanpa ketikan juga ditolak saat simpan —
+      // sama seperti Kota ("Lainnya" tanpa ketikan).
       const upt = bacaUptForm();
       const uptPilih = $('f-upt');
       if (uptPilih && uptPilih.value === 'satker-lainnya' && !upt) throw new Error('Nama satker wajib diketik bila memilih "Satker Lainnya".');
+      if (!upt) throw new Error('UPT Terkait wajib diisi. Pilih UPT-nya, atau pilih "Satker Lainnya" lalu ketik nama satkernya.');
       return {
         title, summary, category,
         tags: $('f-tag').value.split(',').map((t) => t.trim()).filter(Boolean),
