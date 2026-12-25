@@ -7,7 +7,7 @@ author: "Miko Andriansyah"
 publishDate: 2026-12-18
 image: "/images/dukung-pengembangan-kompetensi-kepemimpinan-kapala-kantor-wilayah-ditjenpas-beng.jpg"
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
-featured: true
+featured: false
 breaking: true
 breakingSince: "2026-12-18T06:03:04.933Z"
 upt: "Kanwil Ditjenpas Bengkulu"
