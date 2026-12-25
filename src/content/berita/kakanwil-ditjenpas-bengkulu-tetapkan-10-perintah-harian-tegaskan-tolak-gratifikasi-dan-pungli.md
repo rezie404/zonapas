@@ -13,6 +13,7 @@ breakingSince: "2026-12-25T15:02:27.190Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 806
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, menetapkan 10 Perintah Harian sebagai pedoman kerja seluruh jajaran pemasyarakatan di Provinsi Bengkulu. Perintah Harian tersebut mengusung semangat "Bumikan Kinerja, Langitkan Prestasi" dan ditutup dengan tekad "Tertib di Setiap Fungsi, Tertib di Setiap UPT".
