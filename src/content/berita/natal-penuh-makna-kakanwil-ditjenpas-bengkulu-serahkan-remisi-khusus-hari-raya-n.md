@@ -13,6 +13,7 @@ breakingSince: "2026-12-25T09:02:22.545Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 804
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menghadiri kegiatan pemberian Remisi Khusus Hari Raya Natal kepada Warga Binaan Pemasyarakatan (WBP) beragama Kristen di Lembaga Pemasyarakatan Kelas IIA Bengkulu. Pemberian remisi ini merupakan bentuk pemenuhan hak bagi Warga Binaan yang telah memenuhi persyaratan sesuai dengan ketentuan peraturan perundang-undangan.
