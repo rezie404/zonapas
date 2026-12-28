@@ -13,6 +13,7 @@ breakingSince: "2026-12-28T08:54:09.137Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 814
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah (Kakanwil) memberikan arahan penting dan strategis kepada seluruh jajaran pengamanan Lembaga Pemasyarakatan (Lapas) dan Rumah Tahanan Negara (Rutan) se-Provinsi Bengkulu melalui pertemuan daring (virtual), Senin (28/12/2026).
