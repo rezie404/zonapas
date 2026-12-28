@@ -13,6 +13,7 @@ breakingSince: "2026-12-28T06:42:03.472Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 812
 ---
 
 **Bengkulu** – LPKA Bengkulu – Meningkatkan kemampuan membaca menjadi salah satu langkah penting dalam membuka kesempatan belajar dan memperluas wawasan Anak Binaan. Sebagai bentuk komitmen dalam memenuhi hak pendidikan, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus melaksanakan pembinaan berantas buta aksara guna meningkatkan kemampuan literasi Anak Binaan secara bertahap.
