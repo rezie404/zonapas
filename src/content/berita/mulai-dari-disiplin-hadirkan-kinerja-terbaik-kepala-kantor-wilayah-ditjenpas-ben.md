@@ -13,6 +13,7 @@ breakingSince: "2026-12-28T08:54:22.163Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 815
 ---
 
 **Bengkulu** – Kanwil Ditjenpas Bengkulu melaksanakan apel pagi yang diikuti oleh jajaran pegawai dan peserta magang pada Senin (28/12/2026). Dalam kegiatan tersebut, Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, bertindak sebagai pembina apel sekaligus memberikan pengarahan kepada seluruh peserta apel.
