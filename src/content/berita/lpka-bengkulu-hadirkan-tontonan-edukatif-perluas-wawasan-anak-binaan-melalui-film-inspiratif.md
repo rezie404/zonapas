@@ -13,6 +13,7 @@ breakingSince: "2026-12-28T06:14:04.069Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 810
 ---
 
 **Bengkulu** – Menghadirkan proses pembinaan yang edukatif dan menyenangkan dapat dilakukan melalui berbagai media pembelajaran. Salah satunya dengan memanfaatkan tayangan film edukasi sebagai sarana untuk menambah pengetahuan, memperluas wawasan, sekaligus menyampaikan pesan-pesan positif kepada Anak Binaan.
