@@ -9,11 +9,11 @@ image: "/images/kanwil-ditjenpas-bengkulu-adakan-rapat-evaluasi-kinerja-tahun-20
 imageCaption: "Dokumentasi kegiatan. (ZonaPas)"
 featured: false
 breaking: true
-breakingSince: "2026-12-28T08:53:51.779Z"
+breakingSince: "2026-12-28T08:55:19.514Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
-source: "zonapas"
 jurnalpas_id: 813
+source: "zonapas"
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu mengadakan rapat evaluasi kinerja Tahun 2026 pada Senin (28/12/2026). Kegiatan ini dilaksanakan untuk meninjau capaian pelaksanaan tugas dan fungsi selama tahun berjalan.
