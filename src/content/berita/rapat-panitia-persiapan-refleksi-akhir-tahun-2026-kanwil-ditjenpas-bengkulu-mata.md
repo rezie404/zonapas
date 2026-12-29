@@ -13,6 +13,7 @@ breakingSince: "2026-12-29T08:20:53.080Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 820
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu menggelar rapat panitia pelaksanaan Refleksi Akhir Tahun 2026 pada Selasa (29/12/2026). Rapat ini dilaksanakan sebagai langkah awal untuk mematangkan seluruh persiapan kegiatan sekaligus memastikan setiap unsur panitia memahami tugas dan tanggung jawab masing-masing dalam mendukung kelancaran pelaksanaan acara.
