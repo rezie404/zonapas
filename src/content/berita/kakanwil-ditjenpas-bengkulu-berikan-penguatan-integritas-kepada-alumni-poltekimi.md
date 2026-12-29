@@ -13,6 +13,7 @@ breakingSince: "2026-12-29T08:21:05.276Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 821
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, memberikan penguatan integritas kepada alumni Politeknik Imigrasi dan Pemasyarakatan (Poltekimipas) Angkatan 57 yang sedang melaksanakan Bantuan Kendali Operasi (BKO) di Balai Pemasyarakatan (Bapas) Kelas I Bengkulu pada Senin (28/12/2026). Kegiatan berlangsung di Aula Bapas Kelas I Bengkulu dengan didampingi Kepala Bapas, Aidil Jumidi, dan Kepala Bidang Pembimbing Kemasyarakatan, Irman Jaya.
