@@ -13,6 +13,7 @@ breakingSince: "2026-12-29T05:34:45.124Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 819
 ---
 
 **Bengkulu** – Irama tabuhan dol menggema di lingkungan Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu. Bukan sekadar lantunan musik, dentuman alat musik tradisional khas Bengkulu tersebut menjadi bagian dari proses pembinaan yang mendorong Anak Binaan untuk mengenal budaya sekaligus mengembangkan kreativitas dan potensi diri.
