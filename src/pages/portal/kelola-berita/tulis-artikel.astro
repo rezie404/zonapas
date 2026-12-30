@@ -132,6 +132,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
                 <input id="f-tanggal" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
                 <button type="button" id="f-tanggal-kalender" aria-label="Buka kalender" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-base hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">📅</button>
               </span>
+              <p id="f-tanggal-hint" class="mt-1 hidden text-xs text-slate-500">Tanggal terbit otomatis hari saat berita dibuat dan hanya bisa diubah Administrator.</p>
               <input type="date" id="f-pemilih-tanggal" aria-hidden="true" tabindex="-1" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" />
             </div>
             <div>
@@ -361,7 +362,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
         $('btn-save').textContent = 'Simpan Perubahan';
         $('form-section').classList.remove('hidden');
         terapkanPenulis();
-        terapkanHeadline();
+        terapkanHeadline(); terapkanTanggal();
         tawarkanDraf();
       } catch (err) {
         showStatus('Gagal memuat berita antrean: ' + err.message, false);
@@ -373,6 +374,20 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
     // untuk Penulis/Penyunting supaya nilainya tidak bisa diubah dari
     // formulir; server tetap menegakkannya (paksa nilai lama / tolak
     // perubahan). Nilai checkbox yang tampil tetap nilai asli artikel.
+    // Tanggal terbit (30 Des 2026): otomatis hari saat berita dibuat;
+    // hanya Administrator yang bisa mengeditnya. Non-admin: kolom
+    // terkunci, tombol kalender disembunyikan; berita baru selalu
+    // tanggal hari ini, berita yang diedit mempertahankan tanggal
+    // aslinya. Server menegakkan aturan yang sama.
+    function terapkanTanggal() {
+      const i = $('f-tanggal'); const b = $('f-tanggal-kalender'); const h = $('f-tanggal-hint');
+      if (!i) return;
+      const admin = peran === 'admin';
+      i.readOnly = !admin;
+      if (b) b.classList.toggle('hidden', !admin);
+      if (h) h.classList.toggle('hidden', admin);
+      if (!admin && !editing && !editingAntrean) aturTanggalTerbit(todayISO());
+    }
     function terapkanHeadline() {
       const c = $('f-featured');
       const n = $('catatan-headline');
@@ -437,7 +452,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       const ba = $('btn-antrean');
       if (ba) ba.textContent = peran === 'penulis' ? 'Kirim untuk Persetujuan' : 'Kirim ke Antrean';
       terapkanPenulis();
-      terapkanHeadline();
+      terapkanHeadline(); terapkanTanggal();
     }
 
 
@@ -517,6 +532,7 @@ const authorInfoMap = Object.fromEntries(Object.values(AUTHORS).map((a) => [a.na
       $('f-featured').checked = !!d.featured;
       $('f-breaking').checked = !!d.breaking;
       $('f-isi').value = d.isi || '';
+      terapkanTanggal();
       $('draf-banner').classList.add('hidden');
       showStatus('Draf tersimpan dipulihkan. Foto sampul & foto isi tidak ikut tersimpan — pilih ulang bila perlu.', true);
     }
@@ -1645,7 +1661,7 @@ editing = { path: a.path, sha: a.sha, slug: a.slug, image: a.data.image || '', b
         $('btn-save').textContent = 'Simpan Perubahan';
         $('form-section').classList.remove('hidden');
         terapkanPenulis();
-        terapkanHeadline();
+        terapkanHeadline(); terapkanTanggal();
         tawarkanDraf();
       } catch (err) {
         showStatus('Tidak bisa memuat artikel — periksa koneksi lalu coba lagi.', false);
