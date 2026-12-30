@@ -13,6 +13,7 @@ breakingSince: "2026-12-30T05:05:36.677Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 823
 ---
 
 **Bengkulu** – Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu menggelar sosialisasi aplikasi Sistem Database Pemasyarakatan Jalur Informasi Narapidana (SDP Jalin) kepada keluarga Anak Binaan, Rabu (30/12). Kegiatan ini bertujuan memperkenalkan layanan informasi digital sekaligus memberikan pemahaman mengenai kemudahan mengakses informasi Pemasyarakatan.
