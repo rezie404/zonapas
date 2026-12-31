@@ -13,6 +13,7 @@ breakingSince: "2026-12-31T05:17:35.863Z"
 upt: "LPKA Kelas II Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocK9wv11IJnj4WVCNFpUGK5vNwZSsjRsfaEix8b38H3sECKi7ec7=s96-c"
 source: "zonapas"
+jurnalpas_id: 826
 ---
 
 **Bengkulu** – LPKA Bengkulu – Dalam upaya meningkatkan keimanan dan ketakwaan, Lembaga Pembinaan Khusus Anak (LPKA) Kelas II Bengkulu terus konsisten melaksanakan pembinaan kerohanian bagi Anak Binaan melalui kegiatan mengaji bersama. Kegiatan ini dilaksanakan pada Kamis (31/12/2026), pukul 09.00 WIB, bertempat di Masjid Al-Ichwan LPKA Kelas II Bengkulu.
