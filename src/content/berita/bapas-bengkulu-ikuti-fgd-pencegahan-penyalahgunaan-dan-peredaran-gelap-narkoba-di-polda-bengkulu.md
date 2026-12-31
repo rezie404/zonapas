@@ -13,6 +13,7 @@ breakingSince: "2026-12-31T13:41:13.708Z"
 upt: "Bapas Kelas I Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 832
 ---
 
 **Bengkulu** – Balai Pemasyarakatan (Bapas) Kelas I Bengkulu turut berpartisipasi dalam kegiatan Focus Group Discussion (FGD) Pencegahan Penyalahgunaan serta Peredaran Gelap Narkoba di Provinsi Bengkulu yang diselenggarakan Direktorat Pembinaan Masyarakat Polda Bengkulu, Rabu, 9 Desember 2026, bertempat di Aula Rupatama Awaloedin Djamin Polda Bengkulu.
