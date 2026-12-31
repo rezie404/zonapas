@@ -283,6 +283,95 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
         </div>
       </section>
 
+<!-- Laporan Bulanan Pengawasan (template Bosque 31 Des 2026) -->
+      <section class="mt-8" aria-label="Laporan Bulanan Pengawasan" id="bagian-laporan-pengawasan">
+        <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
+          <h2 class="text-xl font-black uppercase tracking-tight"><span class="mr-2 inline-block h-5 w-2 rounded-sm bg-[#FACC15] align-[-2px]" aria-hidden="true"></span>Laporan Bulanan Pengawasan</h2>
+          <InfoBubble label="Laporan Bulanan Pengawasan">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Template resmi 6 sheet (Pencabutan, Izin ke Luar Negeri, Izin ke Luar Kota, Pendampingan, Pembimbingan Dewasa, Pembimbingan Anak) untuk Bapas Kelas I Bengkulu. Pilih bulan dan tahun, isi angka-angkanya, lalu unduh Excel-nya — format berkas persis template aslinya dan kolom Jumlah/Jumlah Total dihitung otomatis dari angka yang diisi. Sheet Pencabutan/ILN/ILK yang nihil terisi NIHIL/0; bila ada kliennya, hapus tanda nihilnya dan isi baris kliennya langsung di Excel hasil unduhan.</p>
+          </InfoBubble>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div class="grid gap-3 sm:grid-cols-3">
+            <label class="block"><span class="block text-sm font-bold">Bulan</span>
+              <select id="lap-bulan" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label>
+            <label class="block"><span class="block text-sm font-bold">Tahun</span>
+              <input id="lap-tahun" type="number" min="2020" max="2100" step="1" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            <div class="flex items-end"><button id="btn-lap-unduh" type="button" class="w-full rounded-lg bg-[#0A2540] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#123a66]">Unduh Laporan Excel</button></div>
+          </div>
+          <p id="lap-status" class="mt-2 text-sm font-medium" role="status"></p>
+
+          <details class="mt-4 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+            <summary class="cursor-pointer text-sm font-black">Pencabutan, Izin ke Luar Negeri &amp; Izin ke Luar Kota</summary>
+            <div class="mt-3 space-y-2 text-sm font-medium">
+              <label class="flex items-center gap-2"><input type="checkbox" id="lap-nihil-pencabutan" checked class="h-4 w-4" /> Pencabutan integrasi NIHIL</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="lap-nihil-iln" checked class="h-4 w-4" /> Izin ke luar negeri NIHIL (terisi 0)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="lap-nihil-ilk" checked class="h-4 w-4" /> Izin ke luar kota NIHIL</label>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Bila tidak nihil, kosongkan tandanya — baris klien di sheet itu dikosongkan untuk diisi langsung di Excel hasil unduhan.</p>
+            </div>
+          </details>
+
+          <details class="mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800" open>
+            <summary class="cursor-pointer text-sm font-black">Pendampingan <span id="lap-total-pendampingan" class="font-bold text-slate-500 dark:text-slate-400"></span></summary>
+            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pra Adjudikasi — Upaya Keadilan Restoratif</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:E16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pra Adjudikasi — Penguatan Akses Keadilan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:F16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pra Adjudikasi — Fasilitas & Asistensi Pemenuhan Hak</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:G16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Adjudikasi — Upaya Keadilan Restoratif</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:H16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Adjudikasi — Penguatan Akses Keadilan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:I16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Adjudikasi — Rekomendasi Pidana Non Pemenjaraan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:J16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Adjudikasi — Fasilitas & Asistensi Pemenuhan Hak</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:K16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pasca Adjudikasi — Asistensi Hak Anak Binaan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:L16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pasca Adjudikasi — Asistensi Hak Klien Integrasi</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:M16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pasca Adjudikasi — Fasilitasi Hak Klien Integrasi</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:N16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pasca Adjudikasi — Asistensi Hak Terpidana Alternatif</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:O16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pasca Adjudikasi — Fasilitasi Hak Terpidana Alternatif</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:P16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Binjut — Promosi</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:Q16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Binjut — Advokasi</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:R16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Binjut — Rekonsiliasi</span><input type="number" min="0" step="1" value="0" data-lap-angka="PENDAMPINGAN:S16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            </div>
+            <label class="mt-3 block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Keterangan Pendampingan</span>
+              <textarea id="lap-ket-pendampingan" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="mis. 03 orang Pelaksanaan Diversi, 02 berhasil AKOT, 01 gagal diversi"></textarea></label>
+          </details>
+
+          <details class="mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+            <summary class="cursor-pointer text-sm font-black">Pembimbingan Dewasa <span id="lap-total-dewasa" class="font-bold text-slate-500 dark:text-slate-400"></span></summary>
+            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Keadilan Restoratif</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:E15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Integrasi — Kepribadian</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:F15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Integrasi — Kemandirian</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:G15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pidana Pengawasan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:H15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pidana Kerja Sosial</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:I15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Klien Anak Pidana/Tindakan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:J15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pelibatan Masyarakat</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:K15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pembimbingan Lanjutan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN DEWASA:L15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            </div>
+            <label class="mt-3 block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Keterangan Pembimbingan Dewasa</span>
+              <textarea id="lap-ket-dewasa" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="mis. 1. Pembimbingan Integrasi Kepribadian Lapor Diri (65 Orang)"></textarea></label>
+          </details>
+
+          <details class="mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+            <summary class="cursor-pointer text-sm font-black">Pembimbingan Anak <span id="lap-total-anak" class="font-bold text-slate-500 dark:text-slate-400"></span></summary>
+            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pidana Peringatan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:E15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pembinaan di Luar Lembaga</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:F15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pelayanan Masyarakat</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:G15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pidana Pengawasan</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:H15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pelatihan Kerja</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:I15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pembinaan Dalam Lembaga</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:J15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Kembali ke Orang Tua/Wali</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:K15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Penyerahan ke Pemerintah</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:L15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Perawatan di RSJ</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:M15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Perawatan di Lembaga</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:N15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pendidikan/Pelatihan Formal</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:O15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+              <label class="block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Perbaikan Akibat Tindak Pidana</span><input type="number" min="0" step="1" value="0" data-lap-angka="PEMBIMBINGAN ANAK:P15" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
+            </div>
+            <label class="mt-3 block"><span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Keterangan Pembimbingan Anak</span>
+              <textarea id="lap-ket-anak" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" placeholder="mis. 2 orang kembali ke orang tua"></textarea></label>
+          </details>
+        </div>
+      </section>
+
       <!-- Wawancara Litmas (Rekam Wawancara PK–Klien, 29 Nov 2026) -->
       <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5" aria-label="Wawancara Litmas" id="bagian-wawancara">
         <div class="mb-3 flex flex-wrap items-center gap-x-2 border-b-2 border-[#0A2540] pb-2 dark:border-white">
@@ -2073,6 +2162,165 @@ const STATUS = ['Diajukan', 'Dikerjakan', 'Selesai', 'Ditolak'];
       });
       renderSemuaTabel();
     });
+
+// --- Laporan Bulanan Pengawasan (template Bosque 31 Des 2026) ---
+    // Berkas Excel asli disimpan base64 di /laporan-pengawasan-template.js
+    // dan hanya nilai selnya yang diganti (JSZip, dimuat malas) supaya
+    // format resmi 6 sheet persis sama. Jumlah/Jumlah Total selalu rumus
+    // SUM dari angka isian — tidak bisa lagi tidak cocok dengan komponennya.
+    const LAP_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    let lapPustakaMemuat = null;
+    function lapMuatPustaka() {
+      if (window.JSZip && window.__LAPORAN_PENGAWASAN_TEMPLATE_B64) return Promise.resolve(true);
+      if (lapPustakaMemuat) return lapPustakaMemuat;
+      const muat = (src) => new Promise((selesai) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.onload = () => selesai(true);
+        el.onerror = () => selesai(false);
+        document.head.appendChild(el);
+      });
+      lapPustakaMemuat = Promise.all([
+        window.JSZip ? Promise.resolve(true) : muat('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'),
+        window.__LAPORAN_PENGAWASAN_TEMPLATE_B64 ? Promise.resolve(true) : muat('/laporan-pengawasan-template.js?v=1'),
+      ]).then((hasil) => hasil.every(Boolean) && !!window.JSZip && !!window.__LAPORAN_PENGAWASAN_TEMPLATE_B64);
+      return lapPustakaMemuat;
+    }
+    function lapAngka(sheet) {
+      const out = {};
+      document.querySelectorAll('[data-lap-angka^="' + sheet + ':"]').forEach((el) => {
+        const sel = el.getAttribute('data-lap-angka').split(':')[1];
+        const n = parseInt(el.value, 10);
+        out[sel] = Number.isFinite(n) && n > 0 ? n : 0;
+      });
+      return out;
+    }
+    function lapTotal(sheet) {
+      return Object.values(lapAngka(sheet)).reduce((a, b) => a + b, 0);
+    }
+    function lapSegarkanTotal() {
+      const p = $('lap-total-pendampingan'); if (p) p.textContent = '— Jumlah Total: ' + lapTotal('PENDAMPINGAN');
+      const d = $('lap-total-dewasa'); if (d) d.textContent = '— Jumlah: ' + lapTotal('PEMBIMBINGAN DEWASA');
+      const a = $('lap-total-anak'); if (a) a.textContent = '— Jumlah: ' + lapTotal('PEMBIMBINGAN ANAK');
+    }
+    function lapXmlEscape(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    // Ganti satu sel di XML sheet, gaya (atribut s) dipertahankan.
+    // nilai: {angka:n} | {teks:'...'} | {rumus:'SUM(E16:S16)', hasil:n} | {kosong:true}
+    function lapGantiSel(xml, sel, nilai) {
+      const pola = new RegExp('<c r="' + sel + '"([^>]*?)(/>|>[\\s\\S]*?</c>)');
+      const m = xml.match(pola);
+      const gaya = m ? ((m[1].match(/\ss="(\d+)"/) || [])[1] || '') : '';
+      const sAttr = gaya ? ' s="' + gaya + '"' : '';
+      let baru;
+      if (nilai.kosong) baru = '<c r="' + sel + '"' + sAttr + '/>';
+      else if (nilai.rumus) baru = '<c r="' + sel + '"' + sAttr + '><f>' + nilai.rumus + '</f><v>' + nilai.hasil + '</v></c>';
+      else if (nilai.teks !== undefined) baru = '<c r="' + sel + '"' + sAttr + ' t="inlineStr"><is><t xml:space="preserve">' + lapXmlEscape(nilai.teks) + '</t></is></c>';
+      else baru = '<c r="' + sel + '"' + sAttr + '><v>' + nilai.angka + '</v></c>';
+      if (m) return xml.replace(pola, baru);
+      // Sel belum ada: sisipkan ke barisnya (baris pasti ada di template).
+      const baris = sel.replace(/^[A-Z]+/, '');
+      const polaBaris = new RegExp('(<row r="' + baris + '"[^>]*>)');
+      return xml.replace(polaBaris, '$1' + baru);
+    }
+    async function lapUnduh() {
+      const status = $('lap-status');
+      const setStatus = (pesan, ok) => {
+        status.textContent = pesan || '';
+        status.className = 'mt-2 text-sm font-medium ' + (pesan ? (ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300') : '');
+      };
+      try {
+        setStatus('Menyiapkan berkas…', true);
+        const ok = await lapMuatPustaka();
+        if (!ok) throw new Error('Pustaka/template laporan gagal dimuat — periksa koneksi internet, lalu coba lagi.');
+        const bulan = LAP_BULAN[(parseInt($('lap-bulan').value, 10) || 1) - 1];
+        const tahun = parseInt($('lap-tahun').value, 10) || new Date().getFullYear();
+        const periode = bulan + ' ' + tahun;
+        const pend = lapAngka('PENDAMPINGAN');
+        const dew = lapAngka('PEMBIMBINGAN DEWASA');
+        const anak = lapAngka('PEMBIMBINGAN ANAK');
+        const nihilPencabutan = $('lap-nihil-pencabutan').checked;
+        const nihilIln = $('lap-nihil-iln').checked;
+        const nihilIlk = $('lap-nihil-ilk').checked;
+        const ubah = {
+          'PENCABUTAN': { A9: { teks: 'Bulan: ' + periode }, I16: nihilPencabutan ? { teks: 'NIHIL' } : { kosong: true } },
+          'ILN': { D11: { teks: 'Bulan : ' + periode } },
+          'ILK': { D10: { teks: 'Bulan : ' + periode }, I14: nihilIlk ? { teks: 'NIHIL' } : { kosong: true } },
+          'PENDAMPINGAN': { A9: { teks: 'Bulan: ' + periode }, T16: { rumus: 'SUM(E16:S16)', hasil: lapTotal('PENDAMPINGAN') }, U16: { teks: $('lap-ket-pendampingan').value.trim() } },
+          'PEMBIMBINGAN DEWASA': {
+            A9: { teks: 'REKAPITULASI PELAKSANAAN PENGAWASAN \nPROGRAM PEMBIMBINGAN KLIEN PEMASYARAKATAN\nTAHUN ' + tahun },
+            A10: { teks: 'Bulan: ' + periode },
+            M15: { rumus: 'SUM(E15:L15)', hasil: lapTotal('PEMBIMBINGAN DEWASA') },
+            N15: { teks: $('lap-ket-dewasa').value.trim() },
+          },
+          'PEMBIMBINGAN ANAK': {
+            A9: { teks: 'REKAPITULASI PELAKSANAAN PENGAWASAN \nPROGRAM PEMBIMBINGAN KLIEN PEMASYARAKATAN ANAK\nTAHUN ' + tahun },
+            A10: { teks: 'Bulan : ' + periode },
+            Q15: { rumus: 'SUM(E15:P15)', hasil: lapTotal('PEMBIMBINGAN ANAK') },
+            R15: { teks: $('lap-ket-anak').value.trim() },
+          },
+        };
+        Object.entries(pend).forEach(([sel, n]) => { ubah['PENDAMPINGAN'][sel] = { angka: n }; });
+        Object.entries(dew).forEach(([sel, n]) => { ubah['PEMBIMBINGAN DEWASA'][sel] = { angka: n }; });
+        Object.entries(anak).forEach(([sel, n]) => { ubah['PEMBIMBINGAN ANAK'][sel] = { angka: n }; });
+        // ILN: nihil = 0 semua (seperti template), tidak nihil = dikosongkan.
+        'EFGHIJKLMNOPQ'.split('').forEach((kolom) => {
+          ubah['ILN'][kolom + '15'] = nihilIln ? { angka: 0 } : { kosong: true };
+        });
+
+        const biner = atob(window.__LAPORAN_PENGAWASAN_TEMPLATE_B64);
+        const bytes = new Uint8Array(biner.length);
+        for (let i = 0; i < biner.length; i++) bytes[i] = biner.charCodeAt(i);
+        const zip = await window.JSZip.loadAsync(bytes);
+        const workbookXml = await zip.file('xl/workbook.xml').async('string');
+        const relsXml = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+        const relTarget = {};
+        relsXml.replace(/<Relationship[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g, (m, id, target) => { relTarget[id] = target; return m; });
+        const sheetPath = {};
+        workbookXml.replace(/<sheet[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g, (m, nama, rid) => {
+          const target = relTarget[rid] || '';
+          sheetPath[nama] = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+          return m;
+        });
+        for (const [namaSheet, selUbah] of Object.entries(ubah)) {
+          const path = sheetPath[namaSheet];
+          if (!path || !zip.file(path)) throw new Error('Sheet ' + namaSheet + ' tidak ditemukan di template.');
+          let xml = await zip.file(path).async('string');
+          Object.entries(selUbah).forEach(([sel, nilai]) => { xml = lapGantiSel(xml, sel, nilai); });
+          zip.file(path, xml);
+        }
+        // Buka langsung di sheet PENDAMPINGAN (tab ke-4) agar terlihat di HP.
+        zip.file('xl/workbook.xml', workbookXml.replace(/<workbookView([^>]*?)activeTab="\d+"/, '<workbookView$1activeTab="3"'));
+        // calcChain lama tidak lagi cocok sesudah sel diganti.
+        if (zip.file('xl/calcChain.xml')) {
+          zip.remove('xl/calcChain.xml');
+          const ct = await zip.file('[Content_Types].xml').async('string');
+          zip.file('[Content_Types].xml', ct.replace(/<Override[^>]*calcChain[^>]*\/>/, ''));
+          zip.file('xl/_rels/workbook.xml.rels', relsXml.replace(/<Relationship[^>]*calcChain[^>]*\/>/, ''));
+        }
+        const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Laporan Bulanan Pengawasan ' + periode + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setStatus('Laporan ' + periode + ' diunduh — 6 sheet, Jumlah/Jumlah Total terhitung otomatis.', true);
+      } catch (err) {
+        setStatus('Gagal membuat laporan: ' + ((err && err.message) || 'galat tidak dikenal'), false);
+      }
+    }
+    // Bulan/tahun bawaan = bulan berjalan.
+    (function lapBawaan() {
+      const kini = new Date();
+      const b = $('lap-bulan'); if (b) b.value = String(kini.getMonth() + 1);
+      const t = $('lap-tahun'); if (t) t.value = String(kini.getFullYear());
+      document.querySelectorAll('[data-lap-angka]').forEach((el) => el.addEventListener('input', lapSegarkanTotal));
+      lapSegarkanTotal();
+    })();
+    on('btn-lap-unduh', 'click', lapUnduh);
 
     // --- Wawancara: listener ---
     // Tanggal wawancara bawaan = hari ini.
