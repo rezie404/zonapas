@@ -13,6 +13,7 @@ breakingSince: "2026-12-31T13:30:17.080Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 830
 ---
 
 **Bengkulu** – Sebagai bentuk penghargaan atas dedikasi dan capaian kinerja, Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu memberikan apresiasi kepada Unit Pelaksana Teknis (UPT) dengan kinerja terbaik Tahun 2026 pada Kamis, (31/12). Pemberian apresiasi ini merupakan wujud pengakuan atas komitmen, kerja keras, dan kontribusi jajaran UPT dalam melaksanakan tugas dan fungsi Pemasyarakatan.
