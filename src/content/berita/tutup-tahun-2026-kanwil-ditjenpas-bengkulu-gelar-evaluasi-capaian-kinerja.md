@@ -13,6 +13,7 @@ breakingSince: "2026-12-31T11:55:45.877Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-dF5qp1HZJdaM59OJDtPgsvvXbpSEOeOXMjqbXbReCM-je7q-=s96-c"
 source: "zonapas"
+jurnalpas_id: 827
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu melaksanakan Rapat Koordinasi Pengendalian Capaian Kinerja Tahun 2026 yang bertempat di Hotel Nala Sea Side, Kamis (31/12). Kegiatan ini dipimpin langsung oleh Kepala Kantor Wilayah Ditjenpas Bengkulu, Masjuno, didampingi Kepala Bidang Pembimbing Kemasyarakatan, Irman Jaya, serta Kepala Bagian Tata Usaha dan Umum, Anggre Anandayu, dan diikuti oleh seluruh Kepala Unit Pelaksana Teknis (UPT) Pemasyarakatan se-Provinsi Bengkulu.
