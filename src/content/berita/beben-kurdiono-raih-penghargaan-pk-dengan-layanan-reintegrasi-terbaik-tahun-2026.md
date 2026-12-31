@@ -13,6 +13,7 @@ breakingSince: "2026-12-31T13:29:42.247Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 829
 ---
 
 **Bengkulu** – Pembimbing Kemasyarakatan (PK) Madya Balai Pemasyarakatan (Bapas) Kelas I Bengkulu, Beben Kurdiono, S.H., M.H., yang juga menjabat Ketua DPW IPKEMINDO Bengkulu, meraih penghargaan sebagai PK dengan Layanan Reintegrasi Terbaik Tahun 2026. Penghargaan tersebut diserahkan pada acara Refleksi Akhir Tahun 2026 Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu yang digelar pada Kamis, 31 Desember 2026, bertempat di Hotel Nala Seaside, Bengkulu.
