@@ -13,6 +13,7 @@ breakingSince: "2027-01-02T08:38:11.059Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 834
 ---
 
 **Bengkulu** – Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu bersama Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu mengikuti kegiatan Zoom Pengarahan Direktur Jenderal Pemasyarakatan secara virtual di Rutan Bengkulu, Kamis, 31 Desember 2026, pukul 21.00 WIB.
