@@ -13,6 +13,7 @@ breakingSince: "2027-01-02T08:40:18.965Z"
 upt: "Kanwil Ditjenpas Bengkulu"
 authorImage: "https://lh3.googleusercontent.com/a/ACg8ocI-ILUyJ5OvaH_M7RGip-FEELrF82o0Paw4-lfRgUl61ppIB9xP=s96-c"
 source: "zonapas"
+jurnalpas_id: 836
 ---
 
 **Bengkulu** – Kepala Kantor Wilayah Direktorat Jenderal Pemasyarakatan Bengkulu, Masjuno, melaksanakan kontrol blok hunian di Rumah Tahanan Negara (Rutan) Kelas IIB Bengkulu pada Kamis, 31 Desember 2026, pukul 22.00 WIB.
